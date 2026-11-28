@@ -1,88 +1,109 @@
-/* The old app's layout, a bit crisper: square corners, hard lines, one accent colour. Read from the back of a room. */
+/* Zure's look (zure.com): a dark page, Frozen Blue as the accent, a grotesk typeface, small radii.
+   Everything that goes over the wire, and all code, sits on white, so it reads from the back of a room. */
 :root {
-  --accent: #e8590c;
-  --accent-dark: #c2410c;
-  --ink: #111827;
-  --muted: #57606a;
-  --line: #d0d7de;
-  --panel: #f6f8fa;
-  --name: #0550ae;
+  /* Zure's palette */
+  --zure-black: #1a1a1a;
+  --zure-grey-900: #262626;
+  --zure-grey-800: #333333;
+  --zure-grey-200: #d9d9d6;
+  --zure-blue: #70cad1;
+  --zure-blue-dark: #037f91;
+  --zure-blue-light: #bef6fe;
+  --zure-red: #fb523c;
+  --zure-yellow: #c5de05;
+
+  /* The page */
+  --page: var(--zure-black);
+  --text: #fff;
+  --text-muted: #a6a6a6;
+  --line-dark: rgba(255, 255, 255, 0.2);
+  --accent: var(--zure-blue);
+
+  /* Panels: white, like a code editor in light mode */
+  --ink: #1a1a1a;
+  --muted: #666666;
+  --line: #d9d9d6;
+  --name: var(--zure-blue-dark);
   --ok: #2b8a3e;
-  --error: #c92a2a;
+  --error: #de1e05;
   --jwt-header: #c2255c;
   --jwt-payload: #6741d9;
   --jwt-signature: #1971c2;
+
+  --radius: 0.25rem;
   --mono: ui-monospace, "Cascadia Code", SFMono-Regular, Menlo, Consolas, monospace;
-  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-family: "Neue Haas Grotesk Text", "Neue Haas Grotesk Display", "Helvetica Neue", Helvetica, Arial, sans-serif;
   font-size: 20px;
-  color: var(--ink);
-  background: #fff;
+  color: var(--text);
+  background: var(--page);
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; }
+body { margin: 0; background: var(--page); }
 code, pre { font-family: var(--mono); }
 
 /* Top bar: the name and the chapter. Nothing else. */
-.bar { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 2rem; border-bottom: 3px solid var(--ink); }
-.brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
-.pill { background: var(--ink); color: #fff; font-weight: 700; padding: 0.2rem 0.8rem; font-size: 0.9rem; }
+.bar { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 2rem; border-bottom: 1px solid var(--line-dark); }
+.brand { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; }
+.pill { background: var(--accent); color: var(--zure-black); font-weight: 600; padding: 0.15rem 0.7rem; border-radius: var(--radius); font-size: 0.9rem; }
 .page { max-width: 1400px; margin: 0 auto; padding: 2rem; }
 
-/* Buttons */
-button { font: inherit; font-weight: 700; padding: 0.4rem 1.1rem; border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 2px; cursor: pointer; }
-button:hover:not(:disabled) { background: var(--ink); color: #fff; }
+/* Buttons: white outline on the dark page, Frozen Blue for the one that does something. */
+button { font: inherit; font-weight: 600; padding: 0.4rem 1.1rem; border: 1px solid var(--text); background: transparent; color: var(--text); border-radius: var(--radius); cursor: pointer; }
+button:hover:not(:disabled) { background: var(--text); color: var(--zure-black); }
 button:disabled { opacity: 0.35; cursor: not-allowed; }
-button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
-button.primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
-button.dark { background: var(--ink); color: #fff; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--zure-black); }
+button.primary:hover:not(:disabled) { background: var(--zure-blue-light); border-color: var(--zure-blue-light); }
+button.dark { background: var(--text); color: var(--zure-black); }
 button.big { font-size: 1.1rem; padding: 0.55rem 2.2rem; }
-button.link { border: none; background: none; color: var(--muted); text-decoration: underline; padding: 0; font-weight: 400; }
-button.link:hover:not(:disabled) { background: none; color: var(--ink); }
+button.link { border: none; background: none; color: var(--text-muted); text-decoration: underline; padding: 0; font-weight: 400; }
+button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .button-row { display: flex; align-items: center; gap: 0.6rem; margin-top: 1rem; }
 
 /* Sections: numbered, top to bottom, the newest scrolled into view. */
 .step-section { margin-bottom: 3rem; scroll-margin-top: 1rem; }
 .step-anchor { scroll-margin-top: 1rem; margin-top: 1.5rem; }
-.step-heading { display: flex; align-items: center; gap: 0.8rem; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--ink); }
-.step-number { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; background: var(--accent); color: #fff; font-size: 1.2rem; flex: none; }
+.step-heading { display: flex; align-items: center; gap: 0.8rem; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line-dark); }
+.step-number { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; background: var(--accent); color: var(--zure-black); border-radius: var(--radius); font-size: 1.15rem; font-weight: 700; flex: none; }
 .step-title { flex: 1; }
 .tabs { display: flex; }
-.tabs button { font-size: 0.85rem; padding: 0.25rem 0.9rem; border-width: 2px; }
-.tabs button + button { border-left: none; }
-.tabs button.active { background: var(--ink); color: #fff; }
+.tabs button { font-size: 0.85rem; padding: 0.25rem 0.9rem; border-radius: 0; }
+.tabs button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.tabs button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: none; }
+.tabs button.active { background: var(--accent); border-color: var(--accent); color: var(--zure-black); }
 
-.panel-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1rem 0 0.35rem; }
+.panel-title { font-size: 0.8rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin: 1.1rem 0 0.4rem; }
 
-/* Options */
+/* Options, on the dark page */
 .options { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-.option-panel { border: 2px solid var(--line); margin: 0; padding: 0.6rem 1rem 0.8rem; }
+.option-panel { background: var(--zure-grey-900); border: 1px solid var(--line-dark); border-radius: var(--radius); margin: 0; padding: 0.6rem 1rem 0.8rem; }
 .option-panel legend { margin: 0; padding: 0 0.3rem; }
-.check { display: flex; align-items: center; gap: 0.5rem; margin: 0.2rem 0; cursor: pointer; }
+.check { display: flex; align-items: center; gap: 0.5rem; margin: 0.25rem 0; cursor: pointer; }
+.check code { font-size: 0.95rem; }
 .check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
 .check.disabled { opacity: 0.35; cursor: not-allowed; }
 
-/* Requests and responses */
-.mono-panel { font-family: var(--mono); background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ink); padding: 0.9rem 1.2rem; font-size: 0.9rem; white-space: pre-wrap; word-break: break-all; margin: 0 0 1rem; }
+/* Requests, responses, tokens and code: white panels. */
+.mono-panel { font-family: var(--mono); background: #fff; color: var(--ink); border-radius: var(--radius); border-left: 6px solid var(--accent); padding: 0.9rem 1.2rem; font-size: 0.9rem; white-space: pre-wrap; word-break: break-all; margin: 0 0 1rem; }
 .url-line { display: block; }
 .url-param { padding-left: 1.5rem; transition: background-color 1s ease; }
-.url-param.changed { background: #ffe066; transition: none; }
+.url-param.changed { background: var(--zure-yellow); transition: none; }
 .url-method { font-weight: 800; }
 .url-name { color: var(--name); }
 .url-value { color: var(--muted); }
-.important { color: #9a3412; font-weight: 800; background: #fff4e6; }
+.important { color: var(--zure-blue-dark); font-weight: 800; background: var(--zure-blue-light); border-radius: 0.15rem; }
 .expandable { cursor: pointer; border-bottom: 1px dotted currentColor; }
-.response-status { display: inline-block; font-family: var(--mono); font-size: 1.3rem; font-weight: 800; padding: 0.05rem 0.7rem; margin-bottom: 0.6rem; }
-.response-status.ok { color: var(--ok); background: #ebfbee; border-left: 4px solid var(--ok); }
-.response-status.error { color: var(--error); background: #fff5f5; border-left: 4px solid var(--error); }
-.response-image { display: block; width: 12rem; height: 12rem; object-fit: cover; border: 3px solid var(--ink); }
-.alert { border: 2px solid var(--error); border-left-width: 6px; background: #fff5f5; padding: 0.8rem 1.2rem; font-family: var(--mono); font-size: 0.9rem; }
+.response-status { display: inline-block; font-family: var(--mono); font-size: 1.3rem; font-weight: 800; padding: 0.05rem 0.7rem; margin-bottom: 0.6rem; border-radius: var(--radius); }
+.response-status.ok { color: var(--zure-black); background: var(--accent); }
+.response-status.error { color: #fff; background: var(--zure-red); }
+.response-image { display: block; width: 12rem; height: 12rem; object-fit: cover; border-radius: var(--radius); border: 3px solid var(--accent); }
+.alert { background: #fff; color: var(--ink); border-radius: var(--radius); border-left: 6px solid var(--zure-red); padding: 0.9rem 1.2rem; font-family: var(--mono); font-size: 0.9rem; }
 .alert-code { font-weight: 800; color: var(--error); margin-bottom: 0.3rem; }
 
 /* Which token a request carries */
-.badge { font-family: var(--mono); font-weight: 800; padding: 0.05rem 0.5rem; color: #fff; }
-.badge.id_token { background: var(--jwt-signature); }
-.badge.access_token { background: var(--ok); }
+.badge { font-family: var(--mono); font-weight: 800; padding: 0.05rem 0.5rem; border-radius: var(--radius); }
+.badge.id_token { background: var(--zure-blue-dark); color: #fff; }
+.badge.access_token { background: var(--zure-yellow); color: var(--zure-black); }
 
 /* Tokens: as they came, split on the dots, decoded. Side by side when there are two. */
 .token-grid { display: grid; gap: 1.5rem; }
@@ -99,14 +120,14 @@ button.link:hover:not(:disabled) { background: none; color: var(--ink); }
 .claims { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
 .claims th { text-align: left; padding: 0.1rem 1rem 0.1rem 0; color: var(--name); font-weight: 400; white-space: nowrap; vertical-align: top; }
 .claims td { word-break: break-all; }
-.claims tr.key-claim th, .claims tr.key-claim td { font-weight: 800; color: var(--ink); }
-.claims tr.key-claim th { color: var(--name); }
+.claims tr.key-claim th, .claims tr.key-claim td { font-weight: 800; }
+.claims tr.key-claim td { color: var(--ink); }
 .hint { color: var(--muted); font-weight: 400; }
 
 /* Code */
 .snippet { margin: 0; }
-.snippet figcaption { font-family: var(--mono); color: var(--muted); font-size: 0.8rem; margin-bottom: 0.35rem; }
-.snippet pre { font-size: 0.85rem; white-space: pre; overflow-x: auto; word-break: normal; }
+.snippet figcaption { font-family: var(--mono); color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.4rem; }
+.snippet pre { font-size: 0.85rem; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
 .snippet code.hljs { background: transparent; padding: 0; }
 
-.chapter-footer { border-top: 2px solid var(--line); padding-top: 1rem; text-align: right; }
+.chapter-footer { border-top: 1px solid var(--line-dark); padding-top: 1rem; text-align: right; }
