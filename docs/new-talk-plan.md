@@ -20,6 +20,7 @@ The audience walks out confident in how Entra works.
 - No live code changes and no Rider on stage. Each step already has its own backend endpoint, and behaviour changes are "modes" switched from the Aspire dashboard (see "Modes"). The audience sees code only as snippets in the demo app.
 - Users are separate browser profiles: Damon, John Hammond, Dennis.
 - Signing in is a single **Login** click. After chapter 1 it is reused, not explained again.
+- **Every kind of HTTP request is shown in the demo app at least the first time it happens** (method, URL with its query, headers, body, and the raw response). For example, chapter 1 shows the authorize request with `response_type=id_token` before the redirect and AADSTS700054. Repeats can be collapsed behind the single Login click. (Decided 2026-11-28.)
 
 ## The two apps
 
