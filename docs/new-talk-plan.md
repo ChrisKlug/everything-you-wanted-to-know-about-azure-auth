@@ -21,32 +21,40 @@ The audience walks out confident in how Entra works.
 - Users are separate browser profiles: Damon, John Hammond, Dennis.
 - Signing in is a single **Login** click. After chapter 1 it is reused, not explained again.
 
-## The demo app: "Entra Auth Demo"
+## The two apps
 
-One page, two panes.
+The calendar app is introduced as **screenshots in the PPTX**, not live. (Changed 2026-11-28: the two-pane layout is dropped, because it isn't readable on a projector at a usable font size.)
 
-| Left pane: the app | Right pane: what really happens |
+| Who | Where it runs on stage |
 | --- | --- |
-| A thin calendar app: profile picture, the user's calendar, digest sign-up, and "Add to my organization" (for Dennis). | The HTTP calls, with raw status, headers and body. The tokens, decoded. The C# snippet behind the step, with its file name. |
+| **Damon** (the developer, KickAssDev) | The new "What really happens" demo app, full screen. |
+| **John Hammond** and **Dennis Nedry** (InGenDino) | The actual calendar app, each in their own browser profile. |
+
+**Open:** is "the actual calendar app" the existing one in `src/Web`, or a new thin one?
+
+### The "What really happens" demo app (Damon)
+
+Full screen, one step at a time. It shows the HTTP calls with raw status, headers and body, the tokens decoded, and the C# snippet behind the step with its file name.
 
 Architecture: a BFF (backend for frontend).
 - ASP.NET Core does the redirect login and holds the tokens.
 - A React front end calls a dedicated backend endpoint for each step.
-- The backend reverse-proxies API calls and passes the raw status, headers and body to the right pane.
+- The backend reverse-proxies API calls and passes the raw status, headers and body to the page.
 - The backend code looks like normal ASP.NET Core code.
 - Where a chapter shows two ways to do the same thing, the backend holds both and one is commented out. Example: raw `AddOpenIdConnect()`/`AddJwtBearer()` in chapters 1 and 2, Microsoft.Identity.Web in chapter 3.
+- **(inferred)** The results Damon gets (profile picture, calendar) show inside the demo app, since the calendar app itself isn't on screen for him.
 
 Other parts:
-- John's and Dennis's actions happen in the app pane or in the Entra portal.
+- John's and Dennis's actions happen in the calendar app or in the Entra portal.
 - The digest email arrives in Mailpit.
-- **(inferred)** Aspire hosts it all as before: demo app, Calendar API, digest, token service, Mailpit.
+- **(inferred)** Aspire hosts it all as before: demo app, calendar app, Calendar API, digest, token service, Mailpit.
 
 ### Chapter template
 
 Every chapter uses the same three beats:
 1. A diagram (sequence of who talks to whom).
-2. The raw HTTP, in the right pane.
-3. The C# snippet that does it, in the right pane.
+2. The raw HTTP, in the demo app.
+3. The C# snippet that does it, in the demo app.
 
 ---
 
@@ -56,9 +64,9 @@ Every chapter uses the same three beats:
 
 Steps:
 1. Explain app registration vs Enterprise application (service principal).
-2. Short intro of the calendar app and the cast: Damon, John Hammond, Dennis, KickAssDev, InGenDino.
+2. Short intro of the calendar app, as screenshots in the PPTX, and the cast: Damon, John Hammond, Dennis Nedry, KickAssDev, InGenDino.
 
-Panes: **(inferred)** none yet, or the empty app with its Login button.
+On screen: the PPTX.
 Portal: **(inferred)** none, or a quick look at both objects.
 
 **Open:** slides only, or the portal?
@@ -71,13 +79,12 @@ Steps:
 1. Portal: create the web app registration live.
 2. Sign in asking for an `id_token` only.
 3. Hit **AADSTS700054**, then fix it in the portal.
-4. Right pane: decode the `id_token`.
+4. Demo app: decode the `id_token`.
 5. Try the profile picture with the `id_token`. It fails.
 6. Ask for a Graph scope. Now you get an `access_token`, and the picture works.
 7. Portal: the consent is stored on the Enterprise application.
 
-Left pane: Login, then the profile picture (fails, then works).
-Right pane: authorize request, callback, decoded `id_token`, then the code exchange and the decoded `access_token`. C# snippet: raw `AddOpenIdConnect()`.
+Demo app: Login, then the profile picture (fails, then works). The authorize request, callback, decoded `id_token`, then the code exchange and the decoded `access_token`. C# snippet: raw `AddOpenIdConnect()`.
 Portal: create the app registration, fix for AADSTS700054, the Enterprise application's consent.
 
 ## Chapter 2: One token, one audience
@@ -90,7 +97,7 @@ Steps:
 3. Ask for the API scope dynamically from the web app. Then add it to the web app registration.
 4. Portal: reopen the Enterprise application to show the new consent.
 5. Call the API with the Graph token. It answers 401. Show `aud`.
-6. Right pane HTTP: login, the 3 tokens, the refresh-token exchange, the API call.
+6. Demo app HTTP: login, the 3 tokens, the refresh-token exchange, the API call.
 7. C# snippet: raw `AddJwtBearer()`.
 8. Portal: turn on **Assignment required** on the API's Enterprise application. For delegated calls it still just works. This sets up chapter 4.
 
@@ -108,8 +115,7 @@ Steps:
 5. Fix it: `knownClientApplications` on the API, and the web app asks for the API's `.default`.
 6. C# snippet: the Microsoft.Identity.Web reveal (the raw version stays in the backend, commented out).
 
-Left pane: the calendar.
-Right pane: the forwarded call and its 401, then the OBO token request (`grant_type=jwt-bearer`), the Graph token, and the Graph call.
+Demo app: the calendar. The forwarded call and its 401, then the OBO token request (`grant_type=jwt-bearer`), the Graph token, and the Graph call.
 
 ## Chapter 4: An app with no user (the digest)
 
@@ -125,8 +131,7 @@ Steps:
 7. **Assignment required** (turned on in chapter 2) blocks it until the app role is assigned. Assign it.
 8. The digest email arrives in Mailpit.
 
-Left pane: digest sign-up.
-Right pane: the client credentials request (only `.default` is allowed), the token with `roles`, the API call and its error before the role is assigned.
+Demo app: digest sign-up **(inferred: Damon signs up here)**. The client credentials request (only `.default` is allowed), the token with `roles`, the API call and its error before the role is assigned.
 Portal: assign the app role.
 
 ## Chapter 5: "It doesn't really work locally"
@@ -140,33 +145,33 @@ Steps:
 4. Show the token service's `client_credentials` request to Entra, with `client_assertion` = the Google token.
 5. End in the portal on the managed identity's federated credential. One switch.
 
-Panes: **(inferred)** mostly the Aspire dashboard and logs, with the right pane decoding the Google token.
+On screen: **(inferred)** mostly the Aspire dashboard and logs, with the demo app decoding the Google token.
 
 ## Chapter 6: Cross-tenant, the web app
 
 **Point:** going multi-tenant is one switch in the portal and several things you must then do in code.
 
 Steps:
-1. John signs in. **AADSTS50020**.
+1. John signs in to the calendar app, in his browser profile. **AADSTS50020**.
 2. Portal: Damon switches the web app to multi-tenant.
-3. Demo app screen "Stuff you need to do when you go multi-tenant":
+3. Demo app (Damon) screen "Stuff you need to do when you go multi-tenant":
    - The authorize URL: `/organizations` instead of the tenant ID (old and new snippet side by side).
    - Issuer validation plus the `tid` allow-list (C#).
    - `/magic-word` for tenants that aren't customers.
    - Mention: tenant lockdown in the portal.
-4. A small "demo" button in a corner shows John's decoded token: `tid`, `iss`.
+4. A small "demo" button in a corner of the calendar app shows John's decoded token: `tid`, `iss`. **Open:** keep this button now that John uses the real app?
 5. Portal: the Enterprise application now shows up in InGenDino.
-6. Dennis adds the app to his organization, and removes the API's `Calendars.Read` application permission. John's own calendar still works.
+6. Dennis, in his browser profile, adds the app to his organization from the calendar app, and removes the API's `Calendars.Read` application permission. John's own calendar still works.
 
 ## Chapter 7: Cross-tenant, the digest
 
 **Point:** a daemon across tenants needs its own permission in each tenant, and its managed identity can still be the credential.
 
 Steps:
-1. The digest fails for John.
+1. The digest fails for John (John signs up in the calendar app).
 2. Explain why going through the API is the problem.
 3. The digest calls Graph directly, with its own `Calendars.Read`.
-4. Dennis grants it with the admin consent link.
+4. Dennis grants it with the admin consent link, in the calendar app.
 5. The managed identity is single-tenant, so the multi-tenant Digest registration uses the managed identity's token as its credential. Mention that federated credentials don't chain locally (AADSTS700231).
 6. Say "the same `client_assertion` as chapter 5, pointed at InGenDino". Back it with one compressed log row: tenant, client_id, assertion type.
 7. John's digest arrives in Mailpit.
@@ -176,7 +181,7 @@ Steps:
 ## Build notes
 
 - **`.default` needs a beat of its own.** Meaning: "everything the portal has assigned to the app". Today it first appears with `knownClientApplications` (chapter 3). It also matters in client credentials (chapter 4), where only `.default` is allowed. Decide how to show it when building.
-- **Logging.** **(inferred)** Every token request and API call is visible either in the right pane or in the Aspire logs. Chapters 5 and 7 rely on readable log lines, so their wording matters.
+- **Logging.** **(inferred)** Every token request and API call is visible either in the demo app or in the Aspire logs. Chapters 5 and 7 rely on readable log lines, so their wording matters.
 - What the old code already does that the new code can reuse as reference (not copy blindly):
   - `src/TokenService/` emulates the App Service managed identity endpoint with a Google login. Keep the `api://AzureADTokenExchange` special case.
   - `src/Web/Program.cs` and `src/Api/Program.cs`: `organizations` authority, `AadIssuerValidator`, `tid` allow-list.
@@ -197,4 +202,6 @@ Steps:
 2. Chapter 2: does the 401 name signature or audience?
 3. Chapter 4: keep or cut the client secret step?
 4. `.default`: where its own beat goes.
-5. **(inferred)** Whether the old "What really happens" app's sequence diagrams are reused as the chapter diagrams.
+5. Is the calendar app the existing one in `src/Web`, or a new thin one?
+6. Chapter 6: keep the "demo" button that shows John's token?
+7. **(inferred)** Whether the old "What really happens" app's sequence diagrams are reused as the chapter diagrams.
