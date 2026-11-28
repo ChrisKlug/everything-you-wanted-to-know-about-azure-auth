@@ -65,8 +65,9 @@ function ServiceDiagram() {
           <text className="arrow-label appear delay-2" x={320} y={425} textAnchor="end">aud: API</text>
         </>
       ) : (
-        // Not possible yet: a red cross over the line, gone once "What we need" shows how.
-        <g className="blocked">
+        // Not possible yet: a red cross over the line, gone once "What we need" shows how. Turned 42°, so neither stroke
+        // runs along the arrow.
+        <g className="blocked" transform="rotate(42 356 398)">
           <line x1={338} y1={380} x2={374} y2={416} />
           <line x1={374} y1={380} x2={338} y2={416} />
         </g>
