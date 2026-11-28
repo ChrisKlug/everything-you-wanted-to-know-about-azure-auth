@@ -54,7 +54,7 @@ function TokenBox({ name, raw, stage }: { name: string; raw: string; stage: Stag
 
   return (
     <div className="mono-panel jwt-view decoded">
-      <div className="jwt-segment jwt-header">{JSON.stringify(decoded.header, null, 2)}</div>
+      <div className="jwt-segment jwt-header">{JSON.stringify(decoded.header, shortHeaderValue, 2)}</div>
       <div className="jwt-dot">.</div>
       <div className="jwt-segment jwt-payload">
         <table className="claims">
@@ -102,4 +102,9 @@ function splitClaims(payload: Record<string, unknown>, shown: string[]) {
     shown: shown.flatMap((name) => entries.filter(([claim]) => claim === name)),
     rest: entries.filter(([claim]) => !shown.includes(claim)),
   };
+}
+
+// Long header values (Graph's nonce, x5t, kid) are cut short, so each one stays on one line.
+function shortHeaderValue(key: string, value: unknown) {
+  return key !== "" && typeof value === "string" && value.length > 32 ? `${value.slice(0, 32)}…` : value;
 }
