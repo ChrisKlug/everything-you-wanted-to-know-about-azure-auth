@@ -172,7 +172,7 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
               <UrlPanel method="POST" url={exchange.url} />
               <FormPanel body={exchange.requestBody ?? ""} important={["code", "code_verifier", "client_secret"]} />
               {!exchangeShown && (
-                <button className="primary big" onClick={() => { setExchangeShown(true); setShown(shown + 1); }}>Exchange the code</button>
+                <button className="primary big" onClick={() => { setExchangeShown(true); setShown(shown + (showPhoto ? 2 : 1)); }}>Exchange the code</button>
               )}
             </>
           )}
@@ -181,11 +181,11 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
       )}
 
       {exchange && isShown("response") && (
-        <Section title="The response" newest={newest === "response"}>
+        <Section title="The response" newest={newest === "response"} keepOpen={newest === "photo"}
+          scroll={newest === "response" || newest === "photo"}>
           <Status code={exchange.status ?? 0} />
           {exchange.responseBody && <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} />}
           {tokens.length > 0 && <Tokens tokens={tokens} />}
-          {next("response")}
         </Section>
       )}
 
@@ -197,7 +197,8 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
       )}
 
       {showPhoto && isShown("photo") && (
-        <Section title="The profile picture" snippet="Chapter 1: the profile picture" newest={newest === "photo"}>
+        <Section title="The profile picture" snippet="Chapter 1: the profile picture" newest={newest === "photo"}
+          scroll={newest === "photo" && !exchange}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="GET" url="https://graph.microsoft.com/v1.0/me/photo/$value"
             extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className={`badge ${willUse}`}>{willUse}</span></span>} />
