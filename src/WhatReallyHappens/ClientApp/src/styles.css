@@ -162,13 +162,13 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .arrow-head.done { fill: var(--text); }
 .arrow-head.dim { fill: var(--text-muted); }
 .arrow-label { fill: var(--accent); font-size: 40px; font-weight: 700; }
-/* What we need: offline_access, a pause, refresh_token, a pause, aud, a short pause, then the cross goes.
-   Each step 0.5s, pauses 0.7s and 0.3s. */
+/* What we need: offline_access, a pause, refresh_token, a pause, then aud comes in as the cross goes.
+   Each step 0.5s, pauses 0.7s. */
 .arrow-label.appear { font-family: var(--mono); font-size: 28px; animation: label-in 0.5s ease-out both; }
 .arrow-label.appear.step-1 { animation-delay: 0s; }
 .arrow-label.appear.step-2 { animation-delay: 1.2s; }
 .arrow-label.appear.step-4 { animation-delay: 2.4s; }
-.blocked.leaving { animation: cross-out 0.5s ease-in 3.2s both; }
+.blocked.leaving { animation: cross-out 0.5s ease-in 2.4s both; }
 @keyframes cross-out { from { opacity: 1; } to { opacity: 0; } }
 /* Back: the labels go and the cross returns, all at once. */
 .labels.hiding { animation: cross-out 0.5s ease-in both; }

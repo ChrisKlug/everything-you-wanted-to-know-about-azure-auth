@@ -73,7 +73,7 @@ function ServiceDiagram() {
       </g>
 
       {/* What we need, one step at a time: ask for a refresh token, send it back to Entra for a token for the API,
-          that token's aud, and then the cross goes. The timings are in the CSS. */}
+          that token's aud coming in as the cross goes. The timings are in the CSS. */}
       {state !== "hidden" && (
         <g className={state === "hiding" ? "labels hiding" : "labels"}>
           <text className="arrow-label appear step-1" x={800} y={407} textAnchor="middle">offline_access</text>
