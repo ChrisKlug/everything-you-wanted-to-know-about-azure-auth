@@ -1,0 +1,44 @@
+using System.Reflection;
+using System.Text.RegularExpressions;
+
+namespace Zkd.Demo.Azure.Auth.EntraAuthDemo.Snippets;
+
+// A piece of this app's own code, for the snippet viewer. File is where it lives, so people can find it afterwards.
+public record Snippet(string Name, string File, string Code);
+
+// Reads the snippets out of the embedded source files. A snippet is everything between
+// "#region snippet: <name>" and its "#endregion".
+public sealed partial class SnippetLibrary
+{
+    private readonly Dictionary<string, Snippet> _snippets = new(StringComparer.OrdinalIgnoreCase);
+
+    public SnippetLibrary()
+    {
+        var assembly = Assembly.GetExecutingAssembly();
+        foreach (var resource in assembly.GetManifestResourceNames().Where(name => name.StartsWith("snippets/")))
+        {
+            using var reader = new StreamReader(assembly.GetManifestResourceStream(resource)!);
+            var file = $"src/EntraAuthDemo/{resource["snippets/".Length..].Replace('\\', '/')}";
+            foreach (Match match in Region().Matches(reader.ReadToEnd()))
+            {
+                var name = match.Groups["name"].Value.Trim();
+                _snippets[name] = new Snippet(name, file, Dedent(match.Groups["code"].Value));
+            }
+        }
+    }
+
+    public IEnumerable<string> Names => _snippets.Keys.Order();
+
+    public Snippet? Find(string name) => _snippets.GetValueOrDefault(name);
+
+    // Snippets are shown on their own, so the indentation they had in the file goes.
+    private static string Dedent(string code)
+    {
+        var lines = code.Replace("\r\n", "\n").Trim('\n').Split('\n');
+        var indent = lines.Where(line => line.Trim().Length > 0).Select(line => line.Length - line.TrimStart().Length).DefaultIfEmpty(0).Min();
+        return string.Join('\n', lines.Select(line => line.Length >= indent ? line[indent..] : line.TrimStart()));
+    }
+
+    [GeneratedRegex(@"^[ \t]*#region snippet:(?<name>[^\r\n]+)\r?\n(?<code>.*?)^[ \t]*#endregion", RegexOptions.Multiline | RegexOptions.Singleline)]
+    private static partial Regex Region();
+}

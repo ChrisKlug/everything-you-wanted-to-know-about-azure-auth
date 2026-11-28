@@ -3,3 +3,7 @@
 obj/
 bin/
 .DS_Store
+node_modules/
+# The demo app's front end, built from src/EntraAuthDemo/ClientApp on every build.
+src/EntraAuthDemo/wwwroot/
+*.tsbuildinfo
