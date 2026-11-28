@@ -75,17 +75,19 @@ Portal: **(inferred)** none, or a quick look at both objects.
 
 **Point:** an ID token signs you in, and an access token is what calls something.
 
-Steps:
-1. Portal: create the web app registration live.
-2. Sign in asking for an `id_token` only.
-3. Hit **AADSTS700054**, then fix it in the portal.
-4. Demo app: decode the `id_token`.
-5. Try the profile picture with the `id_token`. It fails.
-6. Ask for a Graph scope. Now you get an `access_token`, and the picture works.
-7. Portal: the consent is stored on the Enterprise application.
+Steps (changed 2026-11-28: all three registrations are pre-created by setup, owned by Damon):
+1. PPTX: the calendar app as screenshots (chapter 0). Then the Aspire dashboard: point at the pieces. The demo app and the calendar app won't start: `web-client-secret` is missing.
+2. Portal: Owned applications shows all three registrations. The web one has both redirect URIs (demo app and calendar app), ID tokens unticked, and no secret.
+3. Portal: create the client secret live, and paste it into `web-client-secret` in the dashboard.
+4. Sign in asking for an `id_token` only.
+5. Hit **AADSTS700054**, then fix it in the portal (tick ID tokens).
+6. Demo app: decode the `id_token`.
+7. Try the profile picture with the `id_token`. It fails.
+8. Ask for a Graph scope. Now you get an `access_token`, and the picture works.
+9. Portal: the consent is stored on the Enterprise application.
 
 Demo app: Login, then the profile picture (fails, then works). The authorize request, callback, decoded `id_token`, then the code exchange and the decoded `access_token`. C# snippet: raw `AddOpenIdConnect()`.
-Portal: create the app registration, fix for AADSTS700054, the Enterprise application's consent.
+Portal: Owned applications, the client secret, the fix for AADSTS700054, the Enterprise application's consent.
 
 ## Chapter 2: One token, one audience
 
@@ -204,7 +206,7 @@ What has to change in the existing `src/Web`, `src/Api` and `src/Digest` so they
    - the Google client ID, in `src/TokenService/appsettings.json`
 5. **The customer allow-list must include KickAssDev.** `customer-tenants` defaults to empty, and the API's `/calendar` requires `tid` to be on it. Setup puts the home tenant there.
    InGenDino is added in chapter 6, from the dashboard, without a restart: Web and API read `Customers:TenantIds` with `IOptionsMonitor`, and a dashboard command (like *Set mode*) writes it. Build with chapter 6.
-6. **Shared web registration.** If the demo app and the calendar app share the registration Damon creates in chapter 1, it needs both redirect URIs, and the calendar app needs the secret (`web-client-secret` can already be set from the dashboard). Add the second redirect URI in setup, or during chapter 1.
+6. **Shared web registration.** The demo app and the calendar app share the web registration. Setup pre-creates it with both redirect URIs; only its secret is created live.
 
 ## Build notes
 
