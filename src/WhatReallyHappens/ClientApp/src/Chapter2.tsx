@@ -59,9 +59,10 @@ function ServiceDiagram() {
       <Arrow kind="hot" from={[420, 455]} to={[292, 342]} />
       {answered ? (
         <>
-          {/* First the refresh token from Entra, then the token for the API. */}
+          {/* Ask for a refresh token, send it back to Entra for a token for the API, and that token's aud. */}
           <text className="arrow-label appear" x={662} y={425}>offline_access</text>
-          <text className="arrow-label appear" x={340} y={425} textAnchor="end">aud: Calendar API</text>
+          <text className="arrow-label appear delay-1" x={662} y={462}>refresh_token - API</text>
+          <text className="arrow-label appear delay-2" x={340} y={425} textAnchor="end">aud: API</text>
         </>
       ) : (
         <text className="arrow-label" x={300} y={420}>?</text>
