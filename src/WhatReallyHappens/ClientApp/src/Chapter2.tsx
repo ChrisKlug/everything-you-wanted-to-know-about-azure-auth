@@ -57,20 +57,19 @@ function ServiceDiagram() {
 
       {/* Chapter 2: the calendar app calls its own API. */}
       <Arrow kind="hot" from={[420, 455]} to={[292, 342]} />
-      {answered ? (
+      {/* Not possible yet: a red cross over the line. Turned 42°, so neither stroke runs along the arrow. */}
+      <g className={answered ? "blocked leaving" : "blocked"}>
+        {crossStrokes.map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+      </g>
+
+      {/* What we need, one step at a time: ask for a refresh token, send it back to Entra for a token for the API,
+          the cross goes, and that token's aud. The timings are in the CSS. */}
+      {answered && (
         <>
-          {/* Ask for a refresh token, send it back to Entra for a token for the API, and that token's aud. */}
-          <text className="arrow-label appear" x={800} y={407} textAnchor="middle">offline_access</text>
-          <text className="arrow-label appear delay-1" x={800} y={444} textAnchor="middle">refresh_token - API</text>
-          <text className="arrow-label appear delay-2" x={320} y={425} textAnchor="end">aud: API</text>
+          <text className="arrow-label appear step-1" x={800} y={407} textAnchor="middle">offline_access</text>
+          <text className="arrow-label appear step-2" x={800} y={444} textAnchor="middle">refresh_token - API</text>
+          <text className="arrow-label appear step-4" x={320} y={425} textAnchor="end">aud: API</text>
         </>
-      ) : (
-        // Not possible yet: a red cross over the line, gone once "What we need" shows how. Turned 42°, so neither stroke
-        // runs along the arrow.
-        <g className="blocked" transform="rotate(42 356 398)">
-          <line x1={338} y1={380} x2={374} y2={416} />
-          <line x1={374} y1={380} x2={338} y2={416} />
-        </g>
       )}
 
       {Object.entries(boxes).map(([key, box]) => (
@@ -105,3 +104,14 @@ function Arrow({ kind, from, to }: { kind: "dim" | "done" | "hot"; from: [number
       markerEnd={`url(#arrow-${kind})`} />
   );
 }
+
+// The red cross's two strokes, worked out here rather than with an SVG rotate(): browsers don't agree on what a
+// rotate() on a group turns around. Centred on the middle of the app to API line, each stroke 51 long, turned 42°
+// from an upright X so neither runs along the arrow.
+const crossCentre = { x: 356, y: 398 };
+const crossStrokes = [45 + 42, 135 + 42].map((degrees) => {
+  const radians = (degrees * Math.PI) / 180;
+  const dx = Math.cos(radians) * 25.5;
+  const dy = Math.sin(radians) * 25.5;
+  return [crossCentre.x - dx, crossCentre.y - dy, crossCentre.x + dx, crossCentre.y + dy];
+});
