@@ -30,7 +30,9 @@ function useNames(): Record<string, string> {
 // What a claim's GUID means, as a comment after it: "// KickAssDev tenant". The oid is the signed-in user.
 function commentFor(claim: string, value: unknown, payload: Record<string, unknown>, names: Record<string, string>) {
   if (typeof value !== "string") return null;
-  if (claim === "oid" && typeof payload.name === "string") return payload.name;
+  // sub is pairwise: the same user gets a different sub in every app. oid is the user, whichever app asks.
+  if (claim === "sub") return "unique per user + app";
+  if (claim === "oid") return typeof payload.name === "string" ? `${payload.name}, same in every app` : "same in every app";
   if (names[value]) return names[value];
   const inside = guid.exec(value)?.[0];
   return inside && names[inside.toLowerCase()] ? names[inside.toLowerCase()] : null;
