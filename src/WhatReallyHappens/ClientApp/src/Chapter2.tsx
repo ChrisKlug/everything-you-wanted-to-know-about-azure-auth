@@ -62,7 +62,7 @@ function ServiceDiagram() {
           {/* Ask for a refresh token, send it back to Entra for a token for the API, and that token's aud. */}
           <text className="arrow-label appear" x={790} y={425} textAnchor="middle">offline_access</text>
           <text className="arrow-label appear delay-1" x={790} y={462} textAnchor="middle">refresh_token - API</text>
-          <text className="arrow-label appear delay-2" x={340} y={425} textAnchor="end">aud: API</text>
+          <text className="arrow-label appear delay-2" x={320} y={425} textAnchor="end">aud: API</text>
         </>
       ) : (
         <text className="arrow-label" x={300} y={420}>?</text>
