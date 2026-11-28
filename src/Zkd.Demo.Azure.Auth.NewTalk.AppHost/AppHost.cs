@@ -1,7 +1,7 @@
 using Zkd.Demo.Azure.Auth.Modes;
 
 // The new 60-minute talk: Damon's "What really happens" demo app, and the calendar app John and Dennis use.
-// Setup (setup/kickassdev-setup.sh) fills in the parameters, except the web registration, which is created live.
+// Setup (setup.sh in the talk's OneDrive folder) fills in the parameters, except the web registration, which is created live.
 var builder = DistributedApplication.CreateBuilder(args);
 
 var tenantId = builder.AddParameter("kickass-tenant-id")
