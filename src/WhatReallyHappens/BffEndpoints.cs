@@ -52,6 +52,22 @@ public static class BffEndpoints
             return Results.NoContent();
         });
 
+        // What the GUIDs in a token are, for the comments next to them in the decoded view. From this app's own config.
+        bff.MapGet("/names", (IConfiguration configuration) =>
+        {
+            var names = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            void Add(string? guid, string name)
+            {
+                if (!string.IsNullOrEmpty(guid))
+                {
+                    names[guid] = name;
+                }
+            }
+            Add(configuration["Entra:TenantId"], "KickAssDev tenant");
+            Add(configuration["Entra:ClientId"], "Kick-Ass Calendar (this app)");
+            return names;
+        });
+
         bff.MapGet("/snippets", (SnippetLibrary snippets) => snippets.Names);
         bff.MapGet("/snippets/{name}", (string name, SnippetLibrary snippets) =>
             snippets.Find(name) is { } snippet ? Results.Ok(snippet) : Results.NotFound());

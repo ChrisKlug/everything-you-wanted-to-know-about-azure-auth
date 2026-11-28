@@ -1,15 +1,40 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { bff } from "./bff";
 import { decode, describeClaim } from "./jwt";
 
 type Stage = "raw" | "split" | "decoded";
 
-// The claims worth pointing at on stage, in this order. Everything else folds into "more claims" at the bottom.
+// The claims worth pointing at on stage, in this order, the same list for every token so they line up side by side.
+// A token without one just skips it. Everything else folds into "more claims" at the bottom.
 // ver stays: it's why iss differs between the id_token (v2.0) and Graph's access token (v1.0).
-const shownClaims: Record<string, string[]> = {
-  id_token: ["aud", "iss", "ver", "tid", "oid", "sub", "name", "exp"],
-  access_token: ["aud", "scp", "iss", "ver", "tid", "oid", "appid", "azp", "exp"],
+const shownClaims = ["aud", "iss", "ver", "tid", "oid", "sub", "name", "scp", "appid", "azp", "exp"];
+
+// GUIDs everyone has. The app adds its own tenant and client ID (/bff/names).
+const wellKnown: Record<string, string> = {
+  "00000003-0000-0000-c000-000000000000": "Microsoft Graph",
+  "https://graph.microsoft.com": "Microsoft Graph",
 };
-const defaultShown = ["aud", "iss", "ver", "tid", "sub", "name", "exp"];
+const guid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+// Loaded once, shared by every token on the page.
+let namesPromise: Promise<Record<string, string>> | null = null;
+function useNames(): Record<string, string> {
+  const [names, setNames] = useState<Record<string, string>>(wellKnown);
+  useEffect(() => {
+    namesPromise ??= bff.names().catch(() => ({}));
+    namesPromise.then((loaded) => setNames({ ...wellKnown, ...loaded }));
+  }, []);
+  return names;
+}
+
+// What a claim's GUID means, as a comment after it: "// KickAssDev tenant". The oid is the signed-in user.
+function commentFor(claim: string, value: unknown, payload: Record<string, unknown>, names: Record<string, string>) {
+  if (typeof value !== "string") return null;
+  if (claim === "oid" && typeof payload.name === "string") return payload.name;
+  if (names[value]) return names[value];
+  const inside = guid.exec(value)?.[0];
+  return inside && names[inside.toLowerCase()] ? names[inside.toLowerCase()] : null;
+}
 
 // Tokens side by side, so they can be compared claim by claim: as they came, split on the dots, then decoded.
 // Each panel has its button in the top right corner, and any of them moves all the tokens on together.
@@ -33,10 +58,11 @@ export function Tokens({ tokens }: { tokens: { name: string; raw: string }[] }) 
   );
 }
 
-function TokenBox({ name, raw, stage }: { name: string; raw: string; stage: Stage }) {
+function TokenBox({ raw, stage }: { name: string; raw: string; stage: Stage }) {
   const [header, payload, signature] = raw.split(".");
   const decoded = decode(raw);
   const [showAll, setShowAll] = useState(false);
+  const names = useNames();
 
   if (stage === "raw") return <pre className="mono-panel jwt-view">{raw}</pre>;
 
@@ -59,18 +85,20 @@ function TokenBox({ name, raw, stage }: { name: string; raw: string; stage: Stag
       <div className="jwt-segment jwt-payload">
         <table className="claims">
           <tbody>
-            {splitClaims(decoded.payload, shownClaims[name] ?? defaultShown).shown.map(([claim, value]) => (
-              <Claim key={claim} name={claim} value={value} />
+            {splitClaims(decoded.payload, shownClaims).shown.map(([claim, value]) => (
+              <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, decoded.payload, names)} />
             ))}
             {(() => {
-              const { rest } = splitClaims(decoded.payload, shownClaims[name] ?? defaultShown);
+              const { rest } = splitClaims(decoded.payload, shownClaims);
               if (rest.length === 0) return null;
               return (
                 <>
                   <tr className="more-claims" onClick={() => setShowAll(!showAll)}>
                     <td colSpan={2}>{showAll ? "▾" : "▸"} {rest.length} more claims</td>
                   </tr>
-                  {showAll && rest.map(([claim, value]) => <Claim key={claim} name={claim} value={value} quiet />)}
+                  {showAll && rest.map(([claim, value]) => (
+                    <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, decoded.payload, names)} quiet />
+                  ))}
                 </>
               );
             })()}
@@ -83,13 +111,14 @@ function TokenBox({ name, raw, stage }: { name: string; raw: string; stage: Stag
   );
 }
 
-function Claim({ name, value, quiet }: { name: string; value: unknown; quiet?: boolean }) {
+function Claim({ name, value, comment, quiet }: { name: string; value: unknown; comment?: string | null; quiet?: boolean }) {
   return (
     <tr className={quiet ? "" : "key-claim"}>
       <th>{name}</th>
       <td>
         {typeof value === "string" ? value : JSON.stringify(value)}
         {describeClaim(name, value) && <span className="hint"> {describeClaim(name, value)}</span>}
+        {comment && <span className="claim-comment"> // {comment}</span>}
       </td>
     </tr>
   );

@@ -38,6 +38,7 @@ export const bff = {
   user: () => get<User>("/bff/user"),
   trace: (after: number) => get<TraceEntry[]>(`/bff/trace?after=${after}`),
   photo: () => get<Photo>("/bff/ch1/photo"),
+  names: () => get<Record<string, string>>("/bff/names"),
   authorizePreview: (choice: LoginChoice) =>
     get<AuthorizePreview>(`/bff/ch1/authorize-preview?responseType=${choice.responseType}&userRead=${choice.userRead}`),
   snippetNames: () => get<string[]>("/bff/snippets"),
