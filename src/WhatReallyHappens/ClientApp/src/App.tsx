@@ -1,12 +1,17 @@
 import { Chapter1 } from "./Chapter1";
 
-type NextChapter = { path: string; title: string };
-type ChapterPage = (props: { nextChapter?: NextChapter }) => JSX.Element | null;
+type ChapterPage = () => JSX.Element | null;
 
-// One page per chapter, at /chapter-1, /chapter-2..., so any of them can be opened straight away. No menu: the end of
-// each chapter has a Next to the following one, once it exists.
+// Not built yet: chapter 2 is designed next.
+function Placeholder() {
+  return <p className="placeholder">Not built yet.</p>;
+}
+
+// One page per chapter, at /chapter-1, /chapter-2..., so any of them can be opened straight away. No menu: a ">" in the
+// bottom right corner goes to the next chapter.
 const chapters: { path: string; title: string; page: ChapterPage }[] = [
   { path: "/chapter-1", title: "Chapter 1: Signing in", page: Chapter1 },
+  { path: "/chapter-2", title: "Chapter 2: One token, one audience", page: Placeholder },
 ];
 
 export function App() {
@@ -20,7 +25,8 @@ export function App() {
   const next = chapters[index + 1];
   return (
     <main className="page">
-      <Chapter nextChapter={next && { path: next.path, title: next.title }} />
+      <Chapter />
+      {next && <a className="next-chapter" href={next.path} title={next.title} aria-label={next.title}>&gt;</a>}
     </main>
   );
 }

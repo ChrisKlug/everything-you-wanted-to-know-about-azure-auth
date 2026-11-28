@@ -34,7 +34,7 @@ function formFields(body: string | null | undefined): Record<string, string> {
 }
 
 // Chapter 1: signing in. The page fills from top to bottom as the flow gets there, like the old app.
-export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title: string } }) {
+export function Chapter1() {
   const [choice, setChoice] = useState<LoginChoice>(loadChoice);
   const [preview, setPreview] = useState<AuthorizePreview | null>(null);
   const [entries, setEntries] = useState<TraceEntry[] | null>(null);
@@ -209,9 +209,6 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
         </Section>
       )}
 
-      {nextChapter && photo?.picture && (
-        <a className="next-chapter" href={nextChapter.path}>Next: {nextChapter.title}</a>
-      )}
     </div>
   );
 }
