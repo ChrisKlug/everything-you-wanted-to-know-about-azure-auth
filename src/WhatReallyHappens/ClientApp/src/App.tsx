@@ -1,17 +1,14 @@
 import { Chapter1 } from "./Chapter1";
+import { Chapter2 } from "./Chapter2";
 
 type ChapterPage = () => JSX.Element | null;
 
-// Not built yet: chapter 2 is designed next.
-function Placeholder() {
-  return <p className="placeholder">Not built yet.</p>;
-}
 
-// One page per chapter, at /chapter-1, /chapter-2..., so any of them can be opened straight away. No menu: a ">" in the
-// bottom right corner goes to the next chapter.
+// One page per chapter, at /chapter-1, /chapter-2..., so any of them can be opened straight away. No menu: a ">" at the
+// bottom of the page goes to the next chapter.
 const chapters: { path: string; title: string; page: ChapterPage }[] = [
   { path: "/chapter-1", title: "Chapter 1: Signing in", page: Chapter1 },
-  { path: "/chapter-2", title: "Chapter 2: One token, one audience", page: Placeholder },
+  { path: "/chapter-2", title: "Chapter 2: One token, one audience", page: Chapter2 },
 ];
 
 export function App() {
@@ -26,7 +23,11 @@ export function App() {
   return (
     <main className="page">
       <Chapter />
-      {next && <a className="next-chapter" href={next.path} title={next.title} aria-label={next.title}>&gt;</a>}
+      {next && (
+        <nav className="chapter-nav">
+          <a className="next-chapter" href={next.path} title={next.title} aria-label={next.title}>&gt;</a>
+        </nav>
+      )}
     </main>
   );
 }
