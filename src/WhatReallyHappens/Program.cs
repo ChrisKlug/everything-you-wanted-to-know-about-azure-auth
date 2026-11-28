@@ -52,11 +52,12 @@ builder.Services.AddChapter1();
 builder.Services.AddRecording();
 builder.Services.AddSingleton<SnippetLibrary>();
 
+// The page itself comes from the front end's dev server. Proxied, so the browser only ever sees this origin.
+builder.Services.AddHttpForwarder();
+
 var app = builder.Build();
 
 app.UseHttpsRedirection();
-app.UseDefaultFiles();
-app.UseStaticFiles();
 
 app.UseAuthentication();
 app.UseAuthorization();
@@ -64,7 +65,9 @@ app.UseAuthorization();
 app.MapBff();
 app.MapDefaultEndpoints();
 
-// Everything else is the React app.
-app.MapFallbackToFile("index.html");
+// Everything else is the React app, from the Vite dev server: pages, scripts, and its hot reload connection.
+// The AppHost says where it is (WithReference).
+app.MapForwarder("/{**rest}", app.Configuration["services:what-really-happens-ui:http:0"]
+    ?? throw new InvalidOperationException("No front end: start this from the AppHost."));
 
 app.Run();

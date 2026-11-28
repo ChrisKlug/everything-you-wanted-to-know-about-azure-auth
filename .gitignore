@@ -4,6 +4,4 @@ obj/
 bin/
 .DS_Store
 node_modules/
-# The demo app's front end, built from src/WhatReallyHappens/ClientApp on every build.
-src/WhatReallyHappens/wwwroot/
 *.tsbuildinfo

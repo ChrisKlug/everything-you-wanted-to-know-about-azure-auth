@@ -109,8 +109,21 @@ builder.AddDotnetProject("web", "../Web")
         }
     });
 
-// Damon's screen. Signs in with the same web registration as the calendar app.
+// Damon's screen, part one: the React front end, as a Vite dev server, so changes show up without a restart.
+// Nobody opens it directly: the backend below proxies it, so the browser sees one origin.
+var whatReallyHappensUi = builder.AddViteApp("what-really-happens-ui", "../WhatReallyHappens/ClientApp")
+    .WithUrls(context =>
+    {
+        foreach (var url in context.Urls)
+        {
+            url.DisplayLocation = UrlDisplayLocation.DetailsOnly;
+        }
+    });
+
+// Damon's screen, part two: the backend. Signs in with the same web registration as the calendar app.
 builder.AddDotnetProject("what-really-happens", "../WhatReallyHappens")
+    .WithReference(whatReallyHappensUi)
+    .WaitFor(whatReallyHappensUi)
     .WithReference(calendarApi)
     .WithEnvironment(ModeCatalog.FileVariable, modes.Path)
     .WithEnvironment("Entra__TenantId", tenantId)

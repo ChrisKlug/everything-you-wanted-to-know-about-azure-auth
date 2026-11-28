@@ -125,8 +125,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 /* Code */
 .snippet { margin: 0; }
 .snippet figcaption { font-family: var(--mono); color: var(--text-muted); font-size: 0.8rem; margin-bottom: 0.4rem; }
-.snippet pre { font-size: 0.85rem; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
-.snippet code.hljs { background: transparent; padding: 0; }
+.code-panel pre.shiki { margin: 0; padding: 0.9rem 1.2rem; border-radius: var(--radius); border-left: 6px solid var(--accent); font-size: 0.85rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 
 .next-chapter { display: inline-block; margin-top: 1rem; font-weight: 600; font-size: 1.1rem; padding: 0.55rem 2.2rem; border-radius: var(--radius); background: var(--accent); color: var(--zure-black); text-decoration: none; }
 .next { display: block; margin-top: 1.5rem; }

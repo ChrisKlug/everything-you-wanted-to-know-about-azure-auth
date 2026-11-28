@@ -1,29 +1,34 @@
 import { useEffect, useState } from "react";
-import hljs from "highlight.js/lib/core";
-import csharp from "highlight.js/lib/languages/csharp";
-import "highlight.js/styles/github.css";
-import { bff, type Snippet } from "./bff";
+import { codeToHtml } from "shiki";
+import { bff } from "./bff";
 
-hljs.registerLanguage("csharp", csharp);
-
-// The code behind a step, straight from this app's source, with the file it lives in.
+// The code behind a step, straight from this app's source, with the file it lives in. Highlighted by Shiki with
+// VS Code's own Light+ theme and C# grammar, so it looks like the IDE.
 export function SnippetView({ name }: { name: string }) {
-  const [snippet, setSnippet] = useState<Snippet | null>(null);
+  const [file, setFile] = useState<string | null>(null);
+  const [html, setHtml] = useState<string | null>(null);
 
   useEffect(() => {
-    bff.snippet(name).then(setSnippet).catch(() => setSnippet(null));
+    let stopped = false;
+    bff.snippet(name)
+      .then(async (snippet) => {
+        const highlighted = await codeToHtml(snippet.code, { lang: "csharp", theme: "light-plus" });
+        if (!stopped) {
+          setFile(snippet.file);
+          setHtml(highlighted);
+        }
+      })
+      .catch(() => setHtml(null));
+    return () => {
+      stopped = true;
+    };
   }, [name]);
 
-  if (!snippet) return null;
+  if (!html) return null;
   return (
     <figure className="snippet">
-      <figcaption>{snippet.file}</figcaption>
-      <pre className="mono-panel">
-        <code
-          className="hljs language-csharp"
-          dangerouslySetInnerHTML={{ __html: hljs.highlight(snippet.code, { language: "csharp" }).value }}
-        />
-      </pre>
+      <figcaption>{file}</figcaption>
+      <div className="code-panel" dangerouslySetInnerHTML={{ __html: html }} />
     </figure>
   );
 }
