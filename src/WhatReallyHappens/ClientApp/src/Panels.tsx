@@ -79,17 +79,18 @@ export function FormPanel({ body, important = [] }: { body: string; important?: 
 }
 
 // JSON one property per line, long strings cut short. Anything else as it is.
-export function BodyPanel({ text, important = [] }: { text: string; important?: string[] }) {
+// comments: a code comment after a top-level property, like "// Entra added email".
+export function BodyPanel({ text, important = [], comments = {} }: { text: string; important?: string[]; comments?: Record<string, string> }) {
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
     return <pre className="mono-panel">{text}</pre>;
   }
-  return <pre className="mono-panel url-panel"><Json value={json} important={important} indent={0} /></pre>;
+  return <pre className="mono-panel url-panel"><Json value={json} important={important} comments={comments} indent={0} /></pre>;
 }
 
-function Json({ value, important, indent }: { value: unknown; important: string[]; indent: number }): ReactNode {
+function Json({ value, important, comments = {}, indent }: { value: unknown; important: string[]; comments?: Record<string, string>; indent: number }): ReactNode {
   const pad = "  ".repeat(indent);
   if (value === null || typeof value !== "object") {
     return typeof value === "string" ? <>"<Value text={value} className="url-value" />"</> : <span className="url-value">{String(value)}</span>;
@@ -104,6 +105,7 @@ function Json({ value, important, indent }: { value: unknown; important: string[
           {pad}  {!Array.isArray(value) && <><span className={important.includes(key) ? "important" : "url-name"}>"{key}"</span>: </>}
           <Json value={item} important={important} indent={indent + 1} />
           {index < entries.length - 1 ? "," : ""}
+          {indent === 0 && comments[key] && <span className="claim-comment">  // {comments[key]}</span>}
         </span>
       ))}
       {pad}{close}
