@@ -55,10 +55,6 @@ main { flex: 1; overflow: auto; padding: 1em; }
 .headers { font-size: 0.7em; color: var(--muted); margin: 0.2em 0; }
 .body { background: #f8f9fa; padding: 0.5em; border-radius: 4px; white-space: pre-wrap; word-break: break-all; margin: 0.3em 0; }
 
-.token { margin-top: 0.5em; }
-.token .aud { color: var(--muted); font-size: 0.85em; }
-.decoded { margin-top: 0.4em; border: 2px solid var(--accent); border-radius: 6px; padding: 0.5em; }
-.jwt-header { color: var(--muted); font-size: 0.75em; margin: 0 0 0.4em; }
 .claims { border-collapse: collapse; width: 100%; }
 .claims th { text-align: left; padding: 0.1em 1em 0.1em 0; color: var(--accent); white-space: nowrap; vertical-align: top; }
 .claims td { word-break: break-all; }
@@ -69,3 +65,38 @@ main { flex: 1; overflow: auto; padding: 1em; }
 .snippet { flex: 1; margin: 0; overflow: auto; }
 .snippet figcaption { font-family: monospace; color: var(--muted); margin-bottom: 0.3em; }
 .snippet pre { margin: 0; font-size: 1em; }
+
+/* Chapter 1: signing in. */
+.signin { display: flex; flex-direction: column; gap: 0.6em; margin-bottom: 1em; padding-bottom: 1em; border-bottom: 2px solid var(--line); }
+.choices, .photo { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
+.segmented { display: flex; align-items: center; gap: 0.3em; }
+.segmented .label, .toggle.quiet { color: var(--muted); font-size: 0.8em; }
+.toggle { display: flex; align-items: center; gap: 0.4em; cursor: pointer; }
+.toggle input { width: 1.1em; height: 1.1em; }
+.toggle.disabled { opacity: 0.4; cursor: not-allowed; }
+button:disabled { opacity: 0.4; cursor: not-allowed; }
+.banner { display: flex; align-items: center; gap: 1em; padding: 0.5em 0.8em; border-radius: 6px; background: #e7f5ff; border: 2px solid var(--browser); }
+.banner.error { background: #ffe3e3; border-color: #c92a2a; }
+.badge { font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; font-weight: 700; padding: 0.1em 0.6em; border-radius: 999px; color: white; }
+.badge.id_token { background: var(--browser); }
+.badge.access_token { background: var(--api); }
+.photo img { height: 4em; width: 4em; object-fit: cover; border-radius: 50%; border: 3px solid var(--api); }
+
+/* Tokens: raw, split on the dots, decoded. Two of them side by side when a response has both. */
+:root { --jwt-header: #c92a2a; --jwt-payload: #7048e8; --jwt-signature: #1c7ed6; }
+.tokens { margin-top: 0.6em; }
+.tokens.side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; }
+.token { border: 2px solid var(--line); border-radius: 6px; padding: 0.5em; min-width: 0; }
+.token-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; margin-bottom: 0.4em; }
+.token-name { font-weight: 700; color: var(--accent); }
+.stages { display: flex; gap: 0.3em; }
+.stages button { font-size: 0.8em; }
+.jwt { margin: 0; font-size: 0.8em; }
+.jwt.raw { white-space: pre-wrap; word-break: break-all; }
+.jwt .part { border-left: 6px solid var(--line); padding: 0.2em 0.6em; margin-bottom: 0.4em; word-break: break-all; }
+.jwt .part.header { border-left-color: var(--jwt-header); }
+.jwt .part.payload { border-left-color: var(--jwt-payload); }
+.jwt .part.signature { border-left-color: var(--jwt-signature); }
+.jwt .part-name { display: block; font-size: 0.75em; font-weight: 700; text-transform: uppercase; color: var(--muted); }
+.jwt .part pre { margin: 0; }
+.claims tr.key-claim th, .claims tr.key-claim td { font-weight: 700; }

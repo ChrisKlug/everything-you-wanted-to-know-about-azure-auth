@@ -43,7 +43,7 @@ Architecture: a BFF (backend for frontend).
 - A React front end calls a dedicated backend endpoint for each step.
 - The backend reverse-proxies API calls and passes the raw status, headers and body to the page.
 - The backend code looks like normal ASP.NET Core code.
-- Backend auth uses **Microsoft.Identity.Web**. The raw `AddOpenIdConnect()`/`AddJwtBearer()` version sits next to it, commented out, for the post-session sample. The backend code isn't shown on stage. What the audience sees is the snippets in the demo app.
+- Backend sign-in is the raw `AddOpenIdConnect()` (changed 2026-11-28, when building chapter 1: Microsoft.Identity.Web goes through MSAL, which always adds `offline_access`, so chapter 1 would get a refresh token). Microsoft.Identity.Web is revealed in the API, chapter 3. The backend code isn't shown on stage. What the audience sees is the snippets in the demo app.
 - **(inferred)** The results Damon gets (profile picture, calendar) show inside the demo app, since the calendar app itself isn't on screen for him.
 
 Other parts:

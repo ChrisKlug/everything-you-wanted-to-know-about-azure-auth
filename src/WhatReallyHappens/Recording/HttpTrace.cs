@@ -32,19 +32,29 @@ public sealed partial class HttpTrace
     private readonly Lock _lock = new();
     private long _nextId = 1;
 
-    public void Add(string kind, string title, string method, string url,
+    public long Add(string kind, string title, string method, string url,
         IReadOnlyDictionary<string, string>? requestHeaders = null, string? requestBody = null,
         int? status = null, IReadOnlyDictionary<string, string>? responseHeaders = null, string? responseBody = null)
     {
         lock (_lock)
         {
-            _entries.Add(new TraceEntry(_nextId++, DateTimeOffset.UtcNow, kind, title, method, url,
+            var id = _nextId++;
+            _entries.Add(new TraceEntry(id, DateTimeOffset.UtcNow, kind, title, method, url,
                 requestHeaders ?? new Dictionary<string, string>(), Mask(requestBody),
                 status, responseHeaders ?? new Dictionary<string, string>(), responseBody));
             if (_entries.Count > MaxEntries)
             {
                 _entries.RemoveAt(0);
             }
+            return id;
+        }
+    }
+
+    public TraceEntry? Find(long id)
+    {
+        lock (_lock)
+        {
+            return _entries.FirstOrDefault(entry => entry.Id == id);
         }
     }
 

@@ -1,8 +1,7 @@
-using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
+using Zkd.Demo.Azure.Auth.WhatReallyHappens.Chapters;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens.Snippets;
 using Zkd.Demo.Azure.Auth.Modes;
@@ -22,13 +21,7 @@ public static class BffEndpoints
                 ? await next(context)
                 : Results.BadRequest("Missing the X-Bff header."));
 
-        #region snippet: login
-        // The Login button. The browser goes to Entra, and comes back signed in.
-        bff.MapGet("/login", (string? returnUrl) =>
-            Results.Challenge(
-                new AuthenticationProperties { RedirectUri = SafeReturnUrl(returnUrl) },
-                [OpenIdConnectDefaults.AuthenticationScheme]));
-        #endregion
+        bff.MapChapter1();
 
         // Only this app's cookie. Signing out of Entra too would show its account picker on stage.
         changes.MapPost("/logout", async (HttpContext context) =>
@@ -37,16 +30,25 @@ public static class BffEndpoints
             return Results.NoContent();
         });
 
-        bff.MapGet("/user", (ClaimsPrincipal user) => user.Identity?.IsAuthenticated == true
-            ? Results.Ok(new
+        // Who's signed in, and which tokens the cookie holds (the names, never the tokens).
+        bff.MapGet("/user", async (HttpContext context) =>
+        {
+            var result = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            if (!result.Succeeded)
+            {
+                return Results.Ok(new { IsAuthenticated = false });
+            }
+            var user = result.Principal;
+            return Results.Ok(new
             {
                 IsAuthenticated = true,
-                Name = user.FindFirst("name")?.Value ?? user.Identity.Name,
-                Claims = user.Claims.Select(claim => new { claim.Type, claim.Value }),
-            })
-            : Results.Ok(new { IsAuthenticated = false }));
+                Name = user.FindFirst("name")?.Value ?? user.Identity?.Name,
+                Tokens = result.Properties.GetTokens().Select(token => token.Name),
+            });
+        });
 
         bff.MapGet("/trace", (HttpTrace trace, long? after) => trace.Since(after ?? 0));
+        bff.MapGet("/trace/{id:long}", (HttpTrace trace, long id) => trace.Find(id) is { } entry ? Results.Ok(entry) : Results.NotFound());
         changes.MapDelete("/trace", (HttpTrace trace) =>
         {
             trace.Clear();
@@ -68,9 +70,4 @@ public static class BffEndpoints
             }));
     }
 
-    // Only back into this app, never to another site.
-    private static string SafeReturnUrl(string? returnUrl) =>
-        returnUrl is not null && returnUrl.StartsWith('/') && !returnUrl.StartsWith("//") && !returnUrl.StartsWith("/\\")
-            ? returnUrl
-            : "/";
 }

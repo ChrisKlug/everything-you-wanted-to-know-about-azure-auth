@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { bff, type Mode, type User } from "./bff";
 import { TraceView } from "./TraceView";
 import { SnippetViewer } from "./SnippetViewer";
+import { SignIn } from "./SignIn";
 
 type Tab = "requests" | "code";
 
@@ -53,14 +54,19 @@ export function App() {
               <span>{user.name}</span>
               <button onClick={logout}>Log out</button>
             </>
-          ) : (
-            <button className="primary" onClick={bff.login}>Login</button>
-          )}
+          ) : null}
           <button onClick={clear} title="Forget the requests on screen">Clear</button>
         </div>
       </header>
       <main>
-        {tab === "requests" ? <TraceView key={traceVersion} /> : <SnippetViewer />}
+        {tab === "requests" ? (
+          <>
+            <SignIn user={user} />
+            <TraceView key={traceVersion} />
+          </>
+        ) : (
+          <SnippetViewer />
+        )}
       </main>
     </div>
   );

@@ -90,7 +90,11 @@ function EntryDetails({ entry }: { entry: TraceEntry }) {
           {entry.responseBody && <Body text={entry.responseBody} />}
         </>
       )}
-      {tokens.map((token) => <TokenView key={token.raw} token={token} />)}
+      {tokens.length > 0 && (
+        <div className={tokens.length > 1 ? "tokens side-by-side" : "tokens"}>
+          {tokens.map((token) => <TokenView key={token.raw} token={token} />)}
+        </div>
+      )}
     </div>
   );
 }
