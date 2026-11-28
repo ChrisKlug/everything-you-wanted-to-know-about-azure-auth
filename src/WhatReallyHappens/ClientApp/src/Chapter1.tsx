@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { bff, type AuthorizePreview, type LoginChoice, type Photo, type TraceEntry, type User } from "./bff";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { bff, type AuthorizePreview, type LoginChoice, type PendingExchange, type Photo, type TraceEntry, type User } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
 import { Tokens } from "./Tokens";
@@ -41,13 +41,28 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
   const [user, setUser] = useState<User>({ isAuthenticated: false });
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [sending, setSending] = useState(false);
+  const [pending, setPending] = useState<PendingExchange | null>(null);
+  const [exchanging, setExchanging] = useState(false);
   // How many sections are shown: Login, then one more for each Next.
   const [shown, setShown] = useState(2);
 
-  useEffect(() => {
+  const load = () => {
     bff.trace(0).then(setEntries).catch(() => setEntries([]));
     bff.user().then(setUser).catch(() => {});
-  }, []);
+    bff.pendingExchange().then(setPending).catch(() => setPending(null));
+  };
+  useEffect(load, []);
+
+  // "Exchange the code": the backend sends the token request it was holding, and signs in with what comes back.
+  const exchangeCode = async () => {
+    setExchanging(true);
+    try {
+      await bff.exchange();
+      load();
+    } finally {
+      setExchanging(false);
+    }
+  };
 
   useEffect(() => {
     bff.authorizePreview(choice).then(setPreview).catch(() => setPreview(null));
@@ -95,10 +110,9 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
   const showPhoto = tokens.length > 0 && willUse !== null;
   // The steps of this sign-in, in order. They appear one at a time: back from Entra shows the first, and each Next the
   // one after it. Only the newest is open.
-  type Step = "signin" | "callback" | "exchange" | "tokens" | "photo";
+  type Step = "signin" | "callback" | "tokens" | "photo";
   const steps: Step[] = ["signin"];
   if (callback) steps.push("callback");
-  if (exchange) steps.push("exchange");
   if (tokens.length) steps.push("tokens");
   if (showPhoto) steps.push("photo");
   const visible = steps.slice(0, shown);
@@ -107,7 +121,6 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
   const nextTitles: Record<Step, string> = {
     signin: "",
     callback: "Entra sends you back",
-    exchange: "The backend swaps the code for tokens",
     tokens: "What it got",
     photo: "The profile picture",
   };
@@ -159,19 +172,26 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
           ) : (
             <FormPanel body={callback.requestBody ?? ""} important={["id_token", "code"]} />
           )}
-          {next("callback")}
-        </Section>
-      )}
 
-      {exchange && isShown("exchange") && (
-        <Section title="The backend swaps the code for tokens" newest={newest === "exchange"}>
-          <PanelTitle>The request</PanelTitle>
-          <UrlPanel method="POST" url={exchange.url} />
-          <FormPanel body={exchange.requestBody ?? ""} important={["code", "code_verifier", "client_secret"]} />
-          <PanelTitle>The response</PanelTitle>
-          <Status code={exchange.status ?? 0} />
-          {exchange.responseBody && <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} />}
-          {next("exchange")}
+          {/* The code flow: the backend swaps the code for tokens. Shown first, sent on the button. */}
+          {(exchange || pending) && (
+            <>
+              <PanelTitle>The backend swaps the code for tokens</PanelTitle>
+              <UrlPanel method="POST" url={exchange?.url ?? pending!.url} />
+              <FormPanel body={exchange?.requestBody ?? pending!.body} important={["code", "code_verifier", "client_secret"]} />
+              {!exchange && (
+                <button className="primary big" onClick={exchangeCode} disabled={exchanging}>Exchange the code</button>
+              )}
+            </>
+          )}
+          {exchange && (
+            <ScrollHere>
+              <PanelTitle>The response</PanelTitle>
+              <Status code={exchange.status ?? 0} />
+              {exchange.responseBody && <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} />}
+            </ScrollHere>
+          )}
+          {next("callback")}
         </Section>
       )}
 
@@ -201,10 +221,19 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
 
 function PhotoResponse({ photo }: { photo: Photo }) {
   return (
-    <div className="step-anchor" ref={(element) => element?.scrollIntoView({ behavior: "smooth", block: "start" })}>
+    <ScrollHere>
       <PanelTitle>The response</PanelTitle>
       <Status code={photo.status} />
       {photo.picture ? <img className="response-image" src={photo.picture} alt="Profile picture from Microsoft Graph" /> : photo.error && <BodyPanel text={photo.error} />}
-    </div>
+    </ScrollHere>
   );
+}
+
+// A response that just arrived: scrolled into view once, when it first shows up.
+function ScrollHere({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  return <div ref={ref} className="step-anchor">{children}</div>;
 }

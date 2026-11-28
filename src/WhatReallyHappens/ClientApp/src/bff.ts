@@ -33,10 +33,24 @@ async function get<T>(url: string): Promise<T> {
 }
 
 
+// Changes carry X-Bff, which a cross-site form can't send.
+async function post<T>(url: string): Promise<T> {
+  const response = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "X-Bff": "1" } });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.json() as Promise<T>;
+}
+
+export type PendingExchange = { url: string; body: string };
+
 export const bff = {
   user: () => get<User>("/bff/user"),
   trace: (after: number) => get<TraceEntry[]>(`/bff/trace?after=${after}`),
   photo: () => get<Photo>("/bff/ch1/photo"),
+  pendingExchange: async (): Promise<PendingExchange | null> => {
+    const response = await fetch("/bff/ch1/pending-exchange", { credentials: "same-origin" });
+    return response.status === 200 ? response.json() : null;
+  },
+  exchange: () => post<{ status: number }>("/bff/ch1/exchange"),
   authorizePreview: (choice: LoginChoice) =>
     get<AuthorizePreview>(`/bff/ch1/authorize-preview?responseType=${choice.responseType}&userRead=${choice.userRead}`),
   snippetNames: () => get<string[]>("/bff/snippets"),
