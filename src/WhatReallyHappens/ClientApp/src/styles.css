@@ -139,3 +139,4 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 /* Where the mouse is, on the projector: each claim lights up under the pointer. */
 .claims tr:hover th, .claims tr:hover td { background: var(--zure-blue-light); }
 .claims th, .claims td { transition: background-color 0.1s ease; }
+.claims tr.more-claims td { cursor: pointer; color: var(--muted); font-family: inherit; padding-top: 0.4rem; user-select: none; }

@@ -3,8 +3,13 @@ import { decode, describeClaim } from "./jwt";
 
 type Stage = "raw" | "split" | "decoded";
 
-// The claims worth pointing at on stage. Shown first and in bold.
-const keyClaims = ["iss", "aud", "sub", "name", "scp", "tid"];
+// The claims worth pointing at on stage, in this order. Everything else folds into "more claims" at the bottom.
+// ver stays: it's why iss differs between the id_token (v2.0) and Graph's access token (v1.0).
+const shownClaims: Record<string, string[]> = {
+  id_token: ["aud", "iss", "ver", "tid", "oid", "sub", "name", "exp"],
+  access_token: ["aud", "scp", "iss", "ver", "tid", "oid", "appid", "azp", "exp"],
+};
+const defaultShown = ["aud", "iss", "ver", "tid", "sub", "name", "exp"];
 
 // Tokens side by side, so they can be compared claim by claim: as they came, split on the dots, then decoded.
 // Each panel has its button in the top right corner, and any of them moves all the tokens on together.
@@ -20,7 +25,7 @@ export function Tokens({ tokens }: { tokens: { name: string; raw: string }[] }) 
             {next && (
               <button className="token-button" onClick={() => setStage(next)}>{next === "split" ? "Split" : "Decode"}</button>
             )}
-            <TokenBox raw={token.raw} stage={stage} />
+            <TokenBox name={token.name} raw={token.raw} stage={stage} />
           </div>
         </div>
       ))}
@@ -28,9 +33,10 @@ export function Tokens({ tokens }: { tokens: { name: string; raw: string }[] }) 
   );
 }
 
-function TokenBox({ raw, stage }: { raw: string; stage: Stage }) {
+function TokenBox({ name, raw, stage }: { name: string; raw: string; stage: Stage }) {
   const [header, payload, signature] = raw.split(".");
   const decoded = decode(raw);
+  const [showAll, setShowAll] = useState(false);
 
   if (stage === "raw") return <pre className="mono-panel jwt-view">{raw}</pre>;
 
@@ -53,15 +59,21 @@ function TokenBox({ raw, stage }: { raw: string; stage: Stage }) {
       <div className="jwt-segment jwt-payload">
         <table className="claims">
           <tbody>
-            {orderClaims(decoded.payload).map(([name, value]) => (
-              <tr key={name} className={keyClaims.includes(name) ? "key-claim" : ""}>
-                <th>{name}</th>
-                <td>
-                  {typeof value === "string" ? value : JSON.stringify(value)}
-                  {describeClaim(name, value) && <span className="hint"> {describeClaim(name, value)}</span>}
-                </td>
-              </tr>
+            {splitClaims(decoded.payload, shownClaims[name] ?? defaultShown).shown.map(([claim, value]) => (
+              <Claim key={claim} name={claim} value={value} />
             ))}
+            {(() => {
+              const { rest } = splitClaims(decoded.payload, shownClaims[name] ?? defaultShown);
+              if (rest.length === 0) return null;
+              return (
+                <>
+                  <tr className="more-claims" onClick={() => setShowAll(!showAll)}>
+                    <td colSpan={2}>{showAll ? "▾" : "▸"} {rest.length} more claims</td>
+                  </tr>
+                  {showAll && rest.map(([claim, value]) => <Claim key={claim} name={claim} value={value} quiet />)}
+                </>
+              );
+            })()}
           </tbody>
         </table>
       </div>
@@ -71,10 +83,23 @@ function TokenBox({ raw, stage }: { raw: string; stage: Stage }) {
   );
 }
 
-function orderClaims(payload: Record<string, unknown>): [string, unknown][] {
+function Claim({ name, value, quiet }: { name: string; value: unknown; quiet?: boolean }) {
+  return (
+    <tr className={quiet ? "" : "key-claim"}>
+      <th>{name}</th>
+      <td>
+        {typeof value === "string" ? value : JSON.stringify(value)}
+        {describeClaim(name, value) && <span className="hint"> {describeClaim(name, value)}</span>}
+      </td>
+    </tr>
+  );
+}
+
+// The claims to show, in the order given, and the rest in the token's own order.
+function splitClaims(payload: Record<string, unknown>, shown: string[]) {
   const entries = Object.entries(payload);
-  return [
-    ...keyClaims.flatMap((name) => entries.filter(([claim]) => claim === name)),
-    ...entries.filter(([claim]) => !keyClaims.includes(claim)),
-  ];
+  return {
+    shown: shown.flatMap((name) => entries.filter(([claim]) => claim === name)),
+    rest: entries.filter(([claim]) => !shown.includes(claim)),
+  };
 }
