@@ -42,10 +42,6 @@
 body { margin: 0; background: var(--page); }
 code, pre { font-family: var(--mono); }
 
-/* Top bar: the name and the chapter. Nothing else. */
-.bar { display: flex; align-items: center; gap: 1rem; padding: 0.8rem 2rem; border-bottom: 1px solid var(--line-dark); }
-.brand { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; }
-.pill { background: var(--accent); color: var(--zure-black); font-weight: 600; padding: 0.15rem 0.7rem; border-radius: var(--radius); font-size: 0.9rem; }
 .page { max-width: 1400px; margin: 0 auto; padding: 2rem; }
 
 /* Buttons: white outline on the dark page, Frozen Blue for the one that does something. */
