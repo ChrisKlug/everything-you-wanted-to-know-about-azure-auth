@@ -30,7 +30,7 @@ var customerTenants = builder.AddParameter("customer-tenants")
 // The modes the Set mode commands change. Back to the defaults on every start.
 var modes = new ModesFile(Path.Combine(Path.GetTempPath(), "kickass-demo", "modes.json"));
 
-var calendarApi = builder.AddProject<Projects.Api>("calendar-api")
+var calendarApi = builder.AddDotnetProject("calendar-api", "../Api")
     .WithEnvironment("Customers__TenantIds", customerTenants)
     .WithEnvironment("Entra__TenantId", tenantId)
     .WithEnvironment("Entra__ClientId", calendarApiClientId)
@@ -46,7 +46,7 @@ var mailpit = builder.AddContainer("mailpit", "axllent/mailpit", "v1.31.4")
 
 // Plays the Azure platform: the managed identity endpoint App Service gives an app. Chapter 5.
 var identityHeader = Guid.NewGuid().ToString("N");
-var tokenService = builder.AddProject<Projects.TokenService>("token-service")
+var tokenService = builder.AddDotnetProject("token-service", "../TokenService")
     .WithEnvironment("IDENTITY_HEADER", identityHeader)
     .WithEnvironment("Entra__TenantId", tenantId)
     .WithEnvironment("Google__ClientSecret", googleClientSecret)
@@ -68,7 +68,7 @@ var tokenService = builder.AddProject<Projects.TokenService>("token-service")
     });
 var identityEndpoint = ReferenceExpression.Create($"{tokenService.GetEndpoint("http")}/msi/token");
 
-builder.AddProject<Projects.Digest>("digest")
+builder.AddDotnetProject("digest", "../Digest")
     .WithReference(calendarApi)
     .WithEnvironment("Smtp__Endpoint", mailpit.GetEndpoint("smtp"))
     .WithEnvironment("Entra__TenantId", tenantId)
@@ -86,7 +86,7 @@ builder.AddProject<Projects.Digest>("digest")
     });
 
 // The calendar app, for John Hammond and Dennis Nedry in their own browser profiles.
-builder.AddProject<Projects.Web>("web")
+builder.AddDotnetProject("web", "../Web")
     .WithReference(calendarApi)
     .WithEnvironment("Digest__ClientId", digestClientId)
     .WithEnvironment("Customers__TenantIds", customerTenants)
@@ -110,7 +110,7 @@ builder.AddProject<Projects.Web>("web")
     });
 
 // Damon's screen. Signs in with the same web registration as the calendar app.
-builder.AddProject<Projects.WhatReallyHappens>("what-really-happens")
+builder.AddDotnetProject("what-really-happens", "../WhatReallyHappens")
     .WithReference(calendarApi)
     .WithEnvironment(ModeCatalog.FileVariable, modes.Path)
     .WithEnvironment("Entra__TenantId", tenantId)

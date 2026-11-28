@@ -6,7 +6,8 @@ public static class SetModeCommand
 {
     // Points the resource at the modes file, and gives it a "Set mode" command in the dashboard: a dropdown per
     // setting, with what's set now preselected. The app picks the change up on its next request, no restart.
-    public static IResourceBuilder<ProjectResource> WithModes(this IResourceBuilder<ProjectResource> resource, ModesFile modes)
+    public static IResourceBuilder<T> WithModes<T>(this IResourceBuilder<T> resource, ModesFile modes)
+        where T : IResourceWithEnvironment
     {
         var settings = ModeCatalog.ByResource[resource.Resource.Name];
 

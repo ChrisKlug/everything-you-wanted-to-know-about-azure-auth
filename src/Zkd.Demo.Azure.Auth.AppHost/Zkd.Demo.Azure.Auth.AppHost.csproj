@@ -1,23 +1,23 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
+<Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
-        <AspireUseCliBundle>true</AspireUseCliBundle>
         <UserSecretsId>2f1eac79-daa6-4fca-90c6-3529a6cd0d6b</UserSecretsId>
         <!-- The interaction service, for the Set mode dropdown, is still marked experimental. -->
         <NoWarn>$(NoWarn);ASPIREINTERACTION001</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\Api\Api.csproj" />
-      <ProjectReference Include="..\Digest\Digest.csproj" />
-      <ProjectReference Include="..\WhatReallyHappens\WhatReallyHappens.csproj" />
-      <ProjectReference Include="..\TokenService\TokenService.csproj" />
-      <ProjectReference Include="..\Web\Web.csproj" />
-      <ProjectReference Include="..\Zkd.Demo.Azure.Auth.Modes\Zkd.Demo.Azure.Auth.Modes.csproj" IsAspireProjectResource="false" />
+        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+        <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.0" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- The projects themselves are added by path in AppHost.cs (AddDotnetProject). -->
+        <ProjectReference Include="..\Zkd.Demo.Azure.Auth.Modes\Zkd.Demo.Azure.Auth.Modes.csproj" />
     </ItemGroup>
 
 </Project>
