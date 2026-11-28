@@ -121,7 +121,7 @@ var whatReallyHappensUi = builder.AddViteApp("what-really-happens-ui", "../WhatR
     });
 
 // Damon's screen, part two: the backend. Signs in with the same web registration as the calendar app.
-builder.AddDotnetProject("what-really-happens", "../WhatReallyHappens")
+var whatReallyHappens = builder.AddDotnetProject("what-really-happens", "../WhatReallyHappens")
     .WithReference(whatReallyHappensUi)
     .WaitFor(whatReallyHappensUi)
     .WithReference(calendarApi)
@@ -144,5 +144,8 @@ builder.AddDotnetProject("what-really-happens", "../WhatReallyHappens")
             }
         }
     });
+
+// In the dashboard, the front end sits under the backend that serves it.
+whatReallyHappensUi.WithParentRelationship(whatReallyHappens);
 
 builder.Build().Run();
