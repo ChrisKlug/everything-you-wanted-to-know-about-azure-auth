@@ -34,6 +34,9 @@ function ServiceDiagram() {
         <marker id="arrow-dim" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head dim" />
         </marker>
+        <marker id="arrow-done" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head done" />
+        </marker>
         <marker id="arrow-hot" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head hot" />
         </marker>
@@ -41,7 +44,8 @@ function ServiceDiagram() {
 
       {/* Chapter 1: signing in, and the profile picture. */}
       <Arrow kind="dim" from={[580, 455]} to={[712, 340]} />
-      <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />
+      {/* Already in place: chapter 1 got the profile picture from Graph. */}
+      <Arrow kind="done" from={[500, 455]} to={[500, 125]} />
 
       {/* Chapter 3, later: the API calls Graph for the user. */}
       <Arrow kind="dim" from={[250, 240]} to={[376, 108]} />
@@ -63,10 +67,10 @@ function ServiceDiagram() {
 }
 
 // Arrowhead sizes, in the line's own units: the marker's width times the stroke width (see the CSS).
-const headLength = { dim: 7 * 3, hot: 5 * 6 };
+const headLength = { dim: 7 * 3, done: 7 * 3, hot: 5 * 6 };
 
 // A line that stops where its arrowhead starts, so the line never shows through the triangle. "to" is the tip.
-function Arrow({ kind, from, to }: { kind: "dim" | "hot"; from: [number, number]; to: [number, number] }) {
+function Arrow({ kind, from, to }: { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number] }) {
   const [x1, y1] = from;
   const [x2, y2] = to;
   const length = Math.hypot(x2 - x1, y2 - y1);

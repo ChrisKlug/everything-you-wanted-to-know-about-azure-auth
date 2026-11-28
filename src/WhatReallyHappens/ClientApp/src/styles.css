@@ -158,5 +158,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .arrow.hot { stroke: var(--accent); stroke-width: 6; }
 .arrow.dim { stroke: var(--text-muted); stroke-width: 3; stroke-dasharray: 8 8; opacity: 0.4; }
 .arrow-head.hot { fill: var(--accent); }
+.arrow.done { stroke: var(--text); stroke-width: 3; }
+.arrow-head.done { fill: var(--text); }
 .arrow-head.dim { fill: var(--text-muted); }
 .arrow-label { fill: var(--accent); font-size: 40px; font-weight: 700; }
