@@ -1,27 +1,60 @@
-using System.Globalization;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Identity.Web;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens;
-using Zkd.Demo.Azure.Auth.WhatReallyHappens.Proxy;
+using Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
+using Zkd.Demo.Azure.Auth.WhatReallyHappens.Snippets;
+using Zkd.Demo.Azure.Auth.Modes;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// The diagrams are SVG, and SVG wants 12.5, not the 12,5 a Swedish laptop would write.
-CultureInfo.DefaultThreadCurrentCulture = CultureInfo.InvariantCulture;
-
 builder.AddServiceDefaults();
+builder.AddModes();
 
-builder.Services.AddRazorPages();
-builder.Services.Configure<EntraOptions>(builder.Configuration.GetSection("Entra"));
-builder.Services.Configure<ProxyOptions>(builder.Configuration.GetSection("Proxy"));
-builder.Services.AddHttpClient(ProxyEndpoints.HttpClientName);
+#region snippet: sign-in
+// Signing in, and the tokens to call APIs with afterwards. Entra:TenantId, ClientId and ClientSecret come from the AppHost.
+builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+    .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("Entra"))
+    .EnableTokenAcquisitionToCallDownstreamApi()
+    .AddInMemoryTokenCaches();
+
+// The same, without Microsoft.Identity.Web:
+//
+// builder.Services.AddAuthentication(options =>
+//     {
+//         options.DefaultScheme = CookieAuthenticationDefaults.AuthenticationScheme;
+//         options.DefaultChallengeScheme = OpenIdConnectDefaults.AuthenticationScheme;
+//     })
+//     .AddCookie()
+//     .AddOpenIdConnect(options =>
+//     {
+//         options.Authority = $"https://login.microsoftonline.com/{builder.Configuration["Entra:TenantId"]}/v2.0";
+//         options.ClientId = builder.Configuration["Entra:ClientId"];
+//         options.ClientSecret = builder.Configuration["Entra:ClientSecret"];
+//         options.ResponseType = "code";
+//         options.SaveTokens = true;
+//         options.MapInboundClaims = false;
+//     });
+#endregion
+
+builder.Services.AddAuthorization();
+
+// Everything the right-hand side of the old demo showed: each request to Entra and to the APIs, as it went over the wire.
+builder.Services.AddRecording();
+builder.Services.AddSingleton<SnippetLibrary>();
 
 var app = builder.Build();
 
 app.UseHttpsRedirection();
-app.UseRouting();
+app.UseDefaultFiles();
+app.UseStaticFiles();
 
-app.MapStaticAssets();
-app.MapRazorPages().WithStaticAssets();
-app.MapProxy();
+app.UseAuthentication();
+app.UseAuthorization();
+
+app.MapBff();
 app.MapDefaultEndpoints();
+
+// Everything else is the React app.
+app.MapFallbackToFile("index.html");
 
 app.Run();

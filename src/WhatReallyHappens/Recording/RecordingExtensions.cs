@@ -3,7 +3,7 @@ using Microsoft.Identity.Client;
 using Microsoft.Identity.Web;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 
-namespace Zkd.Demo.Azure.Auth.EntraAuthDemo.Recording;
+namespace Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
 
 public static class RecordingExtensions
 {

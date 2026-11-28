@@ -1,7 +1,7 @@
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-namespace Zkd.Demo.Azure.Auth.EntraAuthDemo.Snippets;
+namespace Zkd.Demo.Azure.Auth.WhatReallyHappens.Snippets;
 
 // A piece of this app's own code, for the snippet viewer. File is where it lives, so people can find it afterwards.
 public record Snippet(string Name, string File, string Code);
@@ -18,7 +18,7 @@ public sealed partial class SnippetLibrary
         foreach (var resource in assembly.GetManifestResourceNames().Where(name => name.StartsWith("snippets/")))
         {
             using var reader = new StreamReader(assembly.GetManifestResourceStream(resource)!);
-            var file = $"src/EntraAuthDemo/{resource["snippets/".Length..].Replace('\\', '/')}";
+            var file = $"src/WhatReallyHappens/{resource["snippets/".Length..].Replace('\\', '/')}";
             foreach (Match match in Region().Matches(reader.ReadToEnd()))
             {
                 var name = match.Groups["name"].Value.Trim();

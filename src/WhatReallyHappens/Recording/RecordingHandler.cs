@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace Zkd.Demo.Azure.Auth.EntraAuthDemo.Recording;
+namespace Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
 
 // Sits in front of an HttpClient and writes each request and response to the trace, bodies included.
 public sealed class RecordingHandler(HttpTrace trace, string kind) : DelegatingHandler

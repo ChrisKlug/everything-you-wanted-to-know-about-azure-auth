@@ -3,11 +3,11 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Extensions.Options;
-using Zkd.Demo.Azure.Auth.EntraAuthDemo.Recording;
-using Zkd.Demo.Azure.Auth.EntraAuthDemo.Snippets;
+using Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
+using Zkd.Demo.Azure.Auth.WhatReallyHappens.Snippets;
 using Zkd.Demo.Azure.Auth.Modes;
 
-namespace Zkd.Demo.Azure.Auth.EntraAuthDemo;
+namespace Zkd.Demo.Azure.Auth.WhatReallyHappens;
 
 // What the React front end can call. Each chapter's steps get their own endpoints here, one per step.
 public static class BffEndpoints

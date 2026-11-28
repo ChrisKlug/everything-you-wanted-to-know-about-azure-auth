@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace Zkd.Demo.Azure.Auth.EntraAuthDemo.Recording;
+namespace Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
 
 // One request and its answer, as it went over the wire. Kind says who sent it: the browser (front channel),
 // this backend (back channel), or a call to an API.

@@ -1,4 +1,4 @@
-<Project Sdk="Aspire.AppHost.Sdk/13.6.4">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
@@ -6,15 +6,18 @@
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
         <AspireUseCliBundle>true</AspireUseCliBundle>
-        <UserSecretsId>60accba6-b023-4a02-b1d7-e618fe306827</UserSecretsId>
+        <UserSecretsId>2f1eac79-daa6-4fca-90c6-3529a6cd0d6b</UserSecretsId>
+        <!-- The interaction service, for the Set mode dropdown, is still marked experimental. -->
+        <NoWarn>$(NoWarn);ASPIREINTERACTION001</NoWarn>
     </PropertyGroup>
 
     <ItemGroup>
       <ProjectReference Include="..\Api\Api.csproj" />
       <ProjectReference Include="..\Digest\Digest.csproj" />
+      <ProjectReference Include="..\WhatReallyHappens\WhatReallyHappens.csproj" />
       <ProjectReference Include="..\TokenService\TokenService.csproj" />
       <ProjectReference Include="..\Web\Web.csproj" />
-      <ProjectReference Include="..\WhatReallyHappens\WhatReallyHappens.csproj" />
+      <ProjectReference Include="..\Zkd.Demo.Azure.Auth.Modes\Zkd.Demo.Azure.Auth.Modes.csproj" IsAspireProjectResource="false" />
     </ItemGroup>
 
 </Project>
