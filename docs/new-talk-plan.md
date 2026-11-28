@@ -14,10 +14,10 @@ The audience walks out confident in how Entra works.
 
 ## Ground rules
 
-- The old talk and its code stay as they are. The new demo is written from scratch on its own branch.
+- The old talk stays as it is. The new "What really happens" demo app is written from scratch on its own branch. The existing calendar app (`src/Web`, `src/Api`, `src/Digest`) is reused, with the changes under "Reusing the calendar app".
 - Same tenants as before: **KickAssDev** (Damon's, the app's home) and **InGenDino** (the customer: John Hammond and Dennis).
 - New setup scripts for both tenants.
-- No live code changes and no Rider on stage. Each step already has its own backend endpoint. The audience sees code as a snippet in the demo app.
+- No live code changes and no Rider on stage. Each step already has its own backend endpoint, and behaviour changes are "modes" switched from the Aspire dashboard (see "Modes"). The audience sees code only as snippets in the demo app.
 - Users are separate browser profiles: Damon, John Hammond, Dennis.
 - Signing in is a single **Login** click. After chapter 1 it is reused, not explained again.
 
@@ -30,7 +30,7 @@ The calendar app is introduced as **screenshots in the PPTX**, not live. (Change
 | **Damon** (the developer, KickAssDev) | The new "What really happens" demo app, full screen. |
 | **John Hammond** and **Dennis Nedry** (InGenDino) | The actual calendar app, each in their own browser profile. |
 
-**Open:** is "the actual calendar app" the existing one in `src/Web`, or a new thin one?
+The calendar app is the existing one in `src/Web`, with the Calendar API (`src/Api`) and the digest (`src/Digest`). Decided 2026-11-28.
 
 ### The "What really happens" demo app (Damon)
 
@@ -41,7 +41,7 @@ Architecture: a BFF (backend for frontend).
 - A React front end calls a dedicated backend endpoint for each step.
 - The backend reverse-proxies API calls and passes the raw status, headers and body to the page.
 - The backend code looks like normal ASP.NET Core code.
-- Where a chapter shows two ways to do the same thing, the backend holds both and one is commented out. Example: raw `AddOpenIdConnect()`/`AddJwtBearer()` in chapters 1 and 2, Microsoft.Identity.Web in chapter 3.
+- Backend auth uses **Microsoft.Identity.Web**. The raw `AddOpenIdConnect()`/`AddJwtBearer()` version sits next to it, commented out, for the post-session sample. The backend code isn't shown on stage. What the audience sees is the snippets in the demo app.
 - **(inferred)** The results Damon gets (profile picture, calendar) show inside the demo app, since the calendar app itself isn't on screen for him.
 
 Other parts:
@@ -109,9 +109,9 @@ Steps:
 
 Steps:
 1. The API reads the user's calendar from Graph.
-2. Naive version: forward the incoming token to Graph. It answers 401. This answers the question from the VS Live Orlando audience.
+2. Naive version (API mode **Forward token**): forward the incoming token to Graph. It answers 401. This answers the question from the VS Live Orlando audience.
 3. Portal: add `Calendars.Read` to the API live. Mention admin consent.
-4. Switch to On-Behalf-Of. It fails with **AADSTS65001**.
+4. Set the API mode to **On-Behalf-Of** from the dashboard. It fails with **AADSTS65001**.
 5. Fix it: `knownClientApplications` on the API, and the web app asks for the API's `.default`.
 6. C# snippet: the Microsoft.Identity.Web reveal (the raw version stays in the backend, commented out).
 
@@ -123,11 +123,11 @@ Demo app: the calendar. The forwarded call and its 401, then the OBO token reque
 
 Steps:
 1. The digest has its own app registration.
-2. Client credentials with a client secret. **Cut candidate.**
+2. Client credentials with a client secret (digest credential mode **Client secret**). **Cut candidate.**
 3. Beat: "no credentials in config".
-4. Switch to the digest's managed identity.
+4. Set the digest credential mode to **Managed identity** from the dashboard.
 5. The digest reads its subscribers from SQL with the managed identity: `CREATE USER [x] FROM EXTERNAL PROVIDER`, plus a role.
-6. The digest calls the API for each calendar, with an application permission.
+6. The digest calls the API for each calendar (digest data mode **Via API**), with an application permission.
 7. **Assignment required** (turned on in chapter 2) blocks it until the app role is assigned. Assign it.
 8. The digest email arrives in Mailpit.
 
@@ -153,7 +153,7 @@ On screen: **(inferred)** mostly the Aspire dashboard and logs, with the demo ap
 
 Steps:
 1. John signs in to the calendar app, in his browser profile. **AADSTS50020**.
-2. Portal: Damon switches the web app to multi-tenant.
+2. Portal: Damon switches the web app **and the API** to multi-tenant, like in the current demo.
 3. Demo app (Damon) screen "Stuff you need to do when you go multi-tenant":
    - The authorize URL: `/organizations` instead of the tenant ID (old and new snippet side by side).
    - Issuer validation plus the `tid` allow-list (C#).
@@ -170,13 +170,40 @@ Steps:
 Steps:
 1. The digest fails for John (John signs up in the calendar app).
 2. Explain why going through the API is the problem.
-3. The digest calls Graph directly, with its own `Calendars.Read`.
+3. Set the digest to call Graph directly, with its own `Calendars.Read` (data mode **Graph directly**, credential mode **Managed identity as federated credential**).
 4. Dennis grants it with the admin consent link, in the calendar app.
 5. The managed identity is single-tenant, so the multi-tenant Digest registration uses the managed identity's token as its credential. Mention that federated credentials don't chain locally (AADSTS700231).
 6. Say "the same `client_assertion` as chapter 5, pointed at InGenDino". Back it with one compressed log row: tenant, client_id, assertion type.
 7. John's digest arrives in Mailpit.
 
 ---
+
+## Modes
+
+Behaviour that changes during the talk is a **mode**, not a code edit.
+
+- **Pattern:** strategy pattern, picked per request. One interface, one small class per mode. A factory reads the current mode through `IOptionsMonitor`, so a change takes effect without a restart.
+- **Switching:** one Aspire dashboard command, **Set mode**. It uses the interaction service to show a dropdown of the modes, with the current mode preselected.
+- **Digest modes:**
+  - Credential: Client secret, Managed identity, Managed identity as federated credential (for the Digest registration, chapter 7).
+  - Data: Via API, Graph directly.
+- **API modes:** Forward token, On-Behalf-Of.
+- **(inferred)** How the dashboard command reaches the running app (for example a parameter or environment value the app watches) is decided when building.
+
+## Reusing the calendar app
+
+What has to change in the existing `src/Web`, `src/Api` and `src/Digest` so they fit this plan:
+
+1. **The digest is in its final, chapter 7 state.** Today it only does "Digest registration, with the managed identity's token as credential, calling Graph directly". Add the credential and data modes above.
+2. **The API registration is multi-tenant too.** Damon flips it live in chapter 6, together with the web app. No code change needed.
+3. **The API only has the final On-Behalf-Of code** (`src/Api/CalendarEndpoints.cs`). Add the Forward token mode, and use Microsoft.Identity.Web with the raw version commented out.
+4. **Hard-coded names** the setup scripts must recreate exactly, or move into config:
+   - the App ID URI `api://kickassdev.se/calendar`, in `src/Web/Program.cs` and the old slides (chapter 2's "expose a scope live" must type the same URI)
+   - the SQL server `kickassdev-calendar.database.windows.net`, in `src/Digest/Program.cs`
+   - the managed identities' subscription and resource-group path, in `AppHost.cs`
+   - the Google client ID, in `src/TokenService/appsettings.json`
+5. **The customer allow-list must include KickAssDev.** `customer-tenants` defaults to empty, and the API's `/calendar` requires `tid` to be on it. Setup puts the home tenant there.
+6. **Shared web registration.** If the demo app and the calendar app share the registration Damon creates in chapter 1, it needs both redirect URIs, and the calendar app needs the secret (`web-client-secret` can already be set from the dashboard). Add the second redirect URI in setup, or during chapter 1.
 
 ## Build notes
 
@@ -191,7 +218,7 @@ Steps:
 ## Build order (agreed)
 
 1. This design, as a plan file on a branch, for review. ← this file
-2. Setup scripts for both tenants.
+2. Setup scripts for both tenants (they cover "Reusing the calendar app" items 4 to 6).
 3. Demo app skeleton: backend, React, Login button, snippet viewer.
 4. Chapter by chapter. Chris reviews each before the next.
 5. Chris times it with a real walkthrough.
@@ -202,6 +229,5 @@ Steps:
 2. Chapter 2: does the 401 name signature or audience?
 3. Chapter 4: keep or cut the client secret step?
 4. `.default`: where its own beat goes.
-5. Is the calendar app the existing one in `src/Web`, or a new thin one?
-6. Chapter 6: keep the "demo" button that shows John's token?
-7. **(inferred)** Whether the old "What really happens" app's sequence diagrams are reused as the chapter diagrams.
+5. Chapter 6: keep the "demo" button that shows John's token?
+6. **(inferred)** Whether the old "What really happens" app's sequence diagrams are reused as the chapter diagrams.
