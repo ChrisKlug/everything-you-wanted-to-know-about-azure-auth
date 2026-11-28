@@ -79,7 +79,7 @@ function ServiceDiagram() {
     </svg>
     <div className="button-row diagram-buttons">
       <button className={answered ? "big dark" : "primary big"} onClick={() => setAnswered(!answered)}>
-        {answered ? "Hide what we need" : "What we need"}
+        {answered ? "What we got" : "What we need"}
       </button>
     </div>
     </>
