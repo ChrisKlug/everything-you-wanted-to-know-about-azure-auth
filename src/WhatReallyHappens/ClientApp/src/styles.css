@@ -21,9 +21,9 @@
 
   /* Panels: white, like a code editor in light mode */
   --ink: #1a1a1a;
-  --muted: #666666;
+  --muted: #333333;
   --line: #d9d9d6;
-  --name: var(--zure-blue-dark);
+  --name: #014f5a;
   --ok: #2b8a3e;
   --error: #de1e05;
   --jwt-header: #c2255c;
@@ -89,7 +89,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .url-method { font-weight: 800; }
 .url-name { color: var(--name); }
 .url-value { color: var(--muted); }
-.important { color: var(--zure-blue-dark); font-weight: 800; background: var(--zure-blue-light); border-radius: 0.15rem; }
+.important { color: #014f5a; font-weight: 800; background: var(--zure-blue-light); border-radius: 0.15rem; }
 .expandable { cursor: pointer; border-bottom: 1px dotted currentColor; }
 .response-status { display: inline-block; font-family: var(--mono); font-size: 1.3rem; font-weight: 800; padding: 0.05rem 0.7rem; margin-bottom: 0.6rem; border-radius: var(--radius); }
 .response-status.ok { color: var(--zure-black); background: var(--accent); }
@@ -128,5 +128,5 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .snippet pre { font-size: 0.85rem; white-space: pre-wrap; word-break: normal; overflow-wrap: anywhere; }
 .snippet code.hljs { background: transparent; padding: 0; }
 
-.chapter-footer { border-top: 1px solid var(--line-dark); padding-top: 1rem; text-align: right; }
+.next-chapter { display: inline-block; margin-top: 1rem; font-weight: 600; font-size: 1.1rem; padding: 0.55rem 2.2rem; border-radius: var(--radius); background: var(--accent); color: var(--zure-black); text-decoration: none; }
 .next { display: block; margin-top: 1.5rem; }

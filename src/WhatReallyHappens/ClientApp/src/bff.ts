@@ -32,11 +32,6 @@ async function get<T>(url: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-// Changes carry X-Bff, which a cross-site form can't send.
-async function change(method: "POST" | "DELETE", url: string): Promise<void> {
-  const response = await fetch(url, { method, credentials: "same-origin", headers: { "X-Bff": "1" } });
-  if (!response.ok) throw new Error(`${url}: ${response.status}`);
-}
 
 export const bff = {
   user: () => get<User>("/bff/user"),
@@ -44,10 +39,8 @@ export const bff = {
   photo: () => get<Photo>("/bff/ch1/photo"),
   authorizePreview: (choice: LoginChoice) =>
     get<AuthorizePreview>(`/bff/ch1/authorize-preview?responseType=${choice.responseType}&userRead=${choice.userRead}`),
-  clearTrace: () => change("DELETE", "/bff/trace"),
   snippetNames: () => get<string[]>("/bff/snippets"),
   snippet: (name: string) => get<Snippet>(`/bff/snippets/${encodeURIComponent(name)}`),
-  logout: () => change("POST", "/bff/logout"),
   // A full page navigation: the browser itself goes to Entra.
   login: (choice: LoginChoice) => {
     const query = new URLSearchParams({

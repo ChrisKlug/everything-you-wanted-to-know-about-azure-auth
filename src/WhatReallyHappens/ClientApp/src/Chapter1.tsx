@@ -34,7 +34,7 @@ function formFields(body: string | null | undefined): Record<string, string> {
 }
 
 // Chapter 1: signing in. The page fills from top to bottom as the flow gets there, like the old app.
-export function Chapter1() {
+export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title: string } }) {
   const [choice, setChoice] = useState<LoginChoice>(loadChoice);
   const [preview, setPreview] = useState<AuthorizePreview | null>(null);
   const [entries, setEntries] = useState<TraceEntry[] | null>(null);
@@ -89,11 +89,6 @@ export function Chapter1() {
     }
   };
 
-  const startOver = async () => {
-    await bff.clearTrace();
-    await bff.logout();
-    window.location.reload();
-  };
 
   const codeFlow = choice.responseType === "code";
   // The profile picture needs a token from this sign-in, not one left in the cookie from an earlier one.
@@ -197,9 +192,9 @@ export function Chapter1() {
         </Section>
       )}
 
-      <footer className="chapter-footer">
-        <button className="link" onClick={startOver}>Start over</button>
-      </footer>
+      {nextChapter && photo?.picture && (
+        <a className="next-chapter" href={nextChapter.path}>Next: {nextChapter.title}</a>
+      )}
     </div>
   );
 }
