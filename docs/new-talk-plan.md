@@ -85,10 +85,10 @@ Steps (changed 2026-11-28: all three registrations are pre-created by setup, own
 5. Hit **AADSTS700054**, then fix it in the portal (tick ID tokens).
 6. Demo app: the form POST back to the redirect URI, with the raw `id_token`. Decode it in two stages, like the old app (`main:src/WhatReallyHappens/wwwroot/js/tokens.js`): first split on the dots into its 3 parts (header, payload, signature, colour coded), then base64url-decode header and payload. Point at `iss`, `aud`, `sub`, `name`.
 7. Try the profile picture with the `id_token`: the app sends it to Graph `/me/photo/$value`. Show the raw 401 response, then point at `aud`: the token is for the app, not for Graph.
-8. Scroll back up. A toggle (like the old app) switches the response type to `code` and adds a Graph scope. Run the whole flow again, each request shown raw: the authorize request, consent, the code coming back, the token POST with the code and the client secret.
+8. Scroll back up. A toggle (like the old app) switches the response type to `code`. That enables a `User.Read` toggle (disabled in `id_token` mode); ticking it adds `User.Read` to the scope in the request, no typing. Mention that the registration already lists `User.Read` by default. Run the whole flow again, each request shown raw: the authorize request, consent, the code coming back, the token POST with the code and the client secret.
    The token response gets two panes side by side, `id_token` and `access_token`, each split, decoded and its claims shown. Readable at projector font size. No `offline_access` in chapter 1, so there is no refresh token yet: it first appears in chapter 2.
    Then request the profile picture again. A badge on the request shows which token it uses: the `access_token` when there is one, otherwise the `id_token`. Nothing is switched, Damon just points at the badge. The picture works.
-9. Portal: the consent is stored on the Enterprise application.
+9. Portal, ends the chapter: Enterprise applications → *Kick-Ass Calendar* → Permissions shows the consent: `User.Read` plus the OpenID Connect scopes.
 
 Demo app: Login, then the profile picture (fails, then works). The authorize request, callback, decoded `id_token`, then the code exchange and the decoded `access_token`. C# snippet: raw `AddOpenIdConnect()`.
 Portal: Owned applications, the client secret, the fix for AADSTS700054, the Enterprise application's consent.
