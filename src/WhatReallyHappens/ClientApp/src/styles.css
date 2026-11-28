@@ -129,3 +129,13 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 .next-chapter { display: inline-block; margin-top: 1rem; font-weight: 600; font-size: 1.1rem; padding: 0.55rem 2.2rem; border-radius: var(--radius); background: var(--accent); color: var(--zure-black); text-decoration: none; }
 .next { display: block; margin-top: 1.5rem; }
+
+/* The Split / Decode button, in each token panel's top right corner. The text wraps around it. */
+.token-box { position: relative; }
+.token-box .jwt-view::before { content: ""; float: right; width: 6rem; height: 1.6rem; }
+.token-button { position: absolute; top: 0.5rem; right: 0.5rem; font-size: 0.85rem; padding: 0.2rem 0.9rem; background: var(--zure-black); border-color: var(--zure-black); color: #fff; }
+.token-button:hover:not(:disabled) { background: var(--accent); border-color: var(--accent); color: var(--zure-black); }
+
+/* Where the mouse is, on the projector: each claim lights up under the pointer. */
+.claims tr:hover th, .claims tr:hover td { background: var(--zure-blue-light); }
+.claims th, .claims td { transition: background-color 0.1s ease; }

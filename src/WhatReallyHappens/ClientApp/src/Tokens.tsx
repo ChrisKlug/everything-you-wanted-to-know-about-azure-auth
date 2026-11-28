@@ -6,25 +6,24 @@ type Stage = "raw" | "split" | "decoded";
 // The claims worth pointing at on stage. Shown first and in bold.
 const keyClaims = ["iss", "aud", "sub", "name", "scp", "tid"];
 
-// Tokens side by side, so they can be compared claim by claim. One set of buttons for all of them, like the old app:
-// as they came, split on the dots, then decoded.
+// Tokens side by side, so they can be compared claim by claim: as they came, split on the dots, then decoded.
+// Each panel has its button in the top right corner, and any of them moves all the tokens on together.
 export function Tokens({ tokens }: { tokens: { name: string; raw: string }[] }) {
   const [stage, setStage] = useState<Stage>("raw");
+  const next: Stage | null = stage === "raw" ? "split" : stage === "split" ? "decoded" : null;
   return (
-    <div>
-      <div className={tokens.length > 1 ? "token-grid two" : "token-grid"}>
-        {tokens.map((token) => (
-          <div key={token.raw}>
-            <div className="panel-title">{token.name}</div>
+    <div className={tokens.length > 1 ? "token-grid two" : "token-grid"}>
+      {tokens.map((token) => (
+        <div key={token.raw}>
+          <div className="panel-title">{token.name}</div>
+          <div className="token-box">
+            {next && (
+              <button className="token-button" onClick={() => setStage(next)}>{next === "split" ? "Split" : "Decode"}</button>
+            )}
             <TokenBox raw={token.raw} stage={stage} />
           </div>
-        ))}
-      </div>
-      <div className="button-row">
-        <button className={stage === "split" ? "big dark" : "big"} onClick={() => setStage("split")}>Split</button>
-        <button className={stage === "decoded" ? "big dark" : "big"} onClick={() => setStage("decoded")} disabled={stage === "raw"}>Decode</button>
-        {stage !== "raw" && <button className="link" onClick={() => setStage("raw")}>Raw</button>}
-      </div>
+        </div>
+      ))}
     </div>
   );
 }
