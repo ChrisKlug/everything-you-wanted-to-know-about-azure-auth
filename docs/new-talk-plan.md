@@ -203,6 +203,7 @@ What has to change in the existing `src/Web`, `src/Api` and `src/Digest` so they
    - the managed identities' subscription and resource-group path, in `AppHost.cs`
    - the Google client ID, in `src/TokenService/appsettings.json`
 5. **The customer allow-list must include KickAssDev.** `customer-tenants` defaults to empty, and the API's `/calendar` requires `tid` to be on it. Setup puts the home tenant there.
+   InGenDino is added in chapter 6, from the dashboard, without a restart: Web and API read `Customers:TenantIds` with `IOptionsMonitor`, and a dashboard command (like *Set mode*) writes it. Build with chapter 6.
 6. **Shared web registration.** If the demo app and the calendar app share the registration Damon creates in chapter 1, it needs both redirect URIs, and the calendar app needs the secret (`web-client-secret` can already be set from the dashboard). Add the second redirect URI in setup, or during chapter 1.
 
 ## Build notes
