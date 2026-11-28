@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Protocols.OpenIdConnect;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
 
@@ -36,14 +37,39 @@ public static class Chapter1
     public static void MapChapter1(this RouteGroupBuilder bff)
     {
         // The Login button. response_type is id_token or code, and User.Read is only there in the code flow.
-        bff.MapGet("/login", (string? returnUrl, string? responseType, bool? userRead, bool? pause) =>
+        bff.MapGet("/login", (string? returnUrl, string? responseType, bool? userRead) =>
         {
             var idTokenOnly = responseType == OpenIdConnectResponseType.IdToken;
             var properties = new OpenIdConnectChallengeProperties { RedirectUri = SafeReturnUrl(returnUrl) };
             properties.Scope = idTokenOnly || userRead != true ? ["openid", "profile"] : ["openid", "profile", "User.Read"];
             properties.Items[ResponseTypeKey] = idTokenOnly ? OpenIdConnectResponseType.IdToken : OpenIdConnectResponseType.Code;
-            properties.Items[RecordingExtensions.PauseKey] = pause == true ? "true" : "false";
             return Results.Challenge(properties, [OpenIdConnectDefaults.AuthenticationScheme]);
+        });
+
+        // The request Login is about to send, for the page to show before anything is clicked. state, nonce and the
+        // PKCE challenge are made fresh on every Login, so they're shown as what they are, not as values.
+        bff.MapGet("/ch1/authorize-preview", async (HttpContext context, string? responseType, bool? userRead,
+            IOptionsMonitor<OpenIdConnectOptions> monitor) =>
+        {
+            var options = monitor.Get(OpenIdConnectDefaults.AuthenticationScheme);
+            var configuration = await options.ConfigurationManager!.GetConfigurationAsync(context.RequestAborted);
+            var idTokenOnly = responseType == OpenIdConnectResponseType.IdToken;
+            var parameters = new List<KeyValuePair<string, string>>
+            {
+                new("client_id", options.ClientId!),
+                new("redirect_uri", $"{context.Request.Scheme}://{context.Request.Host}{options.CallbackPath}"),
+                new("response_type", idTokenOnly ? OpenIdConnectResponseType.IdToken : OpenIdConnectResponseType.Code),
+                new("scope", idTokenOnly || userRead != true ? "openid profile" : "openid profile User.Read"),
+            };
+            if (!idTokenOnly)
+            {
+                parameters.Add(new("code_challenge", "(new on every Login)"));
+                parameters.Add(new("code_challenge_method", "S256"));
+            }
+            parameters.Add(new("response_mode", options.ResponseMode));
+            parameters.Add(new("nonce", "(new on every Login)"));
+            parameters.Add(new("state", "(new on every Login)"));
+            return Results.Ok(new { Endpoint = configuration.AuthorizationEndpoint, Parameters = parameters });
         });
 
         #region snippet: Chapter 1: the profile picture
@@ -66,7 +92,8 @@ public static class Chapter1
             var picture = response.IsSuccessStatusCode
                 ? $"data:{response.Content.Headers.ContentType?.MediaType};base64,{Convert.ToBase64String(await response.Content.ReadAsByteArrayAsync())}"
                 : null;
-            return Results.Ok(new { TokenUsed = tokenUsed, Status = (int)response.StatusCode, Picture = picture });
+            var error = response.IsSuccessStatusCode ? null : await response.Content.ReadAsStringAsync();
+            return Results.Ok(new { TokenUsed = tokenUsed, Status = (int)response.StatusCode, Picture = picture, Error = error });
         });
         #endregion
     }

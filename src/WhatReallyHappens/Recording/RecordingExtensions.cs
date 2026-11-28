@@ -8,9 +8,6 @@ public static class RecordingExtensions
     // The HttpClient every API call in the demo uses. Its requests and answers end up on screen.
     public const string ApiClient = "recorded-api";
 
-    // Set by the Login button: stop before the browser goes to Entra, so the request can be shown first.
-    public const string PauseKey = "demo.pause";
-
     public static IServiceCollection AddRecording(this IServiceCollection services)
     {
         services.AddSingleton<HttpTrace>();
@@ -45,12 +42,8 @@ public static class RecordingExtensions
                     message.State = context.Options.StateDataFormat.Protect(context.Properties);
                     var url = message.CreateAuthenticationRequestUrl();
 
-                    var id = trace.Add(TraceKinds.Browser, "The browser goes to Entra to sign in", "GET", url);
-
-                    // Paused: back to the page, which shows the request and sends the browser on when asked.
-                    // The nonce and correlation cookies are already on this response, so the sign-in still completes.
-                    var paused = context.Properties.Items.TryGetValue(PauseKey, out var pause) && pause == "true";
-                    context.Response.Redirect(paused ? $"/?authorize={id}" : url);
+                    trace.Add(TraceKinds.Browser, "The browser goes to Entra to sign in", "GET", url);
+                    context.Response.Redirect(url);
                     context.HandleResponse();
                 };
 

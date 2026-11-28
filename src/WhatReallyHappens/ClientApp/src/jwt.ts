@@ -1,21 +1,6 @@
-// Finding and decoding the tokens in a request or response. A JWT is three base64url parts; the first two are JSON.
+// Decoding a token. A JWT is three base64url parts; the first two are JSON.
 
-export type FoundToken = { name: string; raw: string };
 export type DecodedToken = { header: Record<string, unknown>; payload: Record<string, unknown>; signature: string };
-
-const jwtPattern = /eyJ[\w-]+\.eyJ[\w-]+\.[\w-]*/g;
-
-// "id_token": "eyJ…" or id_token=eyJ… names the token. Otherwise it's just "token".
-export function findTokens(text: string | null): FoundToken[] {
-  if (!text) return [];
-  const found: FoundToken[] = [];
-  for (const match of text.matchAll(jwtPattern)) {
-    const before = text.slice(Math.max(0, match.index! - 40), match.index);
-    const name = /"?([a-z_]+)"?\s*[:=]\s*"?$/i.exec(before)?.[1] ?? "token";
-    if (!found.some((token) => token.raw === match[0])) found.push({ name, raw: match[0] });
-  }
-  return found;
-}
 
 function base64UrlJson(part: string): Record<string, unknown> {
   const base64 = part.replace(/-/g, "+").replace(/_/g, "/").padEnd(Math.ceil(part.length / 4) * 4, "=");

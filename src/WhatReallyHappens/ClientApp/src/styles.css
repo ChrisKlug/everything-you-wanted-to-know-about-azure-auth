@@ -1,102 +1,112 @@
-/* Read from the back of a room: big type, high contrast, nothing that needs a second look. */
+/* The old app's layout, a bit crisper: square corners, hard lines, one accent colour. Read from the back of a room. */
 :root {
-  --ink: #111;
-  --muted: #555;
-  --paper: #fff;
-  --line: #ddd;
-  --accent: #d9480f;
-  --browser: #1c7ed6;
-  --backchannel: #7048e8;
-  --api: #2b8a3e;
-  font-family: "Segoe UI", system-ui, sans-serif;
-  font-size: 22px;
+  --accent: #e8590c;
+  --accent-dark: #c2410c;
+  --ink: #111827;
+  --muted: #57606a;
+  --line: #d0d7de;
+  --panel: #f6f8fa;
+  --name: #0550ae;
+  --ok: #2b8a3e;
+  --error: #c92a2a;
+  --jwt-header: #c2255c;
+  --jwt-payload: #6741d9;
+  --jwt-signature: #1971c2;
+  --mono: ui-monospace, "Cascadia Code", SFMono-Regular, Menlo, Consolas, monospace;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  font-size: 20px;
   color: var(--ink);
-  background: var(--paper);
+  background: #fff;
 }
 
 * { box-sizing: border-box; }
 body { margin: 0; }
-button { font: inherit; padding: 0.25em 0.8em; border: 2px solid var(--ink); background: var(--paper); border-radius: 6px; cursor: pointer; }
-button.primary { background: var(--accent); border-color: var(--accent); color: white; font-weight: 600; }
-button.active { background: var(--ink); color: var(--paper); }
-button.link { border: none; color: var(--muted); text-decoration: underline; padding: 0; }
-code, pre { font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; font-size: 0.9em; }
+code, pre { font-family: var(--mono); }
 
-.app { display: flex; flex-direction: column; height: 100vh; }
-.bar { display: flex; align-items: center; gap: 1em; padding: 0.4em 1em; border-bottom: 3px solid var(--ink); }
-.bar h1 { font-size: 1.2em; margin: 0; }
-.tabs { display: flex; gap: 0.3em; }
-.modes { flex: 1; display: flex; gap: 0.6em; flex-wrap: wrap; font-size: 0.7em; color: var(--muted); }
-.mode { border: 1px solid var(--line); border-radius: 4px; padding: 0.1em 0.5em; }
-.who { display: flex; align-items: center; gap: 0.5em; }
-main { flex: 1; overflow: auto; padding: 1em; }
-.empty { color: var(--muted); font-size: 1.2em; }
+/* Top bar: the name and the chapter. Nothing else. */
+.bar { display: flex; align-items: center; gap: 1rem; padding: 0.7rem 2rem; border-bottom: 3px solid var(--ink); }
+.brand { font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
+.pill { background: var(--ink); color: #fff; font-weight: 700; padding: 0.2rem 0.8rem; font-size: 0.9rem; }
+.page { max-width: 1400px; margin: 0 auto; padding: 2rem; }
 
-.trace { display: flex; flex-direction: column; gap: 0.6em; }
-.entry { border: 2px solid var(--line); border-left-width: 8px; border-radius: 6px; }
-.entry.browser { border-left-color: var(--browser); }
-.entry.backchannel { border-left-color: var(--backchannel); }
-.entry.api { border-left-color: var(--api); }
-.entry h2 { display: flex; align-items: center; gap: 0.6em; margin: 0; padding: 0.3em 0.6em; font-size: 1em; cursor: pointer; }
-.entry .number { font-weight: 700; color: var(--muted); }
-.entry .title { flex: 1; }
-.kind { font-size: 0.65em; font-weight: 600; text-transform: uppercase; }
-.kind.browser { color: var(--browser); }
-.kind.backchannel { color: var(--backchannel); }
-.kind.api { color: var(--api); }
-.status { font-weight: 700; padding: 0 0.4em; border-radius: 4px; }
-.status.s2 { background: #d3f9d8; }
-.status.s3 { background: #e7f5ff; }
-.status.s4, .status.s5 { background: #ffe3e3; color: #c92a2a; }
+/* Buttons */
+button { font: inherit; font-weight: 700; padding: 0.4rem 1.1rem; border: 2px solid var(--ink); background: #fff; color: var(--ink); border-radius: 2px; cursor: pointer; }
+button:hover:not(:disabled) { background: var(--ink); color: #fff; }
+button:disabled { opacity: 0.35; cursor: not-allowed; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button.primary:hover:not(:disabled) { background: var(--accent-dark); border-color: var(--accent-dark); }
+button.dark { background: var(--ink); color: #fff; }
+button.big { font-size: 1.1rem; padding: 0.55rem 2.2rem; }
+button.link { border: none; background: none; color: var(--muted); text-decoration: underline; padding: 0; font-weight: 400; }
+button.link:hover:not(:disabled) { background: none; color: var(--ink); }
+.button-row { display: flex; align-items: center; gap: 0.6rem; margin-top: 1rem; }
 
-.details { padding: 0.4em 0.8em 0.8em; border-top: 1px solid var(--line); }
-.request-line, .response-line { margin: 0.3em 0; word-break: break-all; }
-.key { color: var(--accent); font-weight: 600; }
-.headers { font-size: 0.7em; color: var(--muted); margin: 0.2em 0; }
-.body { background: #f8f9fa; padding: 0.5em; border-radius: 4px; white-space: pre-wrap; word-break: break-all; margin: 0.3em 0; }
+/* Sections: numbered, top to bottom, the newest scrolled into view. */
+.step-section { margin-bottom: 3rem; scroll-margin-top: 1rem; }
+.step-anchor { scroll-margin-top: 1rem; margin-top: 1.5rem; }
+.step-heading { display: flex; align-items: center; gap: 0.8rem; font-size: 1.6rem; font-weight: 800; letter-spacing: -0.01em; margin: 0 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--ink); }
+.step-number { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; background: var(--accent); color: #fff; font-size: 1.2rem; flex: none; }
+.step-title { flex: 1; }
+.tabs { display: flex; }
+.tabs button { font-size: 0.85rem; padding: 0.25rem 0.9rem; border-width: 2px; }
+.tabs button + button { border-left: none; }
+.tabs button.active { background: var(--ink); color: #fff; }
 
-.claims { border-collapse: collapse; width: 100%; }
-.claims th { text-align: left; padding: 0.1em 1em 0.1em 0; color: var(--accent); white-space: nowrap; vertical-align: top; }
+.panel-title { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin: 1rem 0 0.35rem; }
+
+/* Options */
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.option-panel { border: 2px solid var(--line); margin: 0; padding: 0.6rem 1rem 0.8rem; }
+.option-panel legend { margin: 0; padding: 0 0.3rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; margin: 0.2rem 0; cursor: pointer; }
+.check input { width: 1.1rem; height: 1.1rem; accent-color: var(--accent); }
+.check.disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* Requests and responses */
+.mono-panel { font-family: var(--mono); background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--ink); padding: 0.9rem 1.2rem; font-size: 0.9rem; white-space: pre-wrap; word-break: break-all; margin: 0 0 1rem; }
+.url-line { display: block; }
+.url-param { padding-left: 1.5rem; transition: background-color 1s ease; }
+.url-param.changed { background: #ffe066; transition: none; }
+.url-method { font-weight: 800; }
+.url-name { color: var(--name); }
+.url-value { color: var(--muted); }
+.important { color: #9a3412; font-weight: 800; background: #fff4e6; }
+.expandable { cursor: pointer; border-bottom: 1px dotted currentColor; }
+.response-status { display: inline-block; font-family: var(--mono); font-size: 1.3rem; font-weight: 800; padding: 0.05rem 0.7rem; margin-bottom: 0.6rem; }
+.response-status.ok { color: var(--ok); background: #ebfbee; border-left: 4px solid var(--ok); }
+.response-status.error { color: var(--error); background: #fff5f5; border-left: 4px solid var(--error); }
+.response-image { display: block; width: 12rem; height: 12rem; object-fit: cover; border: 3px solid var(--ink); }
+.alert { border: 2px solid var(--error); border-left-width: 6px; background: #fff5f5; padding: 0.8rem 1.2rem; font-family: var(--mono); font-size: 0.9rem; }
+.alert-code { font-weight: 800; color: var(--error); margin-bottom: 0.3rem; }
+
+/* Which token a request carries */
+.badge { font-family: var(--mono); font-weight: 800; padding: 0.05rem 0.5rem; color: #fff; }
+.badge.id_token { background: var(--jwt-signature); }
+.badge.access_token { background: var(--ok); }
+
+/* Tokens: as they came, split on the dots, decoded. Side by side when there are two. */
+.token-grid { display: grid; gap: 1.5rem; }
+.token-grid.two { grid-template-columns: 1fr 1fr; }
+.token-grid > div { min-width: 0; }
+.token-grid .panel-title { margin-top: 0; }
+.jwt-view { margin: 0; }
+.jwt-segment { display: block; border-left: 4px solid; padding-left: 0.75rem; white-space: pre-wrap; word-break: break-all; }
+.jwt-header { color: var(--jwt-header); border-color: var(--jwt-header); }
+.jwt-payload { color: var(--jwt-payload); border-color: var(--jwt-payload); }
+.jwt-signature { color: var(--jwt-signature); border-color: var(--jwt-signature); }
+.jwt-dot { display: block; font-weight: 800; padding-left: calc(0.75rem + 4px); }
+.jwt-view.decoded .jwt-header, .jwt-view.decoded .jwt-payload { color: var(--ink); }
+.claims { border-collapse: collapse; width: 100%; font-size: 0.85rem; }
+.claims th { text-align: left; padding: 0.1rem 1rem 0.1rem 0; color: var(--name); font-weight: 400; white-space: nowrap; vertical-align: top; }
 .claims td { word-break: break-all; }
-.hint, .signature { color: var(--muted); font-size: 0.8em; }
+.claims tr.key-claim th, .claims tr.key-claim td { font-weight: 800; color: var(--ink); }
+.claims tr.key-claim th { color: var(--name); }
+.hint { color: var(--muted); font-weight: 400; }
 
-.snippets { display: flex; gap: 1em; height: 100%; }
-.snippet-list { display: flex; flex-direction: column; gap: 0.3em; }
-.snippet { flex: 1; margin: 0; overflow: auto; }
-.snippet figcaption { font-family: monospace; color: var(--muted); margin-bottom: 0.3em; }
-.snippet pre { margin: 0; font-size: 1em; }
+/* Code */
+.snippet { margin: 0; }
+.snippet figcaption { font-family: var(--mono); color: var(--muted); font-size: 0.8rem; margin-bottom: 0.35rem; }
+.snippet pre { font-size: 0.85rem; white-space: pre; overflow-x: auto; word-break: normal; }
+.snippet code.hljs { background: transparent; padding: 0; }
 
-/* Chapter 1: signing in. */
-.signin { display: flex; flex-direction: column; gap: 0.6em; margin-bottom: 1em; padding-bottom: 1em; border-bottom: 2px solid var(--line); }
-.choices, .photo { display: flex; align-items: center; gap: 1em; flex-wrap: wrap; }
-.segmented { display: flex; align-items: center; gap: 0.3em; }
-.segmented .label, .toggle.quiet { color: var(--muted); font-size: 0.8em; }
-.toggle { display: flex; align-items: center; gap: 0.4em; cursor: pointer; }
-.toggle input { width: 1.1em; height: 1.1em; }
-.toggle.disabled { opacity: 0.4; cursor: not-allowed; }
-button:disabled { opacity: 0.4; cursor: not-allowed; }
-.banner { display: flex; align-items: center; gap: 1em; padding: 0.5em 0.8em; border-radius: 6px; background: #e7f5ff; border: 2px solid var(--browser); }
-.banner.error { background: #ffe3e3; border-color: #c92a2a; }
-.badge { font-family: "Cascadia Code", "JetBrains Mono", Consolas, monospace; font-weight: 700; padding: 0.1em 0.6em; border-radius: 999px; color: white; }
-.badge.id_token { background: var(--browser); }
-.badge.access_token { background: var(--api); }
-.photo img { height: 4em; width: 4em; object-fit: cover; border-radius: 50%; border: 3px solid var(--api); }
-
-/* Tokens: raw, split on the dots, decoded. Two of them side by side when a response has both. */
-:root { --jwt-header: #c92a2a; --jwt-payload: #7048e8; --jwt-signature: #1c7ed6; }
-.tokens { margin-top: 0.6em; }
-.tokens.side-by-side { display: grid; grid-template-columns: 1fr 1fr; gap: 0.8em; }
-.token { border: 2px solid var(--line); border-radius: 6px; padding: 0.5em; min-width: 0; }
-.token-bar { display: flex; align-items: center; justify-content: space-between; gap: 0.5em; margin-bottom: 0.4em; }
-.token-name { font-weight: 700; color: var(--accent); }
-.stages { display: flex; gap: 0.3em; }
-.stages button { font-size: 0.8em; }
-.jwt { margin: 0; font-size: 0.8em; }
-.jwt.raw { white-space: pre-wrap; word-break: break-all; }
-.jwt .part { border-left: 6px solid var(--line); padding: 0.2em 0.6em; margin-bottom: 0.4em; word-break: break-all; }
-.jwt .part.header { border-left-color: var(--jwt-header); }
-.jwt .part.payload { border-left-color: var(--jwt-payload); }
-.jwt .part.signature { border-left-color: var(--jwt-signature); }
-.jwt .part-name { display: block; font-size: 0.75em; font-weight: 700; text-transform: uppercase; color: var(--muted); }
-.jwt .part pre { margin: 0; }
-.claims tr.key-claim th, .claims tr.key-claim td { font-weight: 700; }
+.chapter-footer { border-top: 2px solid var(--line); padding-top: 1rem; text-align: right; }

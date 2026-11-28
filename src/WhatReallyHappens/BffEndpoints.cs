@@ -1,10 +1,8 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
-using Microsoft.Extensions.Options;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens.Chapters;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens.Snippets;
-using Zkd.Demo.Azure.Auth.Modes;
 
 namespace Zkd.Demo.Azure.Auth.WhatReallyHappens;
 
@@ -48,7 +46,6 @@ public static class BffEndpoints
         });
 
         bff.MapGet("/trace", (HttpTrace trace, long? after) => trace.Since(after ?? 0));
-        bff.MapGet("/trace/{id:long}", (HttpTrace trace, long id) => trace.Find(id) is { } entry ? Results.Ok(entry) : Results.NotFound());
         changes.MapDelete("/trace", (HttpTrace trace) =>
         {
             trace.Clear();
@@ -58,16 +55,5 @@ public static class BffEndpoints
         bff.MapGet("/snippets", (SnippetLibrary snippets) => snippets.Names);
         bff.MapGet("/snippets/{name}", (string name, SnippetLibrary snippets) =>
             snippets.Find(name) is { } snippet ? Results.Ok(snippet) : Results.NotFound());
-
-        // What the AppHost's Set mode command has set, so the screen can show it.
-        bff.MapGet("/modes", (IOptionsMonitor<ModeOptions> modes) =>
-            ModeCatalog.All.Select(setting => new
-            {
-                setting.Key,
-                setting.Label,
-                Value = modes.CurrentValue.Get(setting.Key),
-                ValueLabel = setting.Options.Single(option => option.Value == modes.CurrentValue.Get(setting.Key)).Label,
-            }));
     }
-
 }
