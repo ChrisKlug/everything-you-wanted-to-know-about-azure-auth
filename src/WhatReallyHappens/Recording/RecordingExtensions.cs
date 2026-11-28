@@ -60,15 +60,15 @@ public static class RecordingExtensions
                     await received(context);
                 };
 
-                // Entra said no (AADSTS700054, a declined consent...). It's on screen already: back to the page,
-                // instead of an exception page.
+                // Entra said no (AADSTS700054, a declined consent...). It's on screen already: back to the chapter the
+                // Login came from, instead of an exception page.
                 var failed = options.Events.OnRemoteFailure;
                 options.Events.OnRemoteFailure = async context =>
                 {
                     await failed(context);
                     if (!context.Result?.Handled ?? true)
                     {
-                        context.Response.Redirect("/?signin=failed");
+                        context.Response.Redirect(context.Properties?.RedirectUri ?? "/");
                         context.HandleResponse();
                     }
                 };
