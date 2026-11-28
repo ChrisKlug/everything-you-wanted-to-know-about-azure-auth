@@ -28,11 +28,11 @@ function useNames(): Record<string, string> {
 }
 
 // What a claim's GUID means, as a comment after it: "// KickAssDev tenant". The oid is the signed-in user.
-function commentFor(claim: string, value: unknown, payload: Record<string, unknown>, names: Record<string, string>) {
+function commentFor(claim: string, value: unknown, names: Record<string, string>) {
   if (typeof value !== "string") return null;
   // sub is pairwise: the same user gets a different sub in every app. oid is the user, whichever app asks.
   if (claim === "sub") return "unique per user + app";
-  if (claim === "oid") return typeof payload.name === "string" ? `${payload.name}, same in every app` : "same in every app";
+  if (claim === "oid") return "same in every app";
   if (names[value]) return names[value];
   const inside = guid.exec(value)?.[0];
   return inside && names[inside.toLowerCase()] ? names[inside.toLowerCase()] : null;
@@ -88,7 +88,7 @@ function TokenBox({ raw, stage }: { name: string; raw: string; stage: Stage }) {
         <table className="claims">
           <tbody>
             {splitClaims(decoded.payload, shownClaims).shown.map(([claim, value]) => (
-              <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, decoded.payload, names)} />
+              <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names)} />
             ))}
             {(() => {
               const { rest } = splitClaims(decoded.payload, shownClaims);
@@ -99,7 +99,7 @@ function TokenBox({ raw, stage }: { name: string; raw: string; stage: Stage }) {
                     <td colSpan={2}>{showAll ? "▾" : "▸"} {rest.length} more claims</td>
                   </tr>
                   {showAll && rest.map(([claim, value]) => (
-                    <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, decoded.payload, names)} quiet />
+                    <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names)} quiet />
                   ))}
                 </>
               );
