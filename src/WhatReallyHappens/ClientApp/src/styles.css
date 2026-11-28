@@ -154,9 +154,9 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .service.hot text { fill: var(--text); }
 .service.dim rect { stroke: var(--line-dark); }
 .service.dim text { fill: var(--text-muted); opacity: 0.6; }
-.arrow { stroke-linecap: round; }
+.arrow { stroke-linecap: butt; }
 .arrow.hot { stroke: var(--accent); stroke-width: 6; }
 .arrow.dim { stroke: var(--text-muted); stroke-width: 3; stroke-dasharray: 8 8; opacity: 0.4; }
 .arrow-head.hot { fill: var(--accent); }
-.arrow-head.dim { fill: var(--text-muted); opacity: 0.4; }
+.arrow-head.dim { fill: var(--text-muted); }
 .arrow-label { fill: var(--accent); font-size: 40px; font-weight: 700; }

@@ -31,23 +31,23 @@ function ServiceDiagram() {
     <svg className="service-diagram" viewBox="0 0 1000 580" role="img"
       aria-label="The calendar app calls Entra and Microsoft Graph, and the API calls Graph (dimmed); the calendar app calls its own Kick-Ass Calendar API (highlighted)">
       <defs>
-        <marker id="arrow-dim" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker id="arrow-dim" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head dim" />
         </marker>
-        <marker id="arrow-hot" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <marker id="arrow-hot" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head hot" />
         </marker>
       </defs>
 
       {/* Chapter 1: signing in, and the profile picture. */}
-      <line className="arrow dim" x1={580} y1={455} x2={712} y2={340} markerEnd="url(#arrow-dim)" />
-      <line className="arrow dim" x1={500} y1={455} x2={500} y2={125} markerEnd="url(#arrow-dim)" />
+      <Arrow kind="dim" from={[580, 455]} to={[712, 340]} />
+      <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />
 
       {/* Chapter 3, later: the API calls Graph for the user. */}
-      <line className="arrow dim" x1={250} y1={240} x2={376} y2={108} markerEnd="url(#arrow-dim)" />
+      <Arrow kind="dim" from={[250, 240]} to={[376, 108]} />
 
       {/* Chapter 2: the calendar app calls its own API. */}
-      <line className="arrow hot" x1={420} y1={455} x2={292} y2={342} markerEnd="url(#arrow-hot)" />
+      <Arrow kind="hot" from={[420, 455]} to={[292, 342]} />
       <text className="arrow-label" x={300} y={420}>?</text>
 
       {Object.entries(boxes).map(([key, box]) => (
@@ -59,5 +59,20 @@ function ServiceDiagram() {
         </g>
       ))}
     </svg>
+  );
+}
+
+// Arrowhead sizes, in the line's own units: the marker's width times the stroke width (see the CSS).
+const headLength = { dim: 7 * 3, hot: 5 * 6 };
+
+// A line that stops where its arrowhead starts, so the line never shows through the triangle. "to" is the tip.
+function Arrow({ kind, from, to }: { kind: "dim" | "hot"; from: [number, number]; to: [number, number] }) {
+  const [x1, y1] = from;
+  const [x2, y2] = to;
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  const shorten = headLength[kind] / length;
+  return (
+    <line className={`arrow ${kind}`} x1={x1} y1={y1} x2={x2 - (x2 - x1) * shorten} y2={y2 - (y2 - y1) * shorten}
+      markerEnd={`url(#arrow-${kind})`} />
   );
 }
