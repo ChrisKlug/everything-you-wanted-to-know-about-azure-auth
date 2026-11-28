@@ -66,7 +66,14 @@ function TokenBox({ raw, stage }: { name: string; raw: string; stage: Stage }) {
   const [showAll, setShowAll] = useState(false);
   const names = useNames();
 
-  if (stage === "raw") return <pre className="mono-panel jwt-view">{raw}</pre>;
+  // As it came, but with the two dots standing out: they're what Split splits on.
+  if (stage === "raw") {
+    return (
+      <pre className="mono-panel jwt-view">
+        {header}<span className="raw-dot">.</span>{payload}<span className="raw-dot">.</span>{signature}
+      </pre>
+    );
+  }
 
   if (stage === "split" || !decoded) {
     return (
