@@ -118,7 +118,7 @@ function Claim({ name, value, comment, quiet }: { name: string; value: unknown; 
     <tr className={quiet ? "" : "key-claim"}>
       <th>{name}</th>
       <td>
-        {typeof value === "string" ? <ShortGuids text={value} /> : JSON.stringify(value)}
+        {typeof value === "string" ? <ClaimValue text={value} hasComment={!!comment} /> : JSON.stringify(value)}
         {describeClaim(name, value) && <span className="hint"> {describeClaim(name, value)}</span>}
         {comment && <span className="claim-comment"> // {comment}</span>}
       </td>
@@ -152,4 +152,16 @@ function ShortGuids({ text }: { text: string }) {
       )}
     </>
   );
+}
+
+// A truncated GUID is 18 characters. Any other long value with a comment after it (sub) is cut to the same length,
+// so the claim and its comment stay on one line. The whole value shows on hover.
+const shortLength = 18;
+
+function ClaimValue({ text, hasComment }: { text: string; hasComment: boolean }) {
+  const hasGuid = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i.test(text);
+  if (!hasGuid && hasComment && text.length > shortLength + 1) {
+    return <span className="short-guid" title={text}>{text.slice(0, shortLength)}…</span>;
+  }
+  return <ShortGuids text={text} />;
 }
