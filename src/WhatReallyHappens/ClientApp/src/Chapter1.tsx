@@ -41,6 +41,8 @@ export function Chapter1() {
   const [user, setUser] = useState<User>({ isAuthenticated: false });
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [sending, setSending] = useState(false);
+  // How many sections are shown: Login, then one more for each Next.
+  const [shown, setShown] = useState(2);
 
   useEffect(() => {
     bff.trace(0).then(setEntries).catch(() => setEntries([]));
@@ -94,15 +96,36 @@ export function Chapter1() {
   };
 
   const codeFlow = choice.responseType === "code";
-  let number = 0;
-  // The newest section scrolls into view when the page comes back from Entra.
-  const last = !callback ? "signin" : !tokens.length ? (exchange ? "exchange" : "callback") : willUse ? "photo" : "tokens";
+  // The profile picture needs a token from this sign-in, not one left in the cookie from an earlier one.
+  const showPhoto = tokens.length > 0 && willUse !== null;
+  // The steps of this sign-in, in order. They appear one at a time: back from Entra shows the first, and each Next the
+  // one after it. Only the newest is open.
+  type Step = "signin" | "callback" | "exchange" | "tokens" | "photo";
+  const steps: Step[] = ["signin"];
+  if (callback) steps.push("callback");
+  if (exchange) steps.push("exchange");
+  if (tokens.length) steps.push("tokens");
+  if (showPhoto) steps.push("photo");
+  const visible = steps.slice(0, shown);
+  const newest = visible[visible.length - 1];
+  const isShown = (step: Step) => visible.includes(step);
+  const nextTitles: Record<Step, string> = {
+    signin: "",
+    callback: "Entra sends you back",
+    exchange: "The backend swaps the code for tokens",
+    tokens: "What it got",
+    photo: "The profile picture",
+  };
+  // At the bottom of the newest section, while there's more to show.
+  const next = (step: Step) => newest === step && steps.length > visible.length && (
+    <button className="big next" onClick={() => setShown(shown + 1)}>Next: {nextTitles[steps[visible.length]]}</button>
+  );
 
   if (entries === null) return null;
 
   return (
     <div className="chapter">
-      <Section number={++number} title="Signing in: the app sends you to Entra" snippet="Chapter 1: signing in">
+      <Section title="Signing in: the app sends you to Entra" snippet="Chapter 1: signing in" newest={newest === "signin"}>
         <div className="options">
           <fieldset className="option-panel">
             <legend className="panel-title">scope</legend>
@@ -130,8 +153,8 @@ export function Chapter1() {
         <button className="primary big" onClick={() => bff.login(choice)}>Login</button>
       </Section>
 
-      {callback && (
-        <Section number={++number} title="Entra sends you back" focus={last === "callback" || (last !== "signin" && !exchange && !tokens.length)}>
+      {callback && isShown("callback") && (
+        <Section title="Entra sends you back" newest={newest === "callback"}>
           <PanelTitle>Came back via {callback.method === "POST" ? "form_post" : "query"}</PanelTitle>
           {sentBack.error ? (
             <div className="alert">
@@ -141,28 +164,31 @@ export function Chapter1() {
           ) : (
             <FormPanel body={callback.requestBody ?? ""} important={["id_token", "code"]} />
           )}
+          {next("callback")}
         </Section>
       )}
 
-      {exchange && (
-        <Section number={++number} title="The backend swaps the code for tokens" focus={last === "exchange"}>
+      {exchange && isShown("exchange") && (
+        <Section title="The backend swaps the code for tokens" newest={newest === "exchange"}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="POST" url={exchange.url} />
           <FormPanel body={exchange.requestBody ?? ""} important={["code", "code_verifier", "client_secret"]} />
           <PanelTitle>The response</PanelTitle>
           <Status code={exchange.status ?? 0} />
           {exchange.responseBody && <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} />}
+          {next("exchange")}
         </Section>
       )}
 
-      {tokens.length > 0 && (
-        <Section number={++number} title="What it got" focus={last === "tokens"}>
+      {tokens.length > 0 && isShown("tokens") && (
+        <Section title="What it got" newest={newest === "tokens"}>
           <Tokens tokens={tokens} />
+          {next("tokens")}
         </Section>
       )}
 
-      {willUse && (
-        <Section number={++number} title="The profile picture" snippet="Chapter 1: the profile picture" focus={last === "photo" && !photo}>
+      {showPhoto && isShown("photo") && (
+        <Section title="The profile picture" snippet="Chapter 1: the profile picture" newest={newest === "photo"}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="GET" url="https://graph.microsoft.com/v1.0/me/photo/$value"
             extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className={`badge ${willUse}`}>{willUse}</span></span>} />

@@ -63,8 +63,10 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 /* Sections: numbered, top to bottom, the newest scrolled into view. */
 .step-section { margin-bottom: 3rem; scroll-margin-top: 1rem; }
 .step-anchor { scroll-margin-top: 1rem; margin-top: 1.5rem; }
-.step-heading { display: flex; align-items: center; gap: 0.8rem; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line-dark); }
-.step-number { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; background: var(--accent); color: var(--zure-black); border-radius: var(--radius); font-size: 1.15rem; font-weight: 700; flex: none; }
+.step-heading { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 0.8rem; font-size: 1.7rem; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 1rem; padding-bottom: 0.6rem; border-bottom: 1px solid var(--line-dark); }
+.fold { color: var(--accent); width: 1.2rem; flex: none; }
+.step-section.collapsed { margin-bottom: 0.8rem; }
+.step-section.collapsed .step-heading { font-size: 1.15rem; color: var(--text-muted); margin-bottom: 0; }
 .step-title { flex: 1; }
 .tabs { display: flex; }
 .tabs button { font-size: 0.85rem; padding: 0.25rem 0.9rem; border-radius: 0; }
@@ -131,3 +133,4 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .snippet code.hljs { background: transparent; padding: 0; }
 
 .chapter-footer { border-top: 1px solid var(--line-dark); padding-top: 1rem; text-align: right; }
+.next { display: block; margin-top: 1.5rem; }
