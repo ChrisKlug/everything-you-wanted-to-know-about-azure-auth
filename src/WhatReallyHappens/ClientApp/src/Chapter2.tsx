@@ -27,7 +27,7 @@ const boxes: Record<string, Box> = {
 const boxWidth = 240;
 const boxHeight = 90;
 
-// The button answers the "?", and hides the answer again: a refresh token from Entra (offline_access), and a token
+// The button answers the red cross, and hides the answer again: a refresh token from Entra (offline_access), and a token
 // for the API (aud).
 function ServiceDiagram() {
   const [answered, setAnswered] = useState(false);
@@ -65,7 +65,11 @@ function ServiceDiagram() {
           <text className="arrow-label appear delay-2" x={320} y={425} textAnchor="end">aud: API</text>
         </>
       ) : (
-        <text className="arrow-label" x={300} y={420}>?</text>
+        // Not possible yet: a red cross over the line, gone once "What we need" shows how.
+        <g className="blocked">
+          <line x1={338} y1={380} x2={374} y2={416} />
+          <line x1={374} y1={380} x2={338} y2={416} />
+        </g>
       )}
 
       {Object.entries(boxes).map(([key, box]) => (
