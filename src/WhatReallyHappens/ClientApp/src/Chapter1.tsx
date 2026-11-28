@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { bff, type AuthorizePreview, type LoginChoice, type PendingExchange, type Photo, type TraceEntry, type User } from "./bff";
+import { bff, type AuthorizePreview, type LoginChoice, type Photo, type TraceEntry, type User } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
 import { Tokens } from "./Tokens";
@@ -41,28 +41,16 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
   const [user, setUser] = useState<User>({ isAuthenticated: false });
   const [photo, setPhoto] = useState<Photo | null>(null);
   const [sending, setSending] = useState(false);
-  const [pending, setPending] = useState<PendingExchange | null>(null);
-  const [exchanging, setExchanging] = useState(false);
+  // The backend has swapped the code already. The response stays hidden until "Exchange the code", so it plays like
+  // the button does it.
+  const [exchangeShown, setExchangeShown] = useState(false);
   // How many sections are shown: Login, then one more for each Next.
   const [shown, setShown] = useState(2);
 
-  const load = () => {
+  useEffect(() => {
     bff.trace(0).then(setEntries).catch(() => setEntries([]));
     bff.user().then(setUser).catch(() => {});
-    bff.pendingExchange().then(setPending).catch(() => setPending(null));
-  };
-  useEffect(load, []);
-
-  // "Exchange the code": the backend sends the token request it was holding, and signs in with what comes back.
-  const exchangeCode = async () => {
-    setExchanging(true);
-    try {
-      await bff.exchange();
-      load();
-    } finally {
-      setExchanging(false);
-    }
-  };
+  }, []);
 
   useEffect(() => {
     bff.authorizePreview(choice).then(setPreview).catch(() => setPreview(null));
@@ -125,7 +113,7 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
     photo: "The profile picture",
   };
   // At the bottom of the newest section, while there's more to show.
-  const next = (step: Step) => newest === step && steps.length > visible.length && (
+  const next = (step: Step) => newest === step && steps.length > visible.length && (!exchange || exchangeShown) && (
     <button className="big next" onClick={() => setShown(shown + 1)}>Next: {nextTitles[steps[visible.length]]}</button>
   );
 
@@ -173,18 +161,18 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
             <FormPanel body={callback.requestBody ?? ""} important={["id_token", "code"]} />
           )}
 
-          {/* The code flow: the backend swaps the code for tokens. Shown first, sent on the button. */}
-          {(exchange || pending) && (
+          {/* The code flow: the backend swaps the code for tokens. The request first, the response on the button. */}
+          {exchange && (
             <>
               <PanelTitle>The backend swaps the code for tokens</PanelTitle>
-              <UrlPanel method="POST" url={exchange?.url ?? pending!.url} />
-              <FormPanel body={exchange?.requestBody ?? pending!.body} important={["code", "code_verifier", "client_secret"]} />
-              {!exchange && (
-                <button className="primary big" onClick={exchangeCode} disabled={exchanging}>Exchange the code</button>
+              <UrlPanel method="POST" url={exchange.url} />
+              <FormPanel body={exchange.requestBody ?? ""} important={["code", "code_verifier", "client_secret"]} />
+              {!exchangeShown && (
+                <button className="primary big" onClick={() => setExchangeShown(true)}>Exchange the code</button>
               )}
             </>
           )}
-          {exchange && (
+          {exchange && exchangeShown && (
             <ScrollHere>
               <PanelTitle>The response</PanelTitle>
               <Status code={exchange.status ?? 0} />
