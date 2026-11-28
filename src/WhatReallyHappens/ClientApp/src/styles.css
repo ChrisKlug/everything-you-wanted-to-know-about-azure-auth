@@ -141,3 +141,4 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .claims th, .claims td { transition: background-color 0.1s ease; }
 .claims tr.more-claims td { cursor: pointer; color: var(--muted); font-family: inherit; padding-top: 0.4rem; user-select: none; }
 .claim-comment { color: #008000; font-weight: 400; }
+.short-guid { cursor: help; }

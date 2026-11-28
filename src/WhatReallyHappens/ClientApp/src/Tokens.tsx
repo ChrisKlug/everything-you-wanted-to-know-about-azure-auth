@@ -116,7 +116,7 @@ function Claim({ name, value, comment, quiet }: { name: string; value: unknown; 
     <tr className={quiet ? "" : "key-claim"}>
       <th>{name}</th>
       <td>
-        {typeof value === "string" ? value : JSON.stringify(value)}
+        {typeof value === "string" ? <ShortGuids text={value} /> : JSON.stringify(value)}
         {describeClaim(name, value) && <span className="hint"> {describeClaim(name, value)}</span>}
         {comment && <span className="claim-comment"> // {comment}</span>}
       </td>
@@ -136,4 +136,18 @@ function splitClaims(payload: Record<string, unknown>, shown: string[]) {
 // Long header values (Graph's nonce, x5t, kid) are cut short, so each one stays on one line.
 function shortHeaderValue(key: string, value: unknown) {
   return key !== "" && typeof value === "string" && value.length > 32 ? `${value.slice(0, 32)}…` : value;
+}
+
+// GUIDs cut after three groups, so a claim and its comment fit on one line. The whole GUID shows on hover.
+function ShortGuids({ text }: { text: string }) {
+  const parts = text.split(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
+  return (
+    <>
+      {parts.map((part, index) =>
+        index % 2 === 1
+          ? <span key={index} className="short-guid" title={part}>{part.split("-").slice(0, 3).join("-")}…</span>
+          : part,
+      )}
+    </>
+  );
 }
