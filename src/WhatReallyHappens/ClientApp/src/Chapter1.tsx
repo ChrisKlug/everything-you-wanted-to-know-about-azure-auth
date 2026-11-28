@@ -98,10 +98,13 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
   const showPhoto = tokens.length > 0 && willUse !== null;
   // The steps of this sign-in, in order. They appear one at a time: back from Entra shows the first, and each Next the
   // one after it. Only the newest is open.
-  type Step = "signin" | "callback" | "tokens" | "photo";
+  type Step = "signin" | "callback" | "response" | "tokens" | "photo";
   const steps: Step[] = ["signin"];
   if (callback) steps.push("callback");
-  if (tokens.length) steps.push("tokens");
+  // The code flow gets "The response" (status, JSON and the tokens) once Exchange the code is pressed. The id_token
+  // flow has no token request, so its token gets a section of its own.
+  if (exchange && exchangeShown) steps.push("response");
+  else if (!exchange && tokens.length) steps.push("tokens");
   if (showPhoto) steps.push("photo");
   const visible = steps.slice(0, shown);
   const newest = visible[visible.length - 1];
@@ -109,6 +112,7 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
   const nextTitles: Record<Step, string> = {
     signin: "",
     callback: "Entra sends you back",
+    response: "The response",
     tokens: "What it got",
     photo: "The profile picture",
   };
@@ -168,18 +172,20 @@ export function Chapter1({ nextChapter }: { nextChapter?: { path: string; title:
               <UrlPanel method="POST" url={exchange.url} />
               <FormPanel body={exchange.requestBody ?? ""} important={["code", "code_verifier", "client_secret"]} />
               {!exchangeShown && (
-                <button className="primary big" onClick={() => setExchangeShown(true)}>Exchange the code</button>
+                <button className="primary big" onClick={() => { setExchangeShown(true); setShown(shown + 1); }}>Exchange the code</button>
               )}
             </>
           )}
-          {exchange && exchangeShown && (
-            <ScrollHere>
-              <PanelTitle>The response</PanelTitle>
-              <Status code={exchange.status ?? 0} />
-              {exchange.responseBody && <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} />}
-            </ScrollHere>
-          )}
           {next("callback")}
+        </Section>
+      )}
+
+      {exchange && isShown("response") && (
+        <Section title="The response" newest={newest === "response"}>
+          <Status code={exchange.status ?? 0} />
+          {exchange.responseBody && <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} />}
+          {tokens.length > 0 && <Tokens tokens={tokens} />}
+          {next("response")}
         </Section>
       )}
 
