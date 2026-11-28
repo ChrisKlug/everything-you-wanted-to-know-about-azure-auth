@@ -21,6 +21,7 @@ The audience walks out confident in how Entra works.
 - Users are separate browser profiles: Damon, John Hammond, Dennis.
 - Signing in is a single **Login** click. After chapter 1 it is reused, not explained again.
 - **Every kind of HTTP request is shown in the demo app at least the first time it happens** (method, URL with its query, headers, body, and the raw response). For example, chapter 1 shows the authorize request with `response_type=id_token` before the redirect and AADSTS700054. Repeats can be collapsed behind the single Login click. (Decided 2026-11-28.)
+- **Every token is decoded in two stages** the first time: split on the dots into header, payload and signature, then decoded. Like the old app's raw, split, decoded views.
 
 ## The two apps
 
@@ -82,7 +83,7 @@ Steps (changed 2026-11-28: all three registrations are pre-created by setup, own
 3. Portal: create the client secret live, and paste it into `web-client-secret` in the dashboard.
 4. Sign in asking for an `id_token` only.
 5. Hit **AADSTS700054**, then fix it in the portal (tick ID tokens).
-6. Demo app: decode the `id_token`.
+6. Demo app: the form POST back to the redirect URI, with the raw `id_token`. Decode it in two stages, like the old app (`main:src/WhatReallyHappens/wwwroot/js/tokens.js`): first split on the dots into its 3 parts (header, payload, signature, colour coded), then base64url-decode header and payload. Point at `iss`, `aud`, `sub`, `name`.
 7. Try the profile picture with the `id_token`. It fails.
 8. Ask for a Graph scope. Now you get an `access_token`, and the picture works.
 9. Portal: the consent is stored on the Enterprise application.
