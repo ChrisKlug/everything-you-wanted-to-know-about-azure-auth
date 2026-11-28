@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Section } from "./Section";
 
 // Chapter 2: one token, one audience. Starts with the problem: the calendar app now has to call its own API.
@@ -26,8 +27,12 @@ const boxes: Record<string, Box> = {
 const boxWidth = 240;
 const boxHeight = 90;
 
+// The button answers the "?", and hides the answer again: a refresh token from Entra (offline_access), and a token
+// for the API (aud).
 function ServiceDiagram() {
+  const [answered, setAnswered] = useState(false);
   return (
+    <>
     <svg className="service-diagram" viewBox="0 0 1000 580" role="img"
       aria-label="The calendar app calls Entra and Microsoft Graph, and the API calls Graph (dimmed); the calendar app calls its own Kick-Ass Calendar API (highlighted)">
       <defs>
@@ -52,7 +57,14 @@ function ServiceDiagram() {
 
       {/* Chapter 2: the calendar app calls its own API. */}
       <Arrow kind="hot" from={[420, 455]} to={[292, 342]} />
-      <text className="arrow-label" x={300} y={420}>?</text>
+      {answered ? (
+        <>
+          <text className="arrow-label appear" x={340} y={425} textAnchor="end">aud: Calendar API</text>
+          <text className="arrow-label appear" x={662} y={425}>offline_access</text>
+        </>
+      ) : (
+        <text className="arrow-label" x={300} y={420}>?</text>
+      )}
 
       {Object.entries(boxes).map(([key, box]) => (
         <g key={key} className={key === "web" || key === "api" ? "service hot" : "service dim"}>
@@ -63,6 +75,12 @@ function ServiceDiagram() {
         </g>
       ))}
     </svg>
+    <div className="button-row diagram-buttons">
+      <button className={answered ? "big dark" : "primary big"} onClick={() => setAnswered(!answered)}>
+        {answered ? "Hide what we need" : "What we need"}
+      </button>
+    </div>
+    </>
   );
 }
 
