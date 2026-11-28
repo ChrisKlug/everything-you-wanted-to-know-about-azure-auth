@@ -30,7 +30,17 @@ const boxHeight = 90;
 // The button answers the red cross, and hides the answer again: a refresh token from Entra (offline_access), and a token
 // for the API (aud).
 function ServiceDiagram() {
-  const [answered, setAnswered] = useState(false);
+  // hidden → shown (the slow sequence) → hiding (everything back at once, 0.5s) → hidden.
+  const [state, setState] = useState<"hidden" | "shown" | "hiding">("hidden");
+  const answered = state === "shown";
+  const toggle = () => {
+    if (state === "shown") {
+      setState("hiding");
+      window.setTimeout(() => setState("hidden"), 500);
+    } else if (state === "hidden") {
+      setState("shown");
+    }
+  };
   return (
     <>
     <svg className="service-diagram" viewBox="0 0 1000 580" role="img"
@@ -58,18 +68,18 @@ function ServiceDiagram() {
       {/* Chapter 2: the calendar app calls its own API. */}
       <Arrow kind="hot" from={[420, 455]} to={[292, 342]} />
       {/* Not possible yet: a red cross over the line. Turned 42°, so neither stroke runs along the arrow. */}
-      <g className={answered ? "blocked leaving" : "blocked"}>
+      <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
         {crossStrokes.map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
       </g>
 
       {/* What we need, one step at a time: ask for a refresh token, send it back to Entra for a token for the API,
           the cross goes, and that token's aud. The timings are in the CSS. */}
-      {answered && (
-        <>
+      {state !== "hidden" && (
+        <g className={state === "hiding" ? "labels hiding" : "labels"}>
           <text className="arrow-label appear step-1" x={800} y={407} textAnchor="middle">offline_access</text>
           <text className="arrow-label appear step-2" x={800} y={444} textAnchor="middle">refresh_token - API</text>
           <text className="arrow-label appear step-4" x={320} y={425} textAnchor="end">aud: API</text>
-        </>
+        </g>
       )}
 
       {Object.entries(boxes).map(([key, box]) => (
@@ -82,7 +92,7 @@ function ServiceDiagram() {
       ))}
     </svg>
     <div className="button-row diagram-buttons">
-      <button className={answered ? "big dark" : "primary big"} onClick={() => setAnswered(!answered)}>
+      <button className={answered ? "big dark" : "primary big"} onClick={toggle}>
         {answered ? "What we got" : "What we need"}
       </button>
     </div>
