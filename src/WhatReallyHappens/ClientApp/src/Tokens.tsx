@@ -141,13 +141,13 @@ function shortHeaderValue(key: string, value: unknown) {
 }
 
 // GUIDs cut after three groups, so a claim and its comment fit on one line. The whole GUID shows on hover.
-function ShortGuids({ text }: { text: string }) {
+function ShortGuids({ text, groups = 3 }: { text: string; groups?: number }) {
   const parts = text.split(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/i);
   return (
     <>
       {parts.map((part, index) =>
         index % 2 === 1
-          ? <span key={index} className="short-guid" title={part}>{part.split("-").slice(0, 3).join("-")}…</span>
+          ? <span key={index} className="short-guid" title={part}>{part.split("-").slice(0, groups).join("-")}…</span>
           : part,
       )}
     </>
@@ -163,5 +163,7 @@ function ClaimValue({ text, hasComment }: { text: string; hasComment: boolean })
   if (!hasGuid && hasComment && text.length > shortLength + 1) {
     return <span className="short-guid" title={text}>{text.slice(0, shortLength)}…</span>;
   }
-  return <ShortGuids text={text} />;
+  // A GUID inside a longer value (the tenant in iss) keeps only its first group, so the URL still fits.
+  const embedded = hasGuid && !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(text);
+  return <ShortGuids text={text} groups={embedded ? 1 : 3} />;
 }
