@@ -244,7 +244,9 @@ function CallResult({ result }: { result: CalendarCall }) {
 function InsideRequest({ entry }: { entry: TraceEntry }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
   const tokens: { name: string; raw: string }[] = [];
-  if (bearer) tokens.push({ name: "the token sent to Graph", raw: bearer });
+  // The forwarded token is the point of the 401 (its aud is the API). After On-Behalf-Of, the token sent to Graph is the
+  // one the API just got, already decoded above it.
+  if (bearer && tokenLabel(bearer) === "access_token for the API") tokens.push({ name: "the token sent to Graph", raw: bearer });
   // The assertion is the caller's token, already seen in chapter 2: only the new one is decoded.
   try {
     const issued = JSON.parse(entry.responseBody ?? "{}").access_token;
