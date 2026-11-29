@@ -178,7 +178,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .diagram-buttons { justify-content: center; }
 .blocked line { stroke: var(--zure-red); stroke-width: 8; stroke-linecap: round; }
 
-/* Start the chapter again: tiny, top right, out of the way. */
+/* Start the chapter again: tiny, in the window's top right corner, out of the way. */
 .page { position: relative; }
-.reset { position: absolute; top: 0.5rem; right: 2rem; border: none; background: none; color: var(--text-muted); font-size: 1rem; padding: 0.2rem 0.4rem; opacity: 0.5; }
+.reset { position: fixed; top: 0.5rem; right: 0.75rem; z-index: 10; border: none; background: none; color: var(--text-muted); font-size: 1rem; padding: 0.2rem 0.4rem; opacity: 0.5; }
 .reset:hover:not(:disabled) { background: none; color: var(--text); opacity: 1; }
