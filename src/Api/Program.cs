@@ -15,7 +15,7 @@ if (builder.Environment.IsDevelopment())
 var authorization = builder.Services.AddAuthorizationBuilder();
 
 #region snippet: Chapter 2: what the API expects
-// A token for this API: Entra signed it, and aud is this API's client ID (v2 tokens only).
+// A token for this API: Entra signed it, and aud is this API's client ID.
 builder.Services.AddAuthentication()
     .AddJwtBearer(options =>
     {
