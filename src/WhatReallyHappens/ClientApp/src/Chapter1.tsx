@@ -45,8 +45,6 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
   // The backend has swapped the code already. The response stays hidden until "Exchange the code", so it plays like
   // the button does it.
   const [exchangeShown, setExchangeShown] = useState(false);
-  // How many sections are shown: Login, then one more for each Next.
-  const [shown, setShown] = useState(2);
 
   useEffect(() => {
     bff.trace(0).then(setEntries).catch(() => setEntries([]));
@@ -103,8 +101,8 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
   const codeFlow = choice.responseType === "code";
   // The profile picture needs a token from this sign-in, not one left in the cookie from an earlier one.
   const showPhoto = tokens.length > 0 && willUse !== null;
-  // The steps of this sign-in, in order. They appear one at a time: back from Entra shows the first, and each Next the
-  // one after it. Only the newest is open.
+  // The steps of this sign-in, in order. No Next buttons: back from Entra, everything that happened shows at once.
+  // The code flow waits for Exchange the code, which folds the callback and opens the response and the Graph call.
   type Step = "signin" | "callback" | "response" | "tokens" | "photo";
   const steps: Step[] = ["signin"];
   if (callback) steps.push("callback");
@@ -112,27 +110,21 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
   // flow has no token request, so its token gets a section of its own.
   if (exchange && exchangeShown) steps.push("response");
   else if (!exchange && tokens.length) steps.push("tokens");
-  if (showPhoto) steps.push("photo");
-  const visible = steps.slice(0, shown);
-  const newest = visible[visible.length - 1];
-  const isShown = (step: Step) => visible.includes(step);
-  const nextTitles: Record<Step, string> = {
-    signin: "",
-    callback: "Entra sends you back",
-    response: "The response",
-    tokens: "What it got",
-    photo: "Calling the Graph API",
-  };
-  // At the bottom of the newest section, while there's more to show.
-  const next = (step: Step) => newest === step && steps.length > visible.length && (!exchange || exchangeShown) && (
-    <button className="big next" onClick={() => setShown(shown + 1)}>Next: {nextTitles[steps[visible.length]]}</button>
-  );
+  if (showPhoto && (!exchange || exchangeShown)) steps.push("photo");
+  const isShown = (step: Step) => steps.includes(step);
+
+  // What's open, and the one the page scrolls to (the first of them).
+  const open: Step[] = !callback ? ["signin"]
+    : exchange ? (exchangeShown ? ["response", "photo"] : ["callback"])
+    : ["callback", "tokens", "photo"];
+  const scrollTo = open.find(isShown) ?? "signin";
+  const sectionState = (step: Step) => ({ newest: scrollTo === step, keepOpen: open.includes(step), scroll: scrollTo === step });
 
   if (entries === null) return null;
 
   return (
     <div className="chapter">
-      <Section title="Signing in: the app sends you to Entra" snippet="Chapter 1: signing in" newest={newest === "signin"}>
+      <Section title="Signing in: the app sends you to Entra" snippet="Chapter 1: signing in" {...sectionState("signin")}>
         <div className="options">
           <fieldset className="option-panel">
             <legend className="panel-title">scope</legend>
@@ -161,7 +153,7 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
       </Section>
 
       {callback && isShown("callback") && (
-        <Section title="Entra sends you back" newest={newest === "callback"}>
+        <Section title="Entra sends you back" {...sectionState("callback")}>
           <PanelTitle>Came back via {callback.method === "POST" ? "form_post" : "query"}</PanelTitle>
           {sentBack.error ? (
             <div className="alert">
@@ -179,17 +171,15 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
               <UrlPanel method="POST" url={exchange.url} />
               <FormPanel body={exchange.requestBody ?? ""} important={["code", "code_verifier", "client_secret"]} />
               {!exchangeShown && (
-                <button className="primary big" onClick={() => { setExchangeShown(true); setShown(shown + (showPhoto ? 2 : 1)); }}>Exchange the code</button>
+                <button className="primary big" onClick={() => setExchangeShown(true)}>Exchange the code</button>
               )}
             </>
           )}
-          {next("callback")}
         </Section>
       )}
 
       {exchange && isShown("response") && (
-        <Section title="The response" newest={newest === "response"} keepOpen={newest === "photo"}
-          scroll={newest === "response" || newest === "photo"}>
+        <Section title="The response" {...sectionState("response")}>
           <Status code={exchange.status ?? 0} />
           {exchange.responseBody && (
             <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} comments={scopeComment(askedScopes(run.find((entry) => entry.kind === "browser" && entry.method === "GET")?.url), exchange.responseBody)} />
@@ -199,15 +189,13 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
       )}
 
       {tokens.length > 0 && isShown("tokens") && (
-        <Section title="What it got" newest={newest === "tokens"}>
+        <Section title="What it got" {...sectionState("tokens")}>
           <Tokens tokens={tokens} />
-          {next("tokens")}
         </Section>
       )}
 
       {showPhoto && isShown("photo") && (
-        <Section title="Calling the Graph API" snippet="Chapter 1: the profile picture" newest={newest === "photo"}
-          scroll={newest === "photo" && !exchange}>
+        <Section title="Calling the Graph API" snippet="Chapter 1: the profile picture" {...sectionState("photo")}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="GET" url="https://graph.microsoft.com/v1.0/me/photo/$value"
             extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className={`badge ${willUse}`}>{willUse}</span></span>} />
