@@ -96,10 +96,9 @@ app.MapGet("/me", async (HttpClient http, string apiToken) =>
 #endregion
 
 #region snippet: Chapter 3: Login with the API's .default
-// The access token is for User.Read (Graph, it comes first). The API's .default consents to everything the web has been
-// assigned on the API in the portal, and, with the web in the API's knownClientApplications, to what the API itself
-// needs downstream (Calendars.Read on Graph).
-options.Scope.Add("User.Read");
+// The API's .default consents to everything the web has been assigned on the API in the portal, and, with the web in
+// the API's knownClientApplications, to what the API itself needs downstream (Calendars.Read on Graph). It can't be
+// combined with a specific scope like User.Read, so the access token is for the API.
 options.Scope.Add("offline_access");
 options.Scope.Add("api://kickassdev.se/calendar/.default");
 #endregion
