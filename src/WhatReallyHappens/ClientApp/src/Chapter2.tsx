@@ -205,7 +205,8 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
             { label: "Duende.IdentityModel", name: "Chapter 2: swapping the refresh token, IdentityModel" },
             { label: "Microsoft.Identity.Web", name: "Chapter 2: swapping the refresh token, Microsoft.Identity.Web" },
           ]}
-          keepOpen={swapWithGot}>
+          // After an exchange the page goes to its response (ScrollHere), not to the top of the section.
+          keepOpen={swapWithGot} scroll={newest === "swap" && !lastRefresh}>
           {refreshRequest && (
             <>
               <PanelTitle>The request</PanelTitle>
