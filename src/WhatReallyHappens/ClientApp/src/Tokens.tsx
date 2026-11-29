@@ -128,7 +128,8 @@ function Claim({ name, value, comment, quiet }: { name: string; value: unknown; 
       <td>
         {typeof value === "string" ? <ClaimValue text={value} hasComment={!!comment} /> : JSON.stringify(value)}
         {describeClaim(name, value) && <span className="hint"> {describeClaim(name, value)}</span>}
-        {comment && <span className="claim-comment"> // {comment}</span>}
+        {/* iss is a long URL: its comment goes on the line below, the rest stay on the same line. */}
+        {comment && <span className={name === "iss" ? "claim-comment below" : "claim-comment"}> // {comment}</span>}
       </td>
     </tr>
   );
