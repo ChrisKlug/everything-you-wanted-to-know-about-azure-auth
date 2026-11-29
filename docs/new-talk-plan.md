@@ -113,15 +113,9 @@ Built 2026-11-29. The step-by-step is in Runsheet.md (OneDrive talk folder). In 
 
 **Point:** an API that calls another API as the user trades the user's token for a new one.
 
-Steps:
-1. The API reads the user's calendar from Graph.
-2. Naive version (API mode **Forward token**): forward the incoming token to Graph. It answers 401. This answers the question from the VS Live Orlando audience.
-3. Portal: add `Calendars.Read` to the API live. Mention admin consent.
-4. Set the API mode to **On-Behalf-Of** from the dashboard. It fails with **AADSTS65001**.
-5. Fix it: the web app asks for the API's `.default`, so the API's new permission is consented to. (`knownClientApplications` is already in place from chapter 2.)
-6. C# snippet: the Microsoft.Identity.Web reveal (the raw version stays in the backend, commented out).
+Built 2026-11-29. The step-by-step is in Runsheet.md. In short: the diagram; the demo app calls the API's `/calendar` (API mode **Forward token**) and Graph says 401 (the token's `aud` is the API); `Calendars.Read` added to the API live; mode **On-Behalf-Of**: AADSTS65001; Login with the API's `.default` (`knownClientApplications` from chapter 2 makes the consent cover the API's `Calendars.Read`); On-Behalf-Of works and Graph answers. Code tabs: forwarding, On-Behalf-Of by hand, Microsoft.Identity.Web.
 
-Demo app: the calendar. The forwarded call and its 401, then the OBO token request (`grant_type=jwt-bearer`), the Graph token, and the Graph call.
+The demo app shows what the API did: the API sends back the requests it made in an `X-Demo-Trace` response header when the demo app asks for it. Demo plumbing only.
 
 ## Chapter 4: An app with no user (the digest)
 
