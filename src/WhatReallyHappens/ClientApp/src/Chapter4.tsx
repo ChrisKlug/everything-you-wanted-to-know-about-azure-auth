@@ -185,7 +185,7 @@ function Fold({ title, status, children }: { title: string; status?: number | nu
   return (
     <div className="fold-block">
       <button className="panel-title fold-title" onClick={() => setOpen(!open)} aria-expanded={open}>
-        <span className="fold">{open ? "▾" : "▸"}</span> {title}
+        {title}
         {status != null && <span className={status < 400 ? "fold-status ok" : "fold-status bad"}>{status}</span>}
       </button>
       {open && children}
