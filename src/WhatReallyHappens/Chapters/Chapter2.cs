@@ -43,30 +43,8 @@ public static class Chapter2
         changes.MapPost("/ch2/refresh", async (HttpContext context, IConfiguration configuration,
             IOptionsMonitor<OpenIdConnectOptions> monitor) =>
         {
-            var signedIn = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-            var refreshToken = signedIn.Properties?.GetTokenValue("refresh_token");
-            if (!signedIn.Succeeded || refreshToken is null)
-            {
-                return Results.BadRequest("No refresh token. Login with offline_access first.");
-            }
-
-            var options = monitor.Get(OpenIdConnectDefaults.AuthenticationScheme);
-            var entra = await options.ConfigurationManager!.GetConfigurationAsync(context.RequestAborted);
-            using var response = await options.Backchannel.PostAsync(entra.TokenEndpoint,
-                new FormUrlEncodedContent(RefreshRequest(options, refreshToken, configuration)), context.RequestAborted);
-            if (!response.IsSuccessStatusCode)
-            {
-                return Results.Ok(new { Status = (int)response.StatusCode });
-            }
-
-            // Keep the new access token next to the Graph one, and the new refresh token instead of the old one.
-            using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(context.RequestAborted));
-            signedIn.Properties!.UpdateTokenValue("refresh_token", json.RootElement.GetProperty("refresh_token").GetString()!);
-            var tokens = signedIn.Properties.GetTokens().Where(token => token.Name != ApiAccessToken).ToList();
-            tokens.Add(new AuthenticationToken { Name = ApiAccessToken, Value = json.RootElement.GetProperty("access_token").GetString()! });
-            signedIn.Properties.StoreTokens(tokens);
-            await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, signedIn.Principal!, signedIn.Properties);
-            return Results.Ok(new { Status = (int)response.StatusCode });
+            var (status, _) = await SwapForApiTokenAsync(context, configuration, monitor.Get(OpenIdConnectDefaults.AuthenticationScheme));
+            return status is null ? Results.BadRequest("No refresh token. Login with offline_access first.") : Results.Ok(new { Status = status });
         });
 
         // Our own API, with the access token that's for it.
@@ -89,6 +67,37 @@ public static class Chapter2
         // The API's address, for the request the page shows before it's sent.
         bff.MapGet("/ch2/api-url", (IConfiguration configuration) =>
             Results.Ok(new { Url = $"{configuration["services:calendar-api:https:0"]}/me" }));
+    }
+
+    // The swap itself, for chapter 2's button and for chapter 3 (where Login's token is for Graph, User.Read first).
+    // The new access token is kept next to the Graph one, the new refresh token instead of the old one.
+    // Status is null without a refresh token.
+    public static async Task<(int? Status, string? AccessToken)> SwapForApiTokenAsync(HttpContext context,
+        IConfiguration configuration, OpenIdConnectOptions options)
+    {
+        var signedIn = await context.AuthenticateAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+        var refreshToken = signedIn.Properties?.GetTokenValue("refresh_token");
+        if (!signedIn.Succeeded || refreshToken is null)
+        {
+            return (null, null);
+        }
+
+        var entra = await options.ConfigurationManager!.GetConfigurationAsync(context.RequestAborted);
+        using var response = await options.Backchannel.PostAsync(entra.TokenEndpoint,
+            new FormUrlEncodedContent(RefreshRequest(options, refreshToken, configuration)), context.RequestAborted);
+        if (!response.IsSuccessStatusCode)
+        {
+            return ((int)response.StatusCode, null);
+        }
+
+        using var json = JsonDocument.Parse(await response.Content.ReadAsStringAsync(context.RequestAborted));
+        var accessToken = json.RootElement.GetProperty("access_token").GetString()!;
+        signedIn.Properties!.UpdateTokenValue("refresh_token", json.RootElement.GetProperty("refresh_token").GetString()!);
+        var tokens = signedIn.Properties.GetTokens().Where(token => token.Name != ApiAccessToken).ToList();
+        tokens.Add(new AuthenticationToken { Name = ApiAccessToken, Value = accessToken });
+        signedIn.Properties.StoreTokens(tokens);
+        await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, signedIn.Principal!, signedIn.Properties);
+        return ((int)response.StatusCode, accessToken);
     }
 
     // grant_type=refresh_token, with the API's scope instead of the ones Login asked for.

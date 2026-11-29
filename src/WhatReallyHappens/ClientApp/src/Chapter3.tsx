@@ -8,7 +8,8 @@ import { ServiceDiagram } from "./Diagram";
 
 const storageKey = "what-really-happens.chapter-3";
 
-// Chapter 3's Login asks for the API's .default (and a refresh token). User.Read is off: the token is for the API.
+// Chapter 3's Login: User.Read first (the access token is for Graph), offline_access, and the API's .default, which
+// consents to everything the web has been assigned on the API, and with knownClientApplications what the API needs.
 function loadChoice(): LoginChoice {
   try {
     const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
@@ -16,7 +17,7 @@ function loadChoice(): LoginChoice {
   } catch {
     // Private window or blocked storage: start from the defaults.
   }
-  return { responseType: "code", userRead: false, offlineAccess: true, apiDefault: true };
+  return { responseType: "code", userRead: true, offlineAccess: true, apiDefault: true };
 }
 
 function saveChoice(choice: LoginChoice) {

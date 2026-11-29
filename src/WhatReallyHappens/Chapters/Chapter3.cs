@@ -1,6 +1,8 @@
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.OpenIdConnect;
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Zkd.Demo.Azure.Auth.WhatReallyHappens.Recording;
 
@@ -17,9 +19,9 @@ public static class Chapter3
         // The user's day from the Calendar API, with a token for the API. The API sends back what it did (X-Demo-Trace),
         // and that goes on screen too.
         bff.MapGet("/ch3/calendar", async (HttpContext context, IConfiguration configuration,
-            IHttpClientFactory httpClientFactory, HttpTrace trace) =>
+            IHttpClientFactory httpClientFactory, HttpTrace trace, IOptionsMonitor<OpenIdConnectOptions> monitor) =>
         {
-            var token = await ApiTokenAsync(context, configuration);
+            var token = await ApiTokenAsync(context, configuration, monitor.Get(OpenIdConnectDefaults.AuthenticationScheme));
             if (token is null)
             {
                 return Results.BadRequest("No access token for the API. Do chapter 2 first, or Login with the API's .default.");
@@ -38,15 +40,17 @@ public static class Chapter3
 
     private const string DemoTraceHeader = "X-Demo-Trace";
 
-    // The access token Login got, if it's for the API (Login with the API's .default), otherwise chapter 2's swapped one.
-    private static async Task<string?> ApiTokenAsync(HttpContext context, IConfiguration configuration)
+    // A token for the API: Login's, if it's for the API. Otherwise (User.Read first, so Login's is for Graph) a fresh one
+    // from the refresh token, as in chapter 2, so it comes after the latest consent. Chapter 2's as a last resort.
+    private static async Task<string?> ApiTokenAsync(HttpContext context, IConfiguration configuration, OpenIdConnectOptions options)
     {
         var accessToken = await context.GetTokenAsync("access_token");
         if (accessToken is not null && IsForTheApi(accessToken, configuration))
         {
             return accessToken;
         }
-        return await context.GetTokenAsync("api_access_token");
+        var (_, swapped) = await Chapter2.SwapForApiTokenAsync(context, configuration, options);
+        return swapped ?? await context.GetTokenAsync("api_access_token");
     }
 
     private static bool IsForTheApi(string token, IConfiguration configuration)
