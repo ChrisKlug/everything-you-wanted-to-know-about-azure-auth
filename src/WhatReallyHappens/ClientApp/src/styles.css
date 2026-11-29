@@ -191,3 +191,10 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .snippet-bold span {
   font-weight: 700;
 }
+
+/* A heading that folds what's under it (chapter 4's run). Looks like a panel title. */
+.fold-title { display: flex; align-items: center; gap: 0.4rem; background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; text-align: left; }
+.fold-title:hover { color: var(--text); }
+.fold-status { margin-left: 0.5rem; padding: 0 0.4rem; border-radius: 3px; font-size: 0.75rem; letter-spacing: 0; }
+.fold-status.ok { background: var(--zure-blue); color: var(--zure-black); }
+.fold-status.bad { background: var(--zure-red); color: #fff; }

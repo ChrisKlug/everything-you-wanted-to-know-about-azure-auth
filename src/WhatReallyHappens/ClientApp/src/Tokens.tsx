@@ -45,14 +45,15 @@ function commentFor(claim: string, value: unknown, names: Record<string, string>
 // Each panel has its button in the top right corner, and any of them moves all the tokens on together.
 // decoded: start decoded, without the button, and without chapter 1's sub and oid comments (chapter 2 on: all of
 // that was chapter 1's).
-export function Tokens({ tokens, decoded = false }: { tokens: { name: string; raw: string }[]; decoded?: boolean }) {
+// untitled: the panel's name is already in a heading above it (a fold).
+export function Tokens({ tokens, decoded = false, untitled = false }: { tokens: { name: string; raw: string }[]; decoded?: boolean; untitled?: boolean }) {
   const [stage, setStage] = useState<Stage>(decoded ? "decoded" : "raw");
   const next: Stage | null = stage === "raw" ? "split" : stage === "split" ? "decoded" : null;
   return (
     <div className={tokens.length > 1 ? "token-grid two" : "token-grid"}>
       {tokens.map((token) => (
         <div key={token.raw}>
-          <div className="panel-title">{token.name}</div>
+          {!untitled && <div className="panel-title">{token.name}</div>}
           <div className="token-box">
             {next && (
               <button className="token-button" onClick={() => setStage(next)}>{next === "split" ? "Split" : "Decode"}</button>

@@ -133,11 +133,12 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
   );
 }
 
-// What the digest did, request by request, and how the run ended.
+// What the digest did, request by request, and how the run ended. The first request (the digest's token) is open; the
+// rest, and every token, start folded, to open one at a time while talking about it.
 function RunResult({ run, body }: { run: DigestRun; body: string | null }) {
   return (
     <ScrollHere>
-      {run.inside.map((entry) => <DigestRequest key={entry.id} entry={entry} />)}
+      {run.inside.map((entry, index) => <DigestRequest key={entry.id} entry={entry} folded={index > 0} />)}
       <PanelTitle>How the run ended</PanelTitle>
       <Status code={run.end.status ?? 0} />
       {body && <BodyPanel text={body} rows={6} important={["detail"]} />}
@@ -145,25 +146,49 @@ function RunResult({ run, body }: { run: DigestRun; body: string | null }) {
   );
 }
 
-function DigestRequest({ entry }: { entry: TraceEntry }) {
+function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
-  const tokens: { name: string; raw: string }[] = [];
+  let issued: string | null = null;
   try {
-    const issued = JSON.parse(entry.responseBody ?? "{}").access_token;
-    if (typeof issued === "string") tokens.push({ name: `access_token (${tokenFor(issued)})`, raw: issued });
+    const token = JSON.parse(entry.responseBody ?? "{}").access_token;
+    if (typeof token === "string") issued = token;
   } catch {
     // Not JSON: nothing issued.
   }
 
-  return (
-    <div className="inside-request">
-      <PanelTitle>{entry.title}</PanelTitle>
+  const request = (
+    <>
       <UrlPanel method={entry.method} url={entry.url}
         extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token {tokenFor(bearer)}</span></span>} />
       {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "client_secret", "scope"]} />}
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description", "detail"]} />}
-      {tokens.length > 0 && <Tokens tokens={tokens} decoded />}
+    </>
+  );
+  const name = issued && `access_token (${tokenFor(issued)})`;
+
+  return (
+    <div className="inside-request">
+      {folded ? <Fold title={entry.title} status={entry.status}>{request}</Fold> : <><PanelTitle>{entry.title}</PanelTitle>{request}</>}
+      {issued && name && (
+        <Fold title={name}>
+          <Tokens tokens={[{ name, raw: issued }]} decoded untitled />
+        </Fold>
+      )}
+    </div>
+  );
+}
+
+// A heading that opens and folds what's under it. Folded to start with.
+function Fold({ title, status, children }: { title: string; status?: number | null; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="fold-block">
+      <button className="panel-title fold-title" onClick={() => setOpen(!open)} aria-expanded={open}>
+        <span className="fold">{open ? "▾" : "▸"}</span> {title}
+        {status != null && <span className={status < 400 ? "fold-status ok" : "fold-status bad"}>{status}</span>}
+      </button>
+      {open && children}
     </div>
   );
 }
