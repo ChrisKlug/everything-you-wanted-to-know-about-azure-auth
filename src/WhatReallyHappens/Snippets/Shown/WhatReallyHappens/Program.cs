@@ -78,6 +78,7 @@ app.MapPost("/api-token", async (HttpContext context, HttpClient http) =>
 //       .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("Entra"))
 //       .EnableTokenAcquisitionToCallDownstreamApi()
 //       .AddInMemoryTokenCaches();
+
 app.MapPost("/api-token", async (ITokenAcquisition tokenAcquisition) =>
     await tokenAcquisition.GetAccessTokenForUserAsync(["api://kickassdev.se/calendar/KickAssCalendar.Read"]));
 #endregion
