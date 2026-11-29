@@ -248,7 +248,7 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
             <ScrollHere key={apiResult.body}>
               <PanelTitle>The response</PanelTitle>
               <Status code={apiResult.status} />
-              {apiResult.body && <BodyPanel text={apiResult.body} />}
+              {apiResult.body && <BodyPanel text={apiResult.body} rows={14} />}
             </ScrollHere>
           )}
         </Section>

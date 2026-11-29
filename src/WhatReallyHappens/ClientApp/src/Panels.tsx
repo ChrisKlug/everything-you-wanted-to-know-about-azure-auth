@@ -81,14 +81,16 @@ export function FormPanel({ body, important = [] }: { body: string; important?: 
 
 // JSON one property per line, long strings cut short. Anything else as it is.
 // comments: a code comment after a top-level property, like "// Entra added email".
-export function BodyPanel({ text, important = [], comments = {} }: { text: string; important?: string[]; comments?: Record<string, string> }) {
+// rows: cap the panel at that many lines, and scroll the rest.
+export function BodyPanel({ text, important = [], comments = {}, rows }: { text: string; important?: string[]; comments?: Record<string, string>; rows?: number }) {
+  const style = rows ? { maxHeight: `${rows * 1.4}em`, overflowY: "auto" as const } : undefined;
   let json: unknown;
   try {
     json = JSON.parse(text);
   } catch {
-    return <pre className="mono-panel">{text}</pre>;
+    return <pre className="mono-panel" style={style}>{text}</pre>;
   }
-  return <pre className="mono-panel url-panel"><Json value={json} important={important} comments={comments} indent={0} /></pre>;
+  return <pre className="mono-panel url-panel" style={style}><Json value={json} important={important} comments={comments} indent={0} /></pre>;
 }
 
 function Json({ value, important, comments = {}, indent }: { value: unknown; important: string[]; comments?: Record<string, string>; indent: number }): ReactNode {
