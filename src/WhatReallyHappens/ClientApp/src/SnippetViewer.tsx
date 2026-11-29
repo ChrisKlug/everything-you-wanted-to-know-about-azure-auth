@@ -12,9 +12,14 @@ export function SnippetView({ name }: { name: string }) {
     let stopped = false;
     bff.snippet(name)
       .then(async (snippet) => {
-        // **Name** in a snippet is shown bold, without the stars: for pointing at a few words, even inside a comment.
-        const highlighted = (await codeToHtml(snippet.code, { lang: "csharp", theme: "light-plus" }))
-          .replace(/\*\*([\w.]+)\*\*/g, "<strong>$1</strong>");
+        // **Name** in a snippet is shown bold, without the stars: for pointing at a few words, in code or in a comment.
+        // The stars go before highlighting (Shiki would split them from the name), and the words get a decoration.
+        const { code, bold } = boldMarkers(snippet.code);
+        const highlighted = await codeToHtml(code, {
+          lang: "csharp",
+          theme: "light-plus",
+          decorations: bold.map(([start, end]) => ({ start, end, properties: { class: "snippet-bold" } })),
+        });
         if (!stopped) {
           setFile(snippet.file);
           setHtml(highlighted);
@@ -33,4 +38,18 @@ export function SnippetView({ name }: { name: string }) {
       <div className="code-panel" dangerouslySetInnerHTML={{ __html: html }} />
     </figure>
   );
+}
+
+// The code without its **markers**, and where each marked part is in it (offsets).
+function boldMarkers(source: string): { code: string; bold: [number, number][] } {
+  const bold: [number, number][] = [];
+  let code = "";
+  let last = 0;
+  for (const match of source.matchAll(/\*\*([^*\n]+?)\*\*/g)) {
+    code += source.slice(last, match.index);
+    bold.push([code.length, code.length + match[1].length]);
+    code += match[1];
+    last = match.index! + match[0].length;
+  }
+  return { code: code + source.slice(last), bold };
 }

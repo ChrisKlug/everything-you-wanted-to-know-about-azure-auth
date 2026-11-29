@@ -185,3 +185,9 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .reset:hover:not(:disabled) { background: none; color: var(--text); opacity: 1; }
 .placeholder { color: var(--text-muted); font-size: 1.2rem; }
 .inside-request { margin-top: 2rem; padding-left: 1rem; border-left: 2px solid var(--line-dark); }
+
+/* **Name** in a snippet. */
+.snippet-bold,
+.snippet-bold span {
+  font-weight: 700;
+}
