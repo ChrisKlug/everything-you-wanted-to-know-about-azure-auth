@@ -4,6 +4,7 @@ import { PanelTitle, Section } from "./Section";
 import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
 import { Tokens } from "./Tokens";
 import { askedScopes, scopeComment } from "./scopes";
+import { decode } from "./jwt";
 
 const storageKey = "what-really-happens.chapter-2";
 
@@ -90,7 +91,10 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
   const steps: Step[] = ["problem", "signin"];
   if (codeExchange?.status === 200 && signedIn) steps.push("got");
   if (steps.includes("got") && gotRefreshToken) steps.push("swap");
-  if (steps.includes("swap") && lastRefresh?.status === 200) steps.push("call");
+  // Call the API once the swap brings back a token the API takes: v2 (after the manifest change).
+  const apiToken = tokensIn(lastRefresh?.responseBody, ["access_token"])[0];
+  const apiTokenIsV2 = !!apiToken && decode(apiToken.raw)?.payload.ver === "2.0";
+  if (steps.includes("swap") && lastRefresh?.status === 200 && apiTokenIsV2) steps.push("call");
 
   // Back from Entra: open what it got. Back without anything (Cancel on a consent screen): Signing in, with Entra's
   // answer. Otherwise: the problem first.
@@ -100,7 +104,10 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
   const swapWithGot = visible.includes("got") && steps.includes("swap") && !visible.includes("swap");
   if (swapWithGot) visible.push("swap");
   // Until the first swap, What we got is the one in focus; after it, the swap is.
-  const newest = swapWithGot && !lastRefresh ? "got" : visible[visible.length - 1];
+  // And the API call comes with the swap: no Next, it shows (open) as soon as the v2 token is there.
+  const callWithSwap = visible.includes("swap") && steps.includes("call") && !visible.includes("call");
+  if (callWithSwap) visible.push("call");
+  const newest = swapWithGot && !lastRefresh ? "got" : callWithSwap ? "swap" : visible[visible.length - 1];
   // What each Next opens.
   const nextTitles: Record<Step, string> = {
     problem: "",
@@ -228,12 +235,11 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
               <Tokens tokens={tokensIn(lastRefresh.responseBody, ["access_token"])} decoded />
             </ScrollHere>
           )}
-          {next("swap")}
         </Section>
       )}
 
       {visible.includes("call") && (
-        <Section title="Call the API" snippet="Chapter 2: calling the API" newest={newest === "call"}>
+        <Section title="Call the API" snippet="Chapter 2: calling the API" newest={newest === "call"} keepOpen={callWithSwap}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="GET" url={apiUrl}
             extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token for the API</span></span>} />
