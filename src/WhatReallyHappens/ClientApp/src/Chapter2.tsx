@@ -171,7 +171,7 @@ export function Chapter2() {
             <BodyPanel text={codeExchange.responseBody} important={["access_token", "refresh_token"]}
               comments={scopeComment(askedScopes(authorize?.url), codeExchange.responseBody)} />
           )}
-          <Tokens tokens={tokensIn(codeExchange.responseBody, ["id_token", "access_token"])} />
+          <Tokens tokens={tokensIn(codeExchange.responseBody, ["id_token", "access_token"])} decoded />
           {next("got")}
         </Section>
       )}
@@ -196,7 +196,7 @@ export function Chapter2() {
                 <BodyPanel text={lastRefresh.responseBody} important={["access_token", "refresh_token"]}
                   comments={scopeComment(askedScopes(lastRefresh.requestBody), lastRefresh.responseBody)} />
               )}
-              <Tokens tokens={tokensIn(lastRefresh.responseBody, ["access_token"])} />
+              <Tokens tokens={tokensIn(lastRefresh.responseBody, ["access_token"])} decoded />
             </ScrollHere>
           )}
           {next("swap")}

@@ -40,8 +40,9 @@ function commentFor(claim: string, value: unknown, names: Record<string, string>
 
 // Tokens side by side, so they can be compared claim by claim: as they came, split on the dots, then decoded.
 // Each panel has its button in the top right corner, and any of them moves all the tokens on together.
-export function Tokens({ tokens }: { tokens: { name: string; raw: string }[] }) {
-  const [stage, setStage] = useState<Stage>("raw");
+// decoded: start decoded, without the button (chapter 2 on: Split and Decode were chapter 1's).
+export function Tokens({ tokens, decoded = false }: { tokens: { name: string; raw: string }[]; decoded?: boolean }) {
+  const [stage, setStage] = useState<Stage>(decoded ? "decoded" : "raw");
   const next: Stage | null = stage === "raw" ? "split" : stage === "split" ? "decoded" : null;
   return (
     <div className={tokens.length > 1 ? "token-grid two" : "token-grid"}>
