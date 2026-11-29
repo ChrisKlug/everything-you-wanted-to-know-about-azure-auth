@@ -35,7 +35,7 @@ function formFields(body: string | null | undefined): Record<string, string> {
 }
 
 // Chapter 1: signing in. The page fills from top to bottom as the flow gets there, like the old app.
-export function Chapter1() {
+export function Chapter1({ onDone }: { onDone: () => void }) {
   const [choice, setChoice] = useState<LoginChoice>(loadChoice);
   const [preview, setPreview] = useState<AuthorizePreview | null>(null);
   const [entries, setEntries] = useState<TraceEntry[] | null>(null);
@@ -83,6 +83,12 @@ export function Chapter1() {
   // The access token when there is one, otherwise the id_token. The same rule the backend uses.
   const held = user.isAuthenticated ? user.tokens : [];
   const willUse = held.includes("access_token") ? "access_token" : held.includes("id_token") ? "id_token" : null;
+
+  // The chapter is done when the picture comes back, with the access token.
+  useEffect(() => {
+    if (photo?.picture) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [photo]);
 
   const getPhoto = async () => {
     setSending(true);

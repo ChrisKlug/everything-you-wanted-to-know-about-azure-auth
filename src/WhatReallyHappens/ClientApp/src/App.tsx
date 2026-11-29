@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { Chapter1 } from "./Chapter1";
 import { Chapter2 } from "./Chapter2";
 import { bff } from "./bff";
 
-type ChapterPage = () => JSX.Element | null;
+// onDone: the chapter calls it when its last step has worked, and the ">" to the next chapter shows.
+type ChapterPage = (props: { onDone: () => void }) => JSX.Element | null;
 
 
 // One page per chapter, at /chapter-1, /chapter-2..., so any of them can be opened straight away. No menu: a ">" at the
@@ -24,8 +26,27 @@ async function reset() {
   window.location.replace(window.location.pathname);
 }
 
+// Remembered per chapter, so a reload keeps the ">". The reset icon forgets it with the rest.
+const doneKey = (path: string) => `what-really-happens.done${path}`;
+function wasDone(path: string): boolean {
+  try {
+    return window.localStorage.getItem(doneKey(path)) === "true";
+  } catch {
+    return false;
+  }
+}
+
 export function App() {
   const path = window.location.pathname.replace(/\/$/, "");
+  const [done, setDone] = useState(() => wasDone(path));
+  const markDone = () => {
+    setDone(true);
+    try {
+      window.localStorage.setItem(doneKey(path), "true");
+    } catch {
+      // Not remembered: the ">" shows until the next reload.
+    }
+  };
   const index = chapters.findIndex((chapter) => chapter.path === path);
   if (index < 0) {
     window.location.replace(chapters[0].path);
@@ -36,8 +57,8 @@ export function App() {
   return (
     <main className="page">
       <button className="reset" onClick={reset} title="Start this chapter again" aria-label="Start this chapter again">↻</button>
-      <Chapter />
-      {next && (
+      <Chapter onDone={markDone} />
+      {next && done && (
         <nav className="chapter-nav">
           <a className="next-chapter" href={next.path} title={next.title} aria-label={next.title}>&gt;</a>
         </nav>

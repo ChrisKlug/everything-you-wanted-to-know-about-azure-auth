@@ -43,7 +43,7 @@ type Step = "problem" | "signin" | "got" | "swap" | "call";
 // Chapter 2: one token, one audience. The problem first, then: Login gets a token for Graph and a refresh token, the
 // refresh token gets a token for our own API (v1 first, until the API asks for v2), and that token calls the API.
 // One section open at a time, like chapter 1.
-export function Chapter2() {
+export function Chapter2({ onDone }: { onDone: () => void }) {
   const [choice, setChoice] = useState<LoginChoice>(loadChoice);
   const [preview, setPreview] = useState<AuthorizePreview | null>(null);
   const [entries, setEntries] = useState<TraceEntry[] | null>(null);
@@ -119,6 +119,12 @@ export function Chapter2() {
       setBusy(false);
     }
   };
+
+  // The chapter is done when the API says 200.
+  useEffect(() => {
+    if (apiResult?.status === 200) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [apiResult]);
 
   const callApi = async () => {
     setBusy(true);
