@@ -87,7 +87,7 @@ app.MapPost("/api-token", async (ITokenAcquisition tokenAcquisition) =>
 // Our own API, with the access token that's for it.
 app.MapGet("/me", async (HttpClient http, string apiToken) =>
 {
-    using var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:7101/me");
+    using var request = new HttpRequestMessage(HttpMethod.Get, "https://<Calendar API>/me");
     request.Headers.Authorization = new("Bearer", apiToken);
 
     var response = await http.SendAsync(request);

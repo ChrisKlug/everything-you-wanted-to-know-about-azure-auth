@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { displayLocal, useLocalNames } from "./localNames";
 
 // Long values (tokens, state, nonce, code) are cut short. Click to see all of it, click again to cut it short again.
 const cutAt = 60;
 
-export function Value({ text, className, whole }: { text: string; className?: string; whole?: boolean }) {
+export function Value({ text: raw, className, whole }: { text: string; className?: string; whole?: boolean }) {
   const [open, setOpen] = useState(false);
+  useLocalNames();
+  const text = displayLocal(raw);
   if (whole || text.length <= cutAt) return <span className={className}>{text}</span>;
   return (
     <span className={`${className ?? ""} expandable`} title={open ? "Click to shorten" : "Click to see all of it"}
@@ -23,7 +26,9 @@ export function UrlPanel({ method, url, parameters, important = [], extra }: {
   important?: string[];
   extra?: ReactNode;
 }) {
-  const [base, query] = url.split("?", 2);
+  useLocalNames();
+  const [rawBase, query] = url.split("?", 2);
+  const base = displayLocal(rawBase);
   const params = parameters ?? (query ? [...new URLSearchParams(query).entries()].map(([key, value]) => ({ key, value })) : []);
   const changed = useChanged(params);
   return (

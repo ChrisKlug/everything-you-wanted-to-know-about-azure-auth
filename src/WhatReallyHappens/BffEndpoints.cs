@@ -72,6 +72,23 @@ public static class BffEndpoints
             return names;
         });
 
+        // The local services by name, so the screen can say https://<Calendar API>/calendar instead of a port number.
+        bff.MapGet("/local-names", (HttpContext context, IConfiguration configuration) =>
+        {
+            var names = new Dictionary<string, string> { [$"{context.Request.Scheme}://{context.Request.Host}"] = "Demo app" };
+            foreach (var (service, name) in new[] { ("calendar-api", "Calendar API"), ("web", "Calendar app"), ("token-service", "Token service") })
+            {
+                foreach (var scheme in new[] { "https", "http" })
+                {
+                    if (configuration[$"services:{service}:{scheme}:0"] is { Length: > 0 } address)
+                    {
+                        names[address.TrimEnd('/')] = name;
+                    }
+                }
+            }
+            return names;
+        });
+
         bff.MapGet("/snippets", (SnippetLibrary snippets) => snippets.Names);
         bff.MapGet("/snippets/{name}", (string name, SnippetLibrary snippets) =>
             snippets.Find(name) is { } snippet ? Results.Ok(snippet) : Results.NotFound());
