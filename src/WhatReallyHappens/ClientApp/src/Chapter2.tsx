@@ -79,6 +79,8 @@ export function Chapter2() {
   const start = all.map((entry) => entry.kind === "browser" && entry.method === "GET").lastIndexOf(true);
   const run = start >= 0 ? all.slice(start) : [];
   const authorize = run[0];
+  const callback = run.find((entry) => entry.kind === "browser" && entry.method !== "GET");
+  const sentBack = new URLSearchParams(callback?.requestBody ?? "");
   const codeExchange = run.find((entry) => isTokenRequest(entry, "authorization_code"));
   const refreshes = run.filter((entry) => isTokenRequest(entry, "refresh_token"));
   const lastRefresh = refreshes[refreshes.length - 1];
@@ -90,8 +92,9 @@ export function Chapter2() {
   if (steps.includes("got") && gotRefreshToken) steps.push("swap");
   if (steps.includes("swap") && lastRefresh?.status === 200) steps.push("call");
 
-  // Back from Entra: open what it got. Otherwise: the problem first.
-  const showing = shown ?? (entries === null ? 1 : steps.includes("got") ? steps.indexOf("got") + 1 : 1);
+  // Back from Entra: open what it got. Back without anything (Cancel on a consent screen): Signing in, with Entra's
+  // answer. Otherwise: the problem first.
+  const showing = shown ?? (entries === null ? 1 : steps.includes("got") ? steps.indexOf("got") + 1 : run.length ? 2 : 1);
   const visible = steps.slice(0, showing);
   const newest = visible[visible.length - 1];
   // What each Next opens.
@@ -160,6 +163,15 @@ export function Chapter2() {
           <PanelTitle>The request</PanelTitle>
           {preview && <UrlPanel method="GET" url={preview.endpoint} parameters={preview.parameters} important={["scope"]} />}
           <button className="primary big" onClick={() => bff.login(choice)}>Login</button>
+          {sentBack.get("error") && !codeExchange && (
+            <ScrollHere>
+              <PanelTitle>Entra sent you back</PanelTitle>
+              <div className="alert">
+                <div className="alert-code">{sentBack.get("error")}</div>
+                <div>{sentBack.get("error_description")}</div>
+              </div>
+            </ScrollHere>
+          )}
         </Section>
       )}
 
