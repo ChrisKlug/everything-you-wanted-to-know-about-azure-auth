@@ -1,4 +1,5 @@
 using Microsoft.IdentityModel.Logging;
+using Microsoft.IdentityModel.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSayWhatsMissing();
@@ -14,15 +15,13 @@ if (builder.Environment.IsDevelopment())
 
 var authorization = builder.Services.AddAuthorizationBuilder();
 
-#region snippet: Chapter 2: what the API expects
-// A token for this API: Entra signed it, and aud is this API's client ID.
 builder.Services.AddAuthentication()
     .AddJwtBearer(options =>
     {
-        // Single tenant: only tokens from KickAssDev. Going multi-tenant is chapter 6.
-        options.Authority = $"https://login.microsoftonline.com/{builder.Configuration["Entra:TenantId"]}/v2.0";
+        options.Authority = $"https://login.microsoftonline.com/organizations/v2.0";
         options.Audience = builder.Configuration["Entra:ClientId"];
         options.MapInboundClaims = false;
+        options.TokenValidationParameters.IssuerValidator = AadIssuerValidator.GetAadIssuerValidator(options.Authority).Validate;
     });
 
 // A user, through an app: the delegated scope. scp is one string, space separated.
@@ -32,7 +31,6 @@ authorization.AddPolicy(
         context.User.FindFirst("scp")?.Value.Split(' ').Contains("KickAssCalendar.Read") == true
     )
 );
-#endregion
 
 // An app on its own, nobody signed in: the app role an admin granted it. roles is one claim per role.
 authorization.AddPolicy(AuthPolicies.ReadAllCalendars, policy => policy.RequireClaim("roles", "KickAssCalendar.Read.All"));
