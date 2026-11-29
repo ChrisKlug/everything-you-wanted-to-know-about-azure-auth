@@ -104,8 +104,9 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
   if (started || calls.length) steps.push("call");
   if (needsConsent || login) steps.push("signin");
   if (backSignedIn) steps.push("again");
-  // Only the newest is open; the sign-in opens with the call that needs it.
-  const newest = steps[steps.length - 1];
+  // The one in focus. After the AADSTS65001 the call stays in focus, so its error is what you see; the sign-in opens
+  // below it without taking the page. Back from Login, the second call.
+  const newest: Step = backSignedIn ? "again" : login ? "signin" : steps.includes("call") ? "call" : "problem";
 
   const callCalendar = async () => {
     setBusy(true);
