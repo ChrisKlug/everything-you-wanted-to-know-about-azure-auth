@@ -12,7 +12,9 @@ export function SnippetView({ name }: { name: string }) {
     let stopped = false;
     bff.snippet(name)
       .then(async (snippet) => {
-        const highlighted = await codeToHtml(snippet.code, { lang: "csharp", theme: "light-plus" });
+        // **Name** in a snippet is shown bold, without the stars: for pointing at a few words, even inside a comment.
+        const highlighted = (await codeToHtml(snippet.code, { lang: "csharp", theme: "light-plus" }))
+          .replace(/\*\*([\w.]+)\*\*/g, "<strong>$1</strong>");
         if (!stopped) {
           setFile(snippet.file);
           setHtml(highlighted);

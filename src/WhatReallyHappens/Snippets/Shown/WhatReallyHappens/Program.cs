@@ -76,8 +76,8 @@ app.MapPost("/api-token", async (HttpContext context, HttpClient http) =>
 //
 //   builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
 //       .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("Entra"))
-//       .EnableTokenAcquisitionToCallDownstreamApi()
-//       .AddInMemoryTokenCaches();
+//       .**EnableTokenAcquisitionToCallDownstreamApi**()
+//       .**AddInMemoryTokenCaches**();
 
 app.MapPost("/api-token", async (ITokenAcquisition tokenAcquisition) =>
     await tokenAcquisition.GetAccessTokenForUserAsync(["api://kickassdev.se/calendar/KickAssCalendar.Read"]));
