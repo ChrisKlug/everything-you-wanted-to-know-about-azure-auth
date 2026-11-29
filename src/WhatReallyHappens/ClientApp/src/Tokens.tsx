@@ -30,6 +30,8 @@ function useNames(): Record<string, string> {
 // What a claim's GUID means, as a comment after it: "// KickAssDev tenant". The oid is the signed-in user.
 function commentFor(claim: string, value: unknown, names: Record<string, string>) {
   if (typeof value !== "string") return null;
+  // iss names the tenant too, but tid already says which one.
+  if (claim === "iss") return null;
   // sub is pairwise: the same user gets a different sub in every app. oid is the user, whichever app asks.
   if (claim === "sub") return "unique per user + app";
   if (claim === "oid") return "same in every app";
@@ -128,8 +130,7 @@ function Claim({ name, value, comment, quiet }: { name: string; value: unknown; 
       <td>
         {typeof value === "string" ? <ClaimValue text={value} hasComment={!!comment} /> : JSON.stringify(value)}
         {describeClaim(name, value) && <span className="hint"> {describeClaim(name, value)}</span>}
-        {/* iss is a long URL: its comment goes on the line below, the rest stay on the same line. */}
-        {comment && <span className={name === "iss" ? "claim-comment below" : "claim-comment"}> // {comment}</span>}
+        {comment && <span className="claim-comment"> // {comment}</span>}
       </td>
     </tr>
   );
