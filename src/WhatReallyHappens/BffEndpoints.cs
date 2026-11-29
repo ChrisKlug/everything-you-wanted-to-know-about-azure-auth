@@ -65,7 +65,7 @@ public static class BffEndpoints
                 }
             }
             Add(configuration["Entra:TenantId"], "KickAssDev tenant");
-            Add(configuration["Entra:ClientId"], "Kick-Ass Calendar (this app)");
+            Add(configuration["Entra:ClientId"], "Kick-Ass Calendar");
             Add(configuration["CalendarApi:ClientId"], "Kick-Ass Calendar API");
             Add(configuration["CalendarApi:AppIdUri"] ?? "api://kickassdev.se/calendar", "Kick-Ass Calendar API");
             return names;
