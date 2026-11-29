@@ -121,9 +121,9 @@ The demo app shows what the API did: the API sends back the requests it made in 
 
 **Point:** an app can call an API as itself, with nobody signed in. That's an app role, a different kind of permission.
 
-Built 2026-11-29. The step-by-step is in Runsheet.md. In short: the diagram (everything from before dimmed, digest → API highlighted); **Run the digest** in the demo app: client credentials with the client secret, `.default` only, and Entra says AADSTS501051 (Assignment required, from chapter 2); explain app roles; create `KickAssCalendar.Read.All` on the API and grant it to the digest (application permission, admin consent); run again: `roles` in the token, the API answers, the mail is in Mailpit. Code tabs: client credentials by hand, Azure.Identity, Microsoft.Identity.Web, and what the API expects.
+Built 2026-11-29. The step-by-step is in Runsheet.md. In short: the diagram (everything from before dimmed, digest → API highlighted); **Run the digest** in the demo app: client credentials with the client secret, `.default` only, and Entra says AADSTS501051 (Assignment required, from chapter 2); explain app roles; create `KickAssCalendar.Read.All` on the API and grant it to the digest (application permission, admin consent); run again: `roles` in the token and the API answers, but the API's own Graph call says 403 (its client credentials token has no roles) and the mail is empty; add Graph's `Calendars.Read` as an application permission on the API, next to chapter 3's delegated one, and grant admin consent; run again: the mail has the day. Code tabs: client credentials by hand, Azure.Identity, Microsoft.Identity.Web, and what the API expects.
 
-The digest sends back the requests it made in `X-Demo-Trace`, like the API. Demo plumbing only. Only the home tenant's subscribers get a digest until chapter 7 (single-tenant registration). Setup grants the API Graph's `Calendars.Read` (application) so it can read anyone's day, and makes the digest's registration a SQL user.
+The digest sends back the requests it made in `X-Demo-Trace`, like the API. Demo plumbing only. Only the home tenant's subscribers get a digest until chapter 7 (single-tenant registration). Setup makes the digest's registration a SQL user. The API's Graph application permission is added live.
 
 Managed identity moved to chapter 5.
 

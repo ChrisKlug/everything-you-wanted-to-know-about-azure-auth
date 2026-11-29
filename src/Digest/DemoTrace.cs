@@ -47,6 +47,13 @@ public static partial class DemoTrace
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
         {
+            var tracing = accessor.HttpContext?.Items[ItemsKey] is List<Entry>;
+            // The Calendar API sends back what it did too, when asked. Its requests go on screen after the call.
+            var callsTheApi = request.RequestUri!.AbsolutePath.Contains("/users/");
+            if (tracing && callsTheApi)
+            {
+                request.Headers.Add(Header, "1");
+            }
             var response = await base.SendAsync(request, cancellationToken);
             if (accessor.HttpContext?.Items[ItemsKey] is List<Entry> entries)
             {
@@ -68,6 +75,11 @@ public static partial class DemoTrace
                 {
                     entries.Add(new Entry(title, request.Method.Method, request.RequestUri.ToString(),
                         request.Headers.Authorization?.ToString(), Mask(requestBody), (int)response.StatusCode, responseBody));
+                    if (callsTheApi && response.Headers.TryGetValues(Header, out var values))
+                    {
+                        entries.AddRange(JsonSerializer.Deserialize<List<Entry>>(
+                            Encoding.UTF8.GetString(Convert.FromBase64String(values.First())), JsonSerializerOptions.Web) ?? []);
+                    }
                 }
             }
             return response;

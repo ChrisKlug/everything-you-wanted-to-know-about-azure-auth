@@ -3,6 +3,7 @@ import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
 import { Tokens } from "./Tokens";
+import { decode } from "./jwt";
 import { ServiceDiagram } from "./Diagram";
 
 const digestSnippets = [
@@ -12,7 +13,8 @@ const digestSnippets = [
   { label: "What the API expects", name: "Chapter 4: what the API expects" },
 ];
 
-// One run of the digest: what it did, and how it ended.
+// One run of the digest: what it did, and how it ended. Its call to the API is followed by what the API did (the API's
+// own client credentials request, and its call to Graph).
 type DigestRun = { inside: TraceEntry[]; end: TraceEntry };
 
 function digestRuns(entries: TraceEntry[]): DigestRun[] {
@@ -50,9 +52,10 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
   const runs = digestRuns(entries ?? []);
   const latest = runs[runs.length - 1];
 
-  // Done when the digest got a token, the API gave it a day, and the run sent its mail.
+  // Done when the run sent its mail and nothing on the way said no: not Entra, not the API, not Graph behind it.
   const worked = (run?: DigestRun) =>
-    !!run && run.end.status === 200 && run.inside.some((entry) => !isTokenRequest(entry) && entry.status === 200);
+    !!run && run.end.status === 200 && run.inside.some((entry) => !isTokenRequest(entry))
+    && run.inside.every((entry) => (entry.status ?? 0) < 400);
   useEffect(() => {
     if (worked(latest)) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -136,7 +139,7 @@ function DigestRequest({ entry }: { entry: TraceEntry }) {
   const tokens: { name: string; raw: string }[] = [];
   try {
     const issued = JSON.parse(entry.responseBody ?? "{}").access_token;
-    if (typeof issued === "string") tokens.push({ name: "access_token (for the API)", raw: issued });
+    if (typeof issued === "string") tokens.push({ name: `access_token (${tokenFor(issued)})`, raw: issued });
   } catch {
     // Not JSON: nothing issued.
   }
@@ -145,8 +148,8 @@ function DigestRequest({ entry }: { entry: TraceEntry }) {
     <div className="inside-request">
       <PanelTitle>{entry.title}</PanelTitle>
       <UrlPanel method={entry.method} url={entry.url}
-        extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token for the API</span></span>} />
-      {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "client_id", "client_secret", "scope"]} />}
+        extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token {tokenFor(bearer)}</span></span>} />
+      {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "client_secret", "scope"]} />}
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description", "detail"]} />}
       {tokens.length > 0 && <Tokens tokens={tokens} decoded />}
@@ -161,4 +164,10 @@ function ScrollHere({ children }: { children: ReactNode }) {
     ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
   return <div ref={ref} className="step-anchor">{children}</div>;
+}
+
+// Which access token it is, by its aud: Graph's (the API's own, inside the API), or the API's (the digest's).
+function tokenFor(token: string): string {
+  const aud = decode(token)?.payload.aud;
+  return aud === "00000003-0000-0000-c000-000000000000" || aud === "https://graph.microsoft.com" ? "for Graph" : "for the API";
 }
