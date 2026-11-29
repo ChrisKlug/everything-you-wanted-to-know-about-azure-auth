@@ -95,8 +95,12 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
   // Back from Entra: open what it got. Back without anything (Cancel on a consent screen): Signing in, with Entra's
   // answer. Otherwise: the problem first.
   const showing = shown ?? (entries === null ? 1 : steps.includes("got") ? steps.indexOf("got") + 1 : run.length ? 2 : 1);
+  // The swap comes with What we got, no Next in between: once there's a refresh token, its section shows too.
   const visible = steps.slice(0, showing);
-  const newest = visible[visible.length - 1];
+  const swapWithGot = visible.includes("got") && steps.includes("swap") && !visible.includes("swap");
+  if (swapWithGot) visible.push("swap");
+  // Until the first swap, What we got is the one in focus; after it, the swap is.
+  const newest = swapWithGot && !lastRefresh ? "got" : visible[visible.length - 1];
   // What each Next opens.
   const nextTitles: Record<Step, string> = {
     problem: "",
@@ -195,7 +199,8 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
       )}
 
       {visible.includes("swap") && (
-        <Section title="Swap the refresh token" snippet="Chapter 2: swapping the refresh token" newest={newest === "swap"}>
+        <Section title="Swap the refresh token" snippet="Chapter 2: swapping the refresh token" newest={newest === "swap"}
+          keepOpen={swapWithGot}>
           {refreshRequest && (
             <>
               <PanelTitle>The request</PanelTitle>
