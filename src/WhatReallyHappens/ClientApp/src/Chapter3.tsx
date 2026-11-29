@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { bff, type AuthorizePreview, type LoginChoice, type TraceEntry, type User } from "./bff";
 import { PanelTitle, Section } from "./Section";
-import { BodyPanel, FormPanel, Status, UrlPanel, Value } from "./Panels";
+import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
+import { decode } from "./jwt";
 import { Tokens } from "./Tokens";
 import { ServiceDiagram } from "./Diagram";
 
@@ -234,7 +235,7 @@ function InsideRequest({ entry }: { entry: TraceEntry }) {
     <div className="inside-request">
       <PanelTitle>{entry.title}</PanelTitle>
       <UrlPanel method={entry.method} url={entry.url}
-        extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <Value text={bearer} className="url-value" /></span>} />
+        extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">{tokenLabel(bearer)}</span></span>} />
       {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "assertion", "requested_token_use", "scope"]} />}
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description"]} />}
@@ -250,4 +251,11 @@ function ScrollHere({ children }: { children: ReactNode }) {
     ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
   return <div ref={ref} className="step-anchor">{children}</div>;
+}
+
+// Which access token it is, by its aud: Graph's, or the API's (forwarded as it came).
+function tokenLabel(token: string): string {
+  const aud = decode(token)?.payload.aud;
+  const forGraph = aud === "00000003-0000-0000-c000-000000000000" || aud === "https://graph.microsoft.com";
+  return forGraph ? "access_token for Graph" : "access_token for the API";
 }
