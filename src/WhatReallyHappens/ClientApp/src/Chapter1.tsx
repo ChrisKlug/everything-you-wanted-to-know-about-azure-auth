@@ -121,7 +121,7 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
     callback: "Entra sends you back",
     response: "The response",
     tokens: "What it got",
-    photo: "The profile picture",
+    photo: "Calling the Graph API",
   };
   // At the bottom of the newest section, while there's more to show.
   const next = (step: Step) => newest === step && steps.length > visible.length && (!exchange || exchangeShown) && (
