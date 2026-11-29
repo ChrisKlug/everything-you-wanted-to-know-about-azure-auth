@@ -5,12 +5,12 @@ import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
 import { Tokens } from "./Tokens";
 import { decode } from "./jwt";
 import { ServiceDiagram } from "./Diagram";
+import { SnippetView } from "./SnippetViewer";
 
 const digestSnippets = [
-  { label: "Client credentials", name: "Chapter 4: client credentials" },
+  { label: "HttpClient", name: "Chapter 4: client credentials" },
   { label: "Azure.Identity", name: "Chapter 4: client credentials, Azure.Identity" },
   { label: "Microsoft.Identity.Web", name: "Chapter 4: client credentials, Microsoft.Identity.Web" },
-  { label: "What the API expects", name: "Chapter 4: what the API expects" },
 ];
 
 // One run of the digest: what it did, and how it ended. Its call to the API is followed by what the API did (the API's
@@ -32,7 +32,7 @@ function digestRuns(entries: TraceEntry[]): DigestRun[] {
 
 const isTokenRequest = (entry: TraceEntry) => entry.url.endsWith("/oauth2/v2.0/token");
 
-type Step = "problem" | "run";
+type Step = "problem" | "expects" | "run";
 
 // Chapter 4: an app with no user. The digest asks for a token as itself (client credentials), and calls the API for
 // each subscriber's day. Assignment required (chapter 2) stops it until the digest has the API's app role: created on
@@ -41,7 +41,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
   const [entries, setEntries] = useState<TraceEntry[] | null>(null);
   const [result, setResult] = useState<{ status: number; body: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [started, setStarted] = useState(false);
+  const [step, setStep] = useState<Step>("problem");
   const [problem, setProblem] = useState<string | null>(null);
 
   const load = () => bff.trace(0).then(setEntries).catch(() => setEntries([]));
@@ -62,8 +62,9 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
   }, [entries]);
 
   const steps: Step[] = ["problem"];
-  if (started || runs.length) steps.push("run");
-  const newest: Step = steps.includes("run") ? "run" : "problem";
+  if (step !== "problem" || runs.length) steps.push("expects");
+  if (step === "run" || runs.length) steps.push("run");
+  const newest: Step = steps[steps.length - 1];
 
   const runDigest = async () => {
     setBusy(true);
@@ -108,8 +109,16 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             { text: "roles", x: 200, y: 406, anchor: "start", step: 3 },
           ]}
         />
-        {newest === "problem" && <button className="big next" onClick={() => setStarted(true)}>Next: Running the digest</button>}
+        {newest === "problem" && <button className="big next" onClick={() => setStep("expects")}>Next: What the API expects</button>}
       </Section>
+
+      {steps.includes("expects") && (
+        <Section title="What the API expects" newest={newest === "expects"}>
+          {/* Sets up the chapter: anyone's day needs the app role, not a scope. */}
+          <SnippetView name="Chapter 4: what the API expects" />
+          {newest === "expects" && <button className="big next" onClick={() => setStep("run")}>Next: Running the digest</button>}
+        </Section>
+      )}
 
       {steps.includes("run") && (
         <Section title="Running the digest" snippets={digestSnippets} newest={newest === "run"}>
