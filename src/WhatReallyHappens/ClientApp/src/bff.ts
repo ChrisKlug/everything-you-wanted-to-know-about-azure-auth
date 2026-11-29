@@ -48,6 +48,12 @@ async function post<T>(url: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// A change with nothing to send back.
+async function send(method: "POST" | "DELETE", url: string): Promise<void> {
+  const response = await fetch(url, { method, credentials: "same-origin", headers: { "X-Bff": "1" } });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+}
+
 function loginQuery(choice: LoginChoice): string {
   return new URLSearchParams({
     responseType: choice.responseType,
@@ -61,6 +67,8 @@ export type PendingRequest = { url: string; body: string };
 
 export const bff = {
   user: () => get<User>("/bff/user"),
+  clearTrace: () => send("DELETE", "/bff/trace"),
+  logout: () => send("POST", "/bff/logout"),
   trace: (after: number) => get<TraceEntry[]>(`/bff/trace?after=${after}`),
   photo: () => get<Photo>("/bff/ch1/photo"),
   names: () => get<Record<string, string>>("/bff/names"),

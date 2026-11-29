@@ -177,3 +177,8 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 @keyframes label-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .diagram-buttons { justify-content: center; }
 .blocked line { stroke: var(--zure-red); stroke-width: 8; stroke-linecap: round; }
+
+/* Start the chapter again: tiny, top right, out of the way. */
+.page { position: relative; }
+.reset { position: absolute; top: 0.5rem; right: 2rem; border: none; background: none; color: var(--text-muted); font-size: 1rem; padding: 0.2rem 0.4rem; opacity: 0.5; }
+.reset:hover:not(:disabled) { background: none; color: var(--text); opacity: 1; }
