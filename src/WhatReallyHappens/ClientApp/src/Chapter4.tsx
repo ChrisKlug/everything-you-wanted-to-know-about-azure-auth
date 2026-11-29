@@ -95,7 +95,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             { kind: "dim", from: [292, 275], to: [708, 275] },
             { kind: "dim", from: [250, 244], to: [376, 108] },
             // The digest asks Entra for a token, as itself.
-            { kind: "dim", from: [292, 470], to: [708, 325] },
+            { kind: "done", from: [292, 470], to: [708, 325] },
             // This chapter: the digest calls the API, with nobody signed in.
             { kind: "hot", from: [170, 455], to: [170, 342] },
           ]}
@@ -103,8 +103,8 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
           // The arrow goes straight up: an upright X crosses it cleanly.
           crossTurn={0}
           labels={[
-            { text: "client_credentials", x: 600, y: 348, anchor: "middle", step: 1 },
-            { text: "access_token - API", x: 545, y: 396, anchor: "middle", step: 2 },
+            { text: "client_credentials", x: 458, y: 326, anchor: "middle", step: 1 },
+            { text: "access_token - API", x: 458, y: 354, anchor: "middle", step: 2 },
             { text: "roles", x: 200, y: 406, anchor: "start", step: 3 },
           ]}
         />
