@@ -199,7 +199,12 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
       )}
 
       {visible.includes("swap") && (
-        <Section title="Swap the refresh token" snippet="Chapter 2: swapping the refresh token" newest={newest === "swap"}
+        <Section title="Swap the refresh token" newest={newest === "swap"}
+          snippets={[
+            { label: "HttpClient", name: "Chapter 2: swapping the refresh token" },
+            { label: "Duende.IdentityModel", name: "Chapter 2: swapping the refresh token, IdentityModel" },
+            { label: "Microsoft.Identity.Web", name: "Chapter 2: swapping the refresh token, Microsoft.Identity.Web" },
+          ]}
           keepOpen={swapWithGot}>
           {refreshRequest && (
             <>

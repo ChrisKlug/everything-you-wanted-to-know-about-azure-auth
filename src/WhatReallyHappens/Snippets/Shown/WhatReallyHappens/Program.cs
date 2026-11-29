@@ -51,6 +51,37 @@ app.MapPost("/api-token", async (HttpContext context, HttpClient http) =>
 });
 #endregion
 
+#region snippet: Chapter 2: swapping the refresh token, IdentityModel
+// The same swap with Duende.IdentityModel: RequestRefreshTokenAsync builds the form post.
+app.MapPost("/api-token", async (HttpContext context, HttpClient http) =>
+{
+    var refreshToken = await context.GetTokenAsync("refresh_token");
+
+    var response = await http.RequestRefreshTokenAsync(new RefreshTokenRequest
+    {
+        Address = "https://login.microsoftonline.com/kickassdev.se/oauth2/v2.0/token",
+        ClientId = builder.Configuration["Entra:ClientId"]!,
+        ClientSecret = builder.Configuration["Entra:ClientSecret"],
+        RefreshToken = refreshToken!,
+        Scope = "api://kickassdev.se/calendar/KickAssCalendar.Read",
+    });
+
+    return response.AccessToken;
+});
+#endregion
+
+#region snippet: Chapter 2: swapping the refresh token, Microsoft.Identity.Web
+// The same swap with Microsoft.Identity.Web. You never see the refresh token: MSAL keeps it in the token cache and
+// uses it when you ask for a token for another scope. Needs, in Program.cs:
+//
+//   builder.Services.AddAuthentication(OpenIdConnectDefaults.AuthenticationScheme)
+//       .AddMicrosoftIdentityWebApp(builder.Configuration.GetSection("Entra"))
+//       .EnableTokenAcquisitionToCallDownstreamApi()
+//       .AddInMemoryTokenCaches();
+app.MapPost("/api-token", async (ITokenAcquisition tokenAcquisition) =>
+    await tokenAcquisition.GetAccessTokenForUserAsync(["api://kickassdev.se/calendar/KickAssCalendar.Read"]));
+#endregion
+
 #region snippet: Chapter 2: calling the API
 // Our own API, with the access token that's for it.
 app.MapGet("/me", async (HttpClient http, string apiToken) =>

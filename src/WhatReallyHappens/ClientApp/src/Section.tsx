@@ -3,9 +3,11 @@ import { SnippetView } from "./SnippetViewer";
 
 // One part of a chapter. Only the newest section is open: the ones before it fold up, and the new one scrolls into
 // view. A click on any heading opens or folds it again. With a snippet, the section gets Request and Code tabs.
-export function Section({ title, snippet, newest, keepOpen, scroll, children }: {
+export function Section({ title, snippet, snippets, newest, keepOpen, scroll, children }: {
   title: string;
+  // One Code tab (snippet), or several, each with its own label (snippets).
   snippet?: string;
+  snippets?: { label: string; name: string }[];
   newest?: boolean;
   // Open without being the newest: a section that arrives together with the one below it.
   keepOpen?: boolean;
@@ -14,7 +16,8 @@ export function Section({ title, snippet, newest, keepOpen, scroll, children }: 
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(!!newest || !!keepOpen);
-  const [tab, setTab] = useState<"request" | "code">("request");
+  const codeTabs = snippets ?? (snippet ? [{ label: "Code", name: snippet }] : []);
+  const [tab, setTab] = useState<string>("request");
   const ref = useRef<HTMLElement>(null);
 
   // Becoming the newest opens it; something newer below folds it.
@@ -31,14 +34,16 @@ export function Section({ title, snippet, newest, keepOpen, scroll, children }: 
       <h2 className="step-heading" onClick={() => setOpen(!open)}>
         <span className="fold">{open ? "▾" : "▸"}</span>
         <span className="step-title">{title}</span>
-        {snippet && open && (
+        {codeTabs.length > 0 && open && (
           <span className="tabs" onClick={(event) => event.stopPropagation()}>
             <button className={tab === "request" ? "active" : ""} onClick={() => setTab("request")}>Request</button>
-            <button className={tab === "code" ? "active" : ""} onClick={() => setTab("code")}>Code</button>
+            {codeTabs.map(({ label, name }) => (
+              <button key={name} className={tab === name ? "active" : ""} onClick={() => setTab(name)}>{label}</button>
+            ))}
           </span>
         )}
       </h2>
-      {open && (tab === "code" && snippet ? <SnippetView name={snippet} /> : children)}
+      {open && (codeTabs.some(({ name }) => name === tab) ? <SnippetView name={tab} /> : children)}
     </section>
   );
 }
