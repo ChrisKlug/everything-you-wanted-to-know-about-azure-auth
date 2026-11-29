@@ -85,11 +85,19 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
   const calls = calendarCalls(all);
   // This chapter's Login: the first one after the first calendar call. Calls before it go in the first section.
   const firstCall = calls[0]?.call;
-  const login = firstCall && all.find((entry) => entry.kind === "browser" && entry.method === "GET" && entry.id > firstCall.id);
-  const before = calls.filter(({ call }) => !login || call.id < login.id);
+  // There can be more than one Login: .default before the API lists Calendars.Read (no consent screen, still 65001),
+  // and again after. The first section has the calls before the first Login, the last one the calls after the latest.
+  const logins = firstCall ? all.filter((entry) => entry.kind === "browser" && entry.method === "GET" && entry.id > firstCall.id) : [];
+  const firstLogin = logins[0];
+  const login = logins[logins.length - 1];
+  const before = calls.filter(({ call }) => !firstLogin || call.id < firstLogin.id);
   const after = login ? calls.filter(({ call }) => call.id > login.id) : [];
   const callback = login && all.find((entry) => entry.kind === "browser" && entry.method !== "GET" && entry.id > login.id);
-  const needsConsent = before.some(({ inside }) => inside.some((entry) => isOnBehalfOf(entry) && (entry.responseBody ?? "").includes("AADSTS65001")));
+  const consentMissing = (call?: CalendarCall) =>
+    !!call && call.inside.some((entry) => isOnBehalfOf(entry) && (entry.responseBody ?? "").includes("AADSTS65001"));
+  const needsConsent = before.some(consentMissing);
+  // Still 65001 after a Login: the sign-in opens again, under the call, for the next Login.
+  const stillNeedsConsent = consentMissing(after[after.length - 1]);
   const backSignedIn = !!callback && user.isAuthenticated && !new URLSearchParams(callback.requestBody ?? "").get("error");
 
   // Done when the API got a token for Graph On-Behalf-Of the user, and Graph answered.
@@ -169,7 +177,7 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
 
       {steps.includes("signin") && (
         <Section title="Signing in with the API's .default" snippet="Chapter 3: Login with the API's .default"
-          newest={newest === "signin"} keepOpen={newest === "call" && needsConsent}>
+          newest={newest === "signin"} keepOpen={(newest === "call" && needsConsent) || (newest === "again" && stillNeedsConsent)}>
           <div className="options">
             <fieldset className="option-panel">
               <legend className="panel-title">scope</legend>
