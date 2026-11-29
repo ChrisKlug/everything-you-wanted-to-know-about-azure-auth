@@ -221,10 +221,9 @@ function CallResult({ result }: { result: CalendarCall }) {
 
 function InsideRequest({ entry }: { entry: TraceEntry }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
-  const form = new URLSearchParams(entry.requestBody ?? "");
   const tokens: { name: string; raw: string }[] = [];
   if (bearer) tokens.push({ name: "the token sent to Graph", raw: bearer });
-  if (form.get("assertion")) tokens.push({ name: "assertion (the caller's token)", raw: form.get("assertion")! });
+  // The assertion is the caller's token, already seen in chapter 2: only the new one is decoded.
   try {
     const issued = JSON.parse(entry.responseBody ?? "{}").access_token;
     if (typeof issued === "string") tokens.push({ name: "access_token (for Graph)", raw: issued });
