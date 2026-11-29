@@ -133,8 +133,8 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
   );
 }
 
-// What the digest did, request by request, and how the run ended. The first request (the digest's token) is open; the
-// rest, and every token, start folded, to open one at a time while talking about it.
+// What the digest did, request by request, and how the run ended. Each request and token folds. The first request (the
+// digest's token) starts open; the rest, and every token, start folded, to open one at a time while talking about it.
 function RunResult({ run, body }: { run: DigestRun; body: string | null }) {
   return (
     <ScrollHere>
@@ -169,7 +169,7 @@ function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }
 
   return (
     <div className="inside-request">
-      {folded ? <Fold title={entry.title} status={entry.status}>{request}</Fold> : <><PanelTitle>{entry.title}</PanelTitle>{request}</>}
+      <Fold title={entry.title} status={entry.status} startOpen={!folded}>{request}</Fold>
       {issued && name && (
         <Fold title={name}>
           <Tokens tokens={[{ name, raw: issued }]} decoded untitled />
@@ -179,9 +179,9 @@ function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }
   );
 }
 
-// A heading that opens and folds what's under it. Folded to start with.
-function Fold({ title, status, children }: { title: string; status?: number | null; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
+// A heading that opens and folds what's under it. Folded to start with, unless startOpen.
+function Fold({ title, status, startOpen = false, children }: { title: string; status?: number | null; startOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(startOpen);
   return (
     <div className="fold-block">
       <button className="panel-title fold-title" onClick={() => setOpen(!open)} aria-expanded={open}>
