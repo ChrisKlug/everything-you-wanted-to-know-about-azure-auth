@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Chapter1 } from "./Chapter1";
 import { Chapter2 } from "./Chapter2";
 import { Chapter3 } from "./Chapter3";
+import { Chapter4 } from "./Chapter4";
 import { bff } from "./bff";
 
 // onDone: the chapter calls it when its last step has worked, and the ">" to the next chapter shows.
@@ -14,6 +15,7 @@ const chapters: { path: string; title: string; page: ChapterPage }[] = [
   { path: "/chapter-1", title: "Chapter 1: Signing in", page: Chapter1 },
   { path: "/chapter-2", title: "Chapter 2: One token, one audience", page: Chapter2 },
   { path: "/chapter-3", title: "Chapter 3: On-Behalf-Of", page: Chapter3 },
+  { path: "/chapter-4", title: "Chapter 4: An app with no user", page: Chapter4 },
 ];
 
 // The small ↻ in the top right: forget the requests, sign out of this app (not Entra), forget the toggles, and load the

@@ -1,0 +1,49 @@
+// Not compiled. Shown on chapter 4's Code tabs as src/Digest/Digest.cs: how the digest gets a token for the Calendar
+// API with nobody signed in, written the way you'd write it yourself.
+
+#region snippet: Chapter 4: client credentials
+// Nobody is signed in: the digest asks for a token as itself. Client credentials only take .default: everything an
+// admin granted the app on that API.
+var tokenResponse = await http.PostAsync(
+    "https://login.microsoftonline.com/kickassdev.se/oauth2/v2.0/token",
+    new FormUrlEncodedContent(new Dictionary<string, string>
+    {
+        ["grant_type"] = "client_credentials",
+        ["client_id"] = configuration["Entra:ClientId"]!,
+        ["client_secret"] = configuration["Entra:ClientSecret"]!,
+        ["scope"] = "api://kickassdev.se/calendar/.default",
+    }));
+var apiToken = (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
+
+// Anyone's day, so the API wants the app role KickAssCalendar.Read.All in the token.
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar?date={tomorrow}");
+request.Headers.Authorization = new("Bearer", apiToken);
+var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
+#endregion
+
+#region snippet: Chapter 4: client credentials, Azure.Identity
+// The same with Azure.Identity, which is what the digest uses. It caches the token until it's about to expire.
+var credential = new **ClientSecretCredential**(
+    configuration["Entra:TenantId"], configuration["Entra:ClientId"], configuration["Entra:ClientSecret"]);
+
+var apiToken = await credential.**GetTokenAsync**(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
+
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar?date={tomorrow}");
+request.Headers.Authorization = new("Bearer", apiToken.Token);
+var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
+#endregion
+
+#region snippet: Chapter 4: client credentials, Microsoft.Identity.Web
+// The same with Microsoft.Identity.Web. A token "for the app" is client credentials. Needs, in Program.cs:
+//
+//   builder.Services.AddAuthentication()
+//       .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("Entra"))
+//       .**EnableTokenAcquisitionToCallDownstreamApi**()
+//       .**AddInMemoryTokenCaches**();
+
+var apiToken = await tokenAcquisition.**GetAccessTokenForAppAsync**("api://kickassdev.se/calendar/.default");
+
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar?date={tomorrow}");
+request.Headers.Authorization = new("Bearer", apiToken);
+var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
+#endregion

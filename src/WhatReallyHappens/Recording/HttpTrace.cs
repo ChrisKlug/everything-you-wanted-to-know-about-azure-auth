@@ -23,6 +23,8 @@ public static class TraceKinds
     public const string Backchannel = "backchannel"; // this backend talking to Entra: tokens, metadata, keys
     public const string Api = "api";               // this backend calling an API with a token
     public const string InsideApi = "inside-api";  // what an API did while answering (sent back in X-Demo-Trace)
+    public const string InsideDigest = "inside-digest"; // what the digest did during a run (sent back in X-Demo-Trace)
+    public const string DigestRun = "digest-run";  // the end of a digest run, with its status
 }
 
 // Everything recorded since the last Clear. One presenter, one screen, so one list for the whole app.

@@ -68,7 +68,7 @@ var tokenService = builder.AddDotnetProject("token-service", "../TokenService")
     });
 var identityEndpoint = ReferenceExpression.Create($"{tokenService.GetEndpoint("http")}/msi/token");
 
-builder.AddDotnetProject("digest", "../Digest")
+var digest = builder.AddDotnetProject("digest", "../Digest")
     .WithReference(calendarApi)
     .WithEnvironment("Smtp__Endpoint", mailpit.GetEndpoint("smtp"))
     .WithEnvironment("Entra__TenantId", tenantId)
@@ -125,11 +125,14 @@ var whatReallyHappens = builder.AddDotnetProject("what-really-happens", "../What
     .WithReference(whatReallyHappensUi)
     .WaitFor(whatReallyHappensUi)
     .WithReference(calendarApi)
+    // Chapter 4's Run the digest.
+    .WithReference(digest)
     .WithEnvironment(ModeCatalog.FileVariable, modes.Path)
     .WithEnvironment("Entra__TenantId", tenantId)
     .WithEnvironment("Entra__ClientId", webClientId)
     .WithEnvironment("Entra__ClientSecret", webClientSecret)
     .WithEnvironment("CalendarApi__ClientId", calendarApiClientId)
+    .WithEnvironment("Digest__ClientId", digestClientId)
     .WithUrls(context =>
     {
         foreach (var url in context.Urls.ToList())

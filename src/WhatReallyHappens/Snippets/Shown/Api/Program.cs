@@ -1,4 +1,4 @@
-// Not compiled. Shown on chapter 2's Code tab as src/Api/Program.cs: how the Calendar API checks a token at this point
+// Not compiled. Shown on chapters 2 and 4's Code tabs as src/Api/Program.cs: how the Calendar API checks a token at this point
 // in the talk, single tenant. The real one already has chapter 6's multi-tenant version, which the demo needs.
 
 #region snippet: Chapter 2: what the API expects
@@ -18,4 +18,16 @@ authorization.AddPolicy(
         context.User.FindFirst("scp")?.Value.Split(' ').Contains("KickAssCalendar.Read") == true
     )
 );
+#endregion
+
+#region snippet: Chapter 4: what the API expects
+// An app on its own, nobody signed in: the app role an admin granted it. roles is a list, one per role.
+authorization.AddPolicy(
+    AuthPolicies.ReadAllCalendars,
+    policy => policy.RequireClaim("roles", "KickAssCalendar.Read.All")
+);
+
+// Anyone's day, for the nightly digest. Only apps with the role get in.
+app.MapGet("/users/{id}/calendar", CalendarEndpoints.GetUserCalendarAsync)
+    .RequireAuthorization(AuthPolicies.ReadAllCalendars);
 #endregion

@@ -119,31 +119,28 @@ The demo app shows what the API did: the API sends back the requests it made in 
 
 ## Chapter 4: An app with no user (the digest)
 
-**Point:** an app can call things as itself. Then it doesn't need a secret.
+**Point:** an app can call an API as itself, with nobody signed in. That's an app role, a different kind of permission.
+
+Built 2026-11-29. The step-by-step is in Runsheet.md. In short: the diagram (everything from before dimmed, digest → API highlighted); **Run the digest** in the demo app: client credentials with the client secret, `.default` only, and Entra says AADSTS501051 (Assignment required, from chapter 2); explain app roles; create `KickAssCalendar.Read.All` on the API and grant it to the digest (application permission, admin consent); run again: `roles` in the token, the API answers, the mail is in Mailpit. Code tabs: client credentials by hand, Azure.Identity, Microsoft.Identity.Web, and what the API expects.
+
+The digest sends back the requests it made in `X-Demo-Trace`, like the API. Demo plumbing only. Only the home tenant's subscribers get a digest until chapter 7 (single-tenant registration). Setup grants the API Graph's `Calendars.Read` (application) so it can read anyone's day, and makes the digest's registration a SQL user.
+
+Managed identity moved to chapter 5.
+
+## Chapter 5: Managed identity, and "it doesn't really work locally"
+
+**Point:** no secret in config. A managed identity gets its tokens from the platform. On a laptop, the token service plays the platform, and a federated credential makes it trustworthy.
 
 Steps:
-1. The digest has its own app registration.
-2. Client credentials with a client secret (digest credential mode **Client secret**). **Cut candidate.**
-3. Beat: "no credentials in config".
-4. Set the digest credential mode to **Managed identity** from the dashboard.
-5. The digest reads its subscribers from SQL with the managed identity: `CREATE USER [x] FROM EXTERNAL PROVIDER`, plus a role.
-6. The digest calls the API for each calendar (digest data mode **Via API**), with an application permission.
-7. **Assignment required** (turned on in chapter 2) blocks it until the app role is assigned. Assign it.
-8. The digest email arrives in Mailpit.
-
-Demo app: digest sign-up **(inferred: Damon signs up here)**. The client credentials request (only `.default` is allowed), the token with `roles`, the API call and its error before the role is assigned.
-Portal: assign the app role.
-
-## Chapter 5: "It doesn't really work locally"
-
-**Point:** a managed identity needs Azure. On a laptop, the token service plays Azure, and a federated credential makes it trustworthy.
-
-Steps:
-1. Screenshot of Kudu showing `IDENTITY_ENDPOINT` and `IDENTITY_HEADER` in App Service, next to the same variables in Aspire.
-2. Aspire logs: `GET /msi/token`, then "get Google ID token".
-3. Decode the Google token: `iss`, `sub`, `aud`.
-4. Show the token service's `client_credentials` request to Entra, with `client_assertion` = the Google token.
-5. End in the portal on the managed identity's federated credential. One switch.
+1. Beat: "no credentials in config".
+2. Set the digest credential mode to **Managed identity**. Show the different code (`ManagedIdentityCredential`, SQL without a password). Run: AADSTS501051, the identity has no app role.
+3. **Live, important:** assign the app role to the managed identity with `az` (the portal can't). Hammerspoon Cmd+Opt+P. Setup must not do it. Run again: it works.
+4. How managed identities work: `CREATE USER [x] FROM EXTERNAL PROVIDER`.
+5. Screenshot of Kudu showing `IDENTITY_ENDPOINT` and `IDENTITY_HEADER` in App Service, next to the same variables in Aspire.
+6. Aspire logs: `GET /msi/token`, then "get Google ID token".
+7. Decode the Google token: `iss`, `sub`, `aud`.
+8. Show the token service's `client_credentials` request to Entra, with `client_assertion` = the Google token.
+9. End in the portal on the managed identity's federated credential. One switch.
 
 On screen: **(inferred)** mostly the Aspire dashboard and logs, with the demo app decoding the Google token.
 

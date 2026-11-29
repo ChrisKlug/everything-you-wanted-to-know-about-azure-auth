@@ -4,12 +4,14 @@ import { useState } from "react";
 // at the bottom. Each chapter says which arrows are done (white), not yet (dimmed) and its own (Frozen Blue, with a red
 // cross until "What we need" shows how), and which labels answer it.
 
-type Box = { x: number; y: number; label: string[] };
+// optional: only drawn when a chapter asks for it (the digest, from chapter 4).
+type Box = { x: number; y: number; label: string[]; optional?: boolean };
 const boxes: Record<string, Box> = {
   graph: { x: 500, y: 75, label: ["Microsoft", "Graph API"] },
   api: { x: 170, y: 290, label: ["Kick-Ass", "Calendar API"] },
   entra: { x: 830, y: 290, label: ["Entra"] },
   web: { x: 500, y: 500, label: ["Kick-Ass", "Calendar"] },
+  digest: { x: 170, y: 500, label: ["Kick-Ass", "Calendar Digest"], optional: true },
 };
 const boxWidth = 240;
 const boxHeight = 90;
@@ -18,9 +20,10 @@ export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number
 // step 1 and 2 come one after the other; step 3 comes in as the cross goes (timings in the CSS).
 export type DiagramLabel = { text: string; x: number; y: number; anchor: "start" | "middle" | "end"; step: 1 | 2 | 3 };
 
-export function ServiceDiagram({ ariaLabel, lit, arrows, cross, labels }: {
+export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, labels }: {
   ariaLabel: string;
   lit: string[];
+  extra?: string[];
   arrows: DiagramArrow[];
   cross: { x: number; y: number };
   labels: DiagramLabel[];
@@ -60,7 +63,7 @@ export function ServiceDiagram({ ariaLabel, lit, arrows, cross, labels }: {
           {crossStrokes(cross).map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
         </g>
 
-        {Object.entries(boxes).map(([key, box]) => (
+        {Object.entries(boxes).filter(([key, box]) => !box.optional || extra.includes(key)).map(([key, box]) => (
           <g key={key} className={lit.includes(key) ? "service hot" : "service dim"}>
             <rect x={box.x - boxWidth / 2} y={box.y - boxHeight / 2} width={boxWidth} height={boxHeight} rx={4} />
             {box.label.map((line, index) => (

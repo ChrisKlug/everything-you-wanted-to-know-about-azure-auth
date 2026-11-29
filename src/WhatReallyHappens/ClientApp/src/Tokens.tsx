@@ -7,7 +7,7 @@ type Stage = "raw" | "split" | "decoded";
 // The claims worth pointing at on stage, in this order, the same list for every token so they line up side by side.
 // A token without one just skips it. Everything else folds into "more claims" at the bottom.
 // ver stays: it's why iss differs between the id_token (v2.0) and Graph's access token (v1.0).
-const shownClaims = ["aud", "iss", "ver", "tid", "oid", "sub", "name", "scp", "appid", "azp", "exp"];
+const shownClaims = ["aud", "iss", "ver", "tid", "oid", "sub", "name", "scp", "roles", "idtyp", "appid", "azp", "exp"];
 
 // GUIDs everyone has. The app adds its own tenant and client ID (/bff/names).
 const wellKnown: Record<string, string> = {

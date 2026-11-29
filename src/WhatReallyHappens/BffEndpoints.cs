@@ -22,6 +22,7 @@ public static class BffEndpoints
         bff.MapChapter1();
         bff.MapChapter2(changes);
         bff.MapChapter3();
+        bff.MapChapter4(changes);
 
         // Only this app's cookie. Signing out of Entra too would show its account picker on stage.
         changes.MapPost("/logout", async (HttpContext context) =>
@@ -68,6 +69,7 @@ public static class BffEndpoints
             Add(configuration["Entra:TenantId"], "KickAssDev tenant");
             Add(configuration["Entra:ClientId"], "Kick-Ass Calendar");
             Add(configuration["CalendarApi:ClientId"], "Kick-Ass Calendar API");
+            Add(configuration["Digest:ClientId"], "Kick-Ass Calendar Digest");
             Add(configuration["CalendarApi:AppIdUri"] ?? "api://kickassdev.se/calendar", "Kick-Ass Calendar API");
             return names;
         });
@@ -76,7 +78,7 @@ public static class BffEndpoints
         bff.MapGet("/local-names", (HttpContext context, IConfiguration configuration) =>
         {
             var names = new Dictionary<string, string> { [$"{context.Request.Scheme}://{context.Request.Host}"] = "Demo app" };
-            foreach (var (service, name) in new[] { ("calendar-api", "Calendar API"), ("web", "Calendar app"), ("token-service", "Token service") })
+            foreach (var (service, name) in new[] { ("calendar-api", "Calendar API"), ("web", "Calendar app"), ("token-service", "Token service"), ("digest", "Digest") })
             {
                 foreach (var scheme in new[] { "https", "http" })
                 {

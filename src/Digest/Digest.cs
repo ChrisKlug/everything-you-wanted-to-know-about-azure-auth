@@ -1,37 +1,44 @@
-using System.Net.Http.Headers;
 using System.Net.Mail;
-using Azure.Core;
 using Azure.Identity;
 using Microsoft.Data.SqlClient;
 
 // The nightly "your day tomorrow" mail. Everyone who subscribed, their day, one mail each.
 public static class Digest
 {
-    public static async Task<IResult> SendAsync(TokenCredential credential, SqlConnection connection,
-        IHttpClientFactory httpClientFactory, IConfiguration configuration, ILoggerFactory loggerFactory)
+    public static async Task<IResult> SendAsync(IDigestCredential digestCredential, ICalendarSource calendars,
+        IConfiguration configuration, ILoggerFactory loggerFactory)
     {
         var logger = loggerFactory.CreateLogger("Digest");
         var tomorrow = DateOnly.FromDateTime(DateTime.Now).AddDays(1);
 
+        await using var connection = digestCredential.Subscribers();
         var subscribers = await GetSubscribersAsync(connection);
+        if (!digestCredential.AllTenants)
+        {
+            subscribers = subscribers.Where(subscriber => subscriber.TenantId == configuration["Entra:TenantId"]).ToList();
+        }
         logger.LogInformation("{Count} subscriber(s) for {Date}", subscribers.Count, tomorrow);
 
+        var credential = digestCredential.Credential;
         var sent = 0;
+        string? reason = null;
         foreach (var subscriber in subscribers)
         {
             DigestMail.CalendarDay? day;
             try
             {
-                day = await GetDayAsync(subscriber, tomorrow, credential, httpClientFactory, configuration, logger);
+                day = await calendars.GetDayAsync(subscriber.UserPrincipalName, subscriber.TenantId, tomorrow, credential);
             }
             catch (AuthenticationFailedException e)
             {
                 // The credential's own message ends where Entra's starts. Entra's is the one with the AADSTS code.
-                logger.LogWarning("No token for {User}: {Message}", subscriber.UserPrincipalName, e.InnerException?.Message ?? e.Message);
+                reason = e.InnerException?.Message ?? e.Message;
+                logger.LogWarning("No token for {User}: {Message}", subscriber.UserPrincipalName, reason);
                 continue;
             }
             if (day is null)
             {
+                reason = "The calendar request failed. The reason is in the log.";
                 continue;
             }
 
@@ -42,19 +49,7 @@ public static class Digest
 
         return sent == subscribers.Count
             ? Results.Ok($"Sent {sent} of {subscribers.Count}.")
-            : Results.Problem($"Sent {sent} of {subscribers.Count}. The reason is in the log.");
-    }
-
-    // Their day, straight from Graph, in their own tenant. The digest's own access, granted by their admin.
-    private static async Task<DigestMail.CalendarDay?> GetDayAsync(Subscriber subscriber, DateOnly date,
-        TokenCredential credential, IHttpClientFactory httpClientFactory, IConfiguration configuration, ILogger logger)
-    {
-        var token = await credential.GetTokenAsync(
-            new TokenRequestContext(["https://graph.microsoft.com/.default"], tenantId: subscriber.TenantId),
-            CancellationToken.None
-        );
-        return await CalendarGraph.GetDayAsync(subscriber.UserPrincipalName, date, token.Token,
-            httpClientFactory, configuration, logger);
+            : Results.Problem($"Sent {sent} of {subscribers.Count}. {reason}");
     }
 
     private static async Task<List<Subscriber>> GetSubscribersAsync(SqlConnection connection)
