@@ -1,0 +1,115 @@
+import { useState } from "react";
+
+// The services, the same picture as the PPTX: Graph on top, the API to the left, Entra to the right, the calendar app
+// at the bottom. Each chapter says which arrows are done (white), not yet (dimmed) and its own (Frozen Blue, with a red
+// cross until "What we need" shows how), and which labels answer it.
+
+type Box = { x: number; y: number; label: string[] };
+const boxes: Record<string, Box> = {
+  graph: { x: 500, y: 75, label: ["Microsoft", "Graph API"] },
+  api: { x: 170, y: 290, label: ["Kick-Ass", "Calendar API"] },
+  entra: { x: 830, y: 290, label: ["Entra"] },
+  web: { x: 500, y: 500, label: ["Kick-Ass", "Calendar"] },
+};
+const boxWidth = 240;
+const boxHeight = 90;
+
+export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number] };
+// step 1 and 2 come one after the other; step 3 comes in as the cross goes (timings in the CSS).
+export type DiagramLabel = { text: string; x: number; y: number; anchor: "start" | "middle" | "end"; step: 1 | 2 | 3 };
+
+export function ServiceDiagram({ ariaLabel, lit, arrows, cross, labels }: {
+  ariaLabel: string;
+  lit: string[];
+  arrows: DiagramArrow[];
+  cross: { x: number; y: number };
+  labels: DiagramLabel[];
+}) {
+  // hidden → shown (the slow sequence) → hiding (everything back at once, 0.5s) → hidden.
+  const [state, setState] = useState<"hidden" | "shown" | "hiding">("hidden");
+  const answered = state === "shown";
+  const toggle = () => {
+    if (state === "shown") {
+      setState("hiding");
+      window.setTimeout(() => setState("hidden"), 500);
+    } else if (state === "hidden") {
+      setState("shown");
+    }
+  };
+  const stepClass = { 1: "step-1", 2: "step-2", 3: "step-4" };
+
+  return (
+    <>
+      <svg className="service-diagram" viewBox="0 0 1000 580" role="img" aria-label={ariaLabel}>
+        <defs>
+          <marker id="arrow-dim" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head dim" />
+          </marker>
+          <marker id="arrow-done" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head done" />
+          </marker>
+          <marker id="arrow-hot" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+            <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head hot" />
+          </marker>
+        </defs>
+
+        {arrows.map((arrow, index) => <Arrow key={index} {...arrow} />)}
+
+        {/* Not possible yet: a red cross over the chapter's own arrow. */}
+        <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
+          {crossStrokes(cross).map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+        </g>
+
+        {Object.entries(boxes).map(([key, box]) => (
+          <g key={key} className={lit.includes(key) ? "service hot" : "service dim"}>
+            <rect x={box.x - boxWidth / 2} y={box.y - boxHeight / 2} width={boxWidth} height={boxHeight} rx={4} />
+            {box.label.map((line, index) => (
+              <text key={line} x={box.x} y={box.y + (index - (box.label.length - 1) / 2) * 30 + 9} textAnchor="middle">{line}</text>
+            ))}
+          </g>
+        ))}
+
+        {/* Labels last, on top of everything, with a halo in the page's colour so a line behind them doesn't cut them. */}
+        {state !== "hidden" && (
+          <g className={state === "hiding" ? "labels hiding" : "labels"}>
+            {labels.map((label) => (
+              <text key={label.text} className={`arrow-label appear ${stepClass[label.step]}`} x={label.x} y={label.y}
+                textAnchor={label.anchor}>{label.text}</text>
+            ))}
+          </g>
+        )}
+      </svg>
+      <div className="button-row diagram-buttons">
+        <button className={answered ? "big dark" : "primary big"} onClick={toggle}>
+          {answered ? "What we got" : "What we need"}
+        </button>
+      </div>
+    </>
+  );
+}
+
+// Arrowhead sizes, in the line's own units: the marker's width times the stroke width (see the CSS).
+const headLength = { dim: 7 * 3, done: 7 * 3, hot: 5 * 6 };
+
+// A line that stops where its arrowhead starts, so the line never shows through the triangle. "to" is the tip.
+function Arrow({ kind, from, to }: DiagramArrow) {
+  const [x1, y1] = from;
+  const [x2, y2] = to;
+  const length = Math.hypot(x2 - x1, y2 - y1);
+  const shorten = headLength[kind] / length;
+  return (
+    <line className={`arrow ${kind}`} x1={x1} y1={y1} x2={x2 - (x2 - x1) * shorten} y2={y2 - (y2 - y1) * shorten}
+      markerEnd={`url(#arrow-${kind})`} />
+  );
+}
+
+// The red cross's two strokes, worked out here rather than with an SVG rotate(): browsers don't agree on what a
+// rotate() on a group turns around. Each stroke 51 long, turned 42° from an upright X so neither runs along the arrow.
+function crossStrokes(centre: { x: number; y: number }) {
+  return [45 + 42, 135 + 42].map((degrees) => {
+    const radians = (degrees * Math.PI) / 180;
+    const dx = Math.cos(radians) * 25.5;
+    const dy = Math.sin(radians) * 25.5;
+    return [centre.x - dx, centre.y - dy, centre.x + dx, centre.y + dy];
+  });
+}

@@ -162,7 +162,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .arrow.done { stroke: var(--text); stroke-width: 3; }
 .arrow-head.done { fill: var(--text); }
 .arrow-head.dim { fill: var(--text-muted); }
-.arrow-label { fill: var(--accent); font-size: 40px; font-weight: 700; }
+.arrow-label { fill: var(--accent); font-size: 40px; font-weight: 700; paint-order: stroke; stroke: var(--page); stroke-width: 8px; stroke-linejoin: round; }
 /* What we need: offline_access, a pause, refresh_token, a pause, then aud comes in as the cross goes.
    Each step 0.5s, pauses 0.7s. */
 .arrow-label.appear { font-family: var(--mono); font-size: 28px; animation: label-in 0.5s ease-out both; }
