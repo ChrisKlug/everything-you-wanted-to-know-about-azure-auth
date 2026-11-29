@@ -16,7 +16,7 @@ var tokenResponse = await http.PostAsync(
 var apiToken = (await tokenResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
 
 // Anyone's day, so the API wants the app role KickAssCalendar.Read.All in the token.
-using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar?date={tomorrow}");
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar");
 request.Headers.Authorization = new("Bearer", apiToken);
 var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
 #endregion
@@ -28,7 +28,7 @@ var credential = new **ClientSecretCredential**(
 
 var apiToken = await credential.**GetTokenAsync**(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
 
-using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar?date={tomorrow}");
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar");
 request.Headers.Authorization = new("Bearer", apiToken.Token);
 var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
 #endregion
@@ -43,7 +43,7 @@ var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<Calend
 
 var apiToken = await tokenAcquisition.**GetAccessTokenForAppAsync**("api://kickassdev.se/calendar/.default");
 
-using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar?date={tomorrow}");
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar");
 request.Headers.Authorization = new("Bearer", apiToken);
 var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
 #endregion
