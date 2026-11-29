@@ -1,5 +1,4 @@
 using Microsoft.IdentityModel.Logging;
-using Microsoft.IdentityModel.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSayWhatsMissing();
@@ -20,10 +19,10 @@ var authorization = builder.Services.AddAuthorizationBuilder();
 builder.Services.AddAuthentication()
     .AddJwtBearer(options =>
     {
-        options.Authority = $"https://login.microsoftonline.com/organizations/v2.0";
+        // Single tenant: only tokens from KickAssDev. Going multi-tenant is chapter 6.
+        options.Authority = $"https://login.microsoftonline.com/{builder.Configuration["Entra:TenantId"]}/v2.0";
         options.Audience = builder.Configuration["Entra:ClientId"];
         options.MapInboundClaims = false;
-        options.TokenValidationParameters.IssuerValidator = AadIssuerValidator.GetAadIssuerValidator(options.Authority).Validate;
     });
 
 // A user, through an app: the delegated scope. scp is one string, space separated.
