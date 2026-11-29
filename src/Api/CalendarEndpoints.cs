@@ -6,11 +6,12 @@ namespace Microsoft.AspNetCore.Builder;
 // The user's day, from their Outlook calendar.
 public static class CalendarEndpoints
 {
-    public static async Task<CalendarDay> GetCalendarAsync(DateOnly? date, HttpContext context,
+    public static async Task<CalendarDay> GetCalendarAsync(DateOnly? date, HttpContext context, IGraphTokenSource graphTokens,
         IHttpClientFactory httpClientFactory, IConfiguration configuration, ILoggerFactory loggerFactory)
     {
         var logger = loggerFactory.CreateLogger("CalendarEndpoints");
-        var accessToken = await GetGraphTokenAsync(context, httpClientFactory, configuration, logger);
+        // Forward the caller's token, or On-Behalf-Of: whichever mode is set (chapter 3).
+        var accessToken = await graphTokens.GetTokenAsync(context);
         return await GetDayAsync("me", accessToken, date, httpClientFactory, configuration, logger);
     }
 
@@ -55,36 +56,6 @@ public static class CalendarEndpoints
         var events = await response.Content.ReadFromJsonAsync<GraphPage>();
         return new CalendarDay(day, timeZone, events!.Value.Select(e => new CalendarEvent(
             e.Subject, e.Start.DateTime[11..16], e.End.DateTime[11..16], e.Location?.DisplayName)).ToList());
-    }
-
-    // The token to call Graph with. The caller's token is for me, so trade it for one for Graph, as the same user: On-Behalf-Of.
-    // In real life, Microsoft.Identity.Web does all of this. In an API, the same call means On-Behalf-Of the caller:
-    //   return await tokenAcquisition.GetAccessTokenForUserAsync(["https://graph.microsoft.com/Calendars.Read"]);
-    // with .AddMicrosoftIdentityWebApi(builder.Configuration.GetSection("Entra")).EnableTokenAcquisitionToCallDownstreamApi().AddInMemoryTokenCaches()
-    private static async Task<string?> GetGraphTokenAsync(HttpContext context, IHttpClientFactory httpClientFactory, IConfiguration configuration, ILogger logger)
-    {
-        var incomingToken = AuthenticationHeaderValue.Parse(context.Request.Headers.Authorization!).Parameter!;
-
-        var tokenEndpoint = $"https://login.microsoftonline.com/{context.User.FindFirst("tid")!.Value}/oauth2/v2.0/token";
-        using var response = await httpClientFactory.CreateClient()
-            .PostAsync(tokenEndpoint, new FormUrlEncodedContent(new Dictionary<string, string>
-            {
-                ["grant_type"] = "urn:ietf:params:oauth:grant-type:jwt-bearer",
-                ["client_id"] = configuration["Entra:ClientId"]!,
-                ["client_secret"] = configuration["Entra:ClientSecret"]!,
-                ["assertion"] = incomingToken,
-                ["requested_token_use"] = "on_behalf_of",
-                ["scope"] = "https://graph.microsoft.com/Calendars.Read",
-            }));
-        var body = await response.Content.ReadAsStringAsync();
-        if (!response.IsSuccessStatusCode)
-        {
-            logger.LogWarning("Entra said {Status} to the On-Behalf-Of request: {Body}", (int)response.StatusCode, body);
-            return null;
-        }
-
-        using var json = System.Text.Json.JsonDocument.Parse(body);
-        return json.RootElement.GetProperty("access_token").GetString();
     }
 
     // The token to call Graph with when nobody is signed in: my own, with what an admin granted me. Client credentials.

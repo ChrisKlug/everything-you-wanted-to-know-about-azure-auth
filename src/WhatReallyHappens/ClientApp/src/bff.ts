@@ -5,7 +5,7 @@ export type User = { isAuthenticated: false } | { isAuthenticated: true; name: s
 export type TraceEntry = {
   id: number;
   time: string;
-  kind: "browser" | "backchannel" | "api";
+  kind: "browser" | "backchannel" | "api" | "inside-api";
   title: string;
   method: string;
   url: string;
@@ -21,7 +21,7 @@ export type Snippet = { name: string; file: string; code: string };
 export type ResponseType = "id_token" | "code";
 
 // offlineAccess and apiScope are chapter 2's.
-export type LoginChoice = { responseType: ResponseType; userRead: boolean; offlineAccess?: boolean; apiScope?: boolean };
+export type LoginChoice = { responseType: ResponseType; userRead: boolean; offlineAccess?: boolean; apiScope?: boolean; apiDefault?: boolean };
 
 export type AuthorizePreview = { endpoint: string; parameters: { key: string; value: string }[] };
 
@@ -60,6 +60,7 @@ function loginQuery(choice: LoginChoice): string {
     userRead: String(choice.userRead),
     offlineAccess: String(!!choice.offlineAccess),
     apiScope: String(!!choice.apiScope),
+    apiDefault: String(!!choice.apiDefault),
   }).toString();
 }
 
@@ -77,6 +78,8 @@ export const bff = {
   refresh: () => post<{ status: number }>("/bff/ch2/refresh"),
   apiUrl: () => get<{ url: string }>("/bff/ch2/api-url"),
   callApi: () => get<{ status: number; body: string }>("/bff/ch2/api"),
+  calendarUrl: () => get<{ url: string }>("/bff/ch3/calendar-url"),
+  calendar: () => get<{ status: number; body: string }>("/bff/ch3/calendar"),
   snippetNames: () => get<string[]>("/bff/snippets"),
   snippet: (name: string) => get<Snippet>(`/bff/snippets/${encodeURIComponent(name)}`),
   // A full page navigation: the browser itself goes to Entra.

@@ -1,10 +1,20 @@
 using Microsoft.IdentityModel.Logging;
+using Zkd.Demo.Azure.Auth.Modes;
 using Microsoft.IdentityModel.Validators;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddSayWhatsMissing();
 
 builder.AddServiceDefaults();
+builder.AddModes();
+
+// Chapter 3: how the API gets a token for Graph, picked per request by the mode that's set.
+builder.Services.AddModeStrategy<IGraphTokenSource>(ModeCatalog.Api.GraphToken, modes => modes
+    .Use<ForwardCallersToken>(ModeCatalog.Api.ForwardToken)
+    .Use<OnBehalfOfToken>(ModeCatalog.Api.OnBehalfOf));
+
+// For the demo app: the requests the API makes, sent back when it asks.
+builder.Services.AddDemoTrace();
 
 // Token validation errors hide the values (they're personal data). Show them, but only in development.
 if (builder.Environment.IsDevelopment())
@@ -38,6 +48,7 @@ authorization.AddPolicy(AuthPolicies.ReadAllCalendars, policy => policy.RequireC
 builder.Services.AddHttpClient("graph", client => client.BaseAddress = new Uri("https://graph.microsoft.com/v1.0/"));
 
 var app = builder.Build();
+app.UseDemoTrace();
 app.UseHttpsRedirection();
 
 app.UseAuthentication();

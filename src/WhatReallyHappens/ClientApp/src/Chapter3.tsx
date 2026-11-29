@@ -1,12 +1,139 @@
-import { Section } from "./Section";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { bff, type AuthorizePreview, type LoginChoice, type TraceEntry, type User } from "./bff";
+import { PanelTitle, Section } from "./Section";
+import { BodyPanel, FormPanel, Status, UrlPanel, Value } from "./Panels";
+import { Tokens } from "./Tokens";
 import { ServiceDiagram } from "./Diagram";
 
-// Chapter 3: On-Behalf-Of. The API has a token for itself, and needs one for Graph, as the user. Only the problem so
-// far: the rest is designed step by step first.
-export function Chapter3({ onDone: _onDone }: { onDone: () => void }) {
+const storageKey = "what-really-happens.chapter-3";
+
+// Chapter 3's Login asks for the API's .default (and a refresh token). User.Read is off: the token is for the API.
+function loadChoice(): LoginChoice {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
+    if (saved) return { responseType: "code", userRead: !!saved.userRead, offlineAccess: !!saved.offlineAccess, apiDefault: !!saved.apiDefault };
+  } catch {
+    // Private window or blocked storage: start from the defaults.
+  }
+  return { responseType: "code", userRead: false, offlineAccess: true, apiDefault: true };
+}
+
+function saveChoice(choice: LoginChoice) {
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(choice));
+  } catch {
+    // Not remembered, that's all.
+  }
+}
+
+const calendarSnippets = [
+  { label: "Forward", name: "Chapter 3: forwarding the token" },
+  { label: "On-Behalf-Of", name: "Chapter 3: On-Behalf-Of" },
+  { label: "Microsoft.Identity.Web", name: "Chapter 3: On-Behalf-Of, Microsoft.Identity.Web" },
+];
+
+// One call to the API's /calendar, and what the API did while answering it (sent back by the API).
+type CalendarCall = { call: TraceEntry; inside: TraceEntry[] };
+
+function calendarCalls(entries: TraceEntry[]): CalendarCall[] {
+  const calls: CalendarCall[] = [];
+  for (const entry of entries) {
+    if (entry.kind === "api" && entry.url.endsWith("/calendar")) calls.push({ call: entry, inside: [] });
+    else if (entry.kind === "inside-api" && calls.length) calls[calls.length - 1].inside.push(entry);
+  }
+  return calls;
+}
+
+const isOnBehalfOf = (entry: TraceEntry) => entry.url.endsWith("/oauth2/v2.0/token");
+
+type Step = "problem" | "call" | "signin" | "again";
+
+// Chapter 3: On-Behalf-Of. The demo app asks the API for the calendar, and the API needs Graph for it: first by
+// forwarding the token it got (401), then On-Behalf-Of (AADSTS65001 until the user has consented to what the API
+// needs), Login with the API's .default, and then it works. Each call shows what the API did.
+export function Chapter3({ onDone }: { onDone: () => void }) {
+  const [choice, setChoice] = useState<LoginChoice>(loadChoice);
+  const [preview, setPreview] = useState<AuthorizePreview | null>(null);
+  const [entries, setEntries] = useState<TraceEntry[] | null>(null);
+  const [user, setUser] = useState<User>({ isAuthenticated: false });
+  const [calendarUrl, setCalendarUrl] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [started, setStarted] = useState(false);
+  const [problem, setProblem] = useState<string | null>(null);
+
+  const load = () => {
+    bff.trace(0).then(setEntries).catch(() => setEntries([]));
+    bff.user().then(setUser).catch(() => {});
+  };
+  useEffect(() => {
+    load();
+    bff.calendarUrl().then((result) => setCalendarUrl(result.url)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    bff.authorizePreview(choice).then(setPreview).catch(() => setPreview(null));
+  }, [choice]);
+
+  const update = (change: Partial<LoginChoice>) => {
+    const next = { ...choice, ...change };
+    setChoice(next);
+    saveChoice(next);
+  };
+
+  const all = entries ?? [];
+  const calls = calendarCalls(all);
+  // This chapter's Login: the first one after the first calendar call. Calls before it go in the first section.
+  const firstCall = calls[0]?.call;
+  const login = firstCall && all.find((entry) => entry.kind === "browser" && entry.method === "GET" && entry.id > firstCall.id);
+  const before = calls.filter(({ call }) => !login || call.id < login.id);
+  const after = login ? calls.filter(({ call }) => call.id > login.id) : [];
+  const callback = login && all.find((entry) => entry.kind === "browser" && entry.method !== "GET" && entry.id > login.id);
+  const needsConsent = before.some(({ inside }) => inside.some((entry) => isOnBehalfOf(entry) && (entry.responseBody ?? "").includes("AADSTS65001")));
+  const backSignedIn = !!callback && user.isAuthenticated && !new URLSearchParams(callback.requestBody ?? "").get("error");
+
+  // Done when the API got a token for Graph On-Behalf-Of the user, and Graph answered.
+  const worked = (call?: CalendarCall) =>
+    !!call && call.inside.some((entry) => isOnBehalfOf(entry) && entry.status === 200) && call.inside.some((entry) => !isOnBehalfOf(entry) && entry.status === 200);
+  useEffect(() => {
+    if (worked(before[before.length - 1]) || worked(after[after.length - 1])) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [entries]);
+
+  const steps: Step[] = ["problem"];
+  if (started || calls.length) steps.push("call");
+  if (needsConsent || login) steps.push("signin");
+  if (backSignedIn) steps.push("again");
+  // Only the newest is open; the sign-in opens with the call that needs it.
+  const newest = steps[steps.length - 1];
+
+  const callCalendar = async () => {
+    setBusy(true);
+    setProblem(null);
+    try {
+      await bff.calendar();
+      load();
+    } catch {
+      setProblem("No access token for the API yet: do chapter 2 first, or Login with the API's .default below.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (entries === null) return null;
+
+  const calendarRequest = (
+    <>
+      <PanelTitle>The request</PanelTitle>
+      <UrlPanel method="GET" url={calendarUrl}
+        extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token for the API</span></span>} />
+      <button className="primary big" onClick={callCalendar} disabled={busy}>Send</button>
+      {problem && <div className="alert">{problem}</div>}
+    </>
+  );
+
   return (
     <div className="chapter">
-      <Section title="What we need to solve" newest>
+      <Section title="What we need to solve" newest={newest === "problem"}>
         <ServiceDiagram
           ariaLabel="Done: the calendar app calls Entra, Graph and its own API. Not yet: the API calls Graph (highlighted), and the API to Entra (dimmed)"
           lit={["api", "graph"]}
@@ -28,7 +155,99 @@ export function Chapter3({ onDone: _onDone }: { onDone: () => void }) {
             { text: "aud: Graph", x: 290, y: 165, anchor: "end", step: 3 },
           ]}
         />
+        {newest === "problem" && <button className="big next" onClick={() => setStarted(true)}>Next: Calling the calendar</button>}
       </Section>
+
+      {steps.includes("call") && (
+        <Section title="Calling the calendar" snippets={calendarSnippets} newest={newest === "call"}>
+          {calendarRequest}
+          {before.length > 0 && <CallResult key={before[before.length - 1].call.id} result={before[before.length - 1]} />}
+        </Section>
+      )}
+
+      {steps.includes("signin") && (
+        <Section title="Signing in with the API's .default" snippet="Chapter 3: Login with the API's .default"
+          newest={newest === "signin"} keepOpen={newest === "call" && needsConsent}>
+          <div className="options">
+            <fieldset className="option-panel">
+              <legend className="panel-title">scope</legend>
+              <label className="check"><input type="checkbox" checked disabled /> <code>openid</code></label>
+              <label className="check"><input type="checkbox" checked disabled /> <code>profile</code></label>
+              <label className="check">
+                <input type="checkbox" checked={choice.userRead} onChange={(event) => update({ userRead: event.target.checked })} /> <code>User.Read</code>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={!!choice.offlineAccess} onChange={(event) => update({ offlineAccess: event.target.checked })} /> <code>offline_access</code>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={!!choice.apiDefault} onChange={(event) => update({ apiDefault: event.target.checked })} /> <code>api://…/calendar/.default</code>
+              </label>
+            </fieldset>
+            <fieldset className="option-panel">
+              <legend className="panel-title">response_type</legend>
+              <label className="check"><input type="radio" checked readOnly /> <code>code</code></label>
+            </fieldset>
+          </div>
+          <PanelTitle>The request</PanelTitle>
+          {preview && <UrlPanel method="GET" url={preview.endpoint} parameters={preview.parameters} important={["scope"]} />}
+          <button className="primary big" onClick={() => bff.login(choice)}>Login</button>
+        </Section>
+      )}
+
+      {steps.includes("again") && (
+        <Section title="Calling the calendar, again" snippets={calendarSnippets} newest={newest === "again"}>
+          {calendarRequest}
+          {after.length > 0 && <CallResult key={after[after.length - 1].call.id} result={after[after.length - 1]} />}
+        </Section>
+      )}
     </div>
   );
+}
+
+// The API's answer, and below it what the API did: each request it made, with the tokens in it decoded.
+function CallResult({ result }: { result: CalendarCall }) {
+  const { call, inside } = result;
+  return (
+    <ScrollHere>
+      <PanelTitle>The response</PanelTitle>
+      <Status code={call.status ?? 0} />
+      {call.responseBody && <BodyPanel text={call.responseBody} rows={14} />}
+      {inside.map((entry) => <InsideRequest key={entry.id} entry={entry} />)}
+    </ScrollHere>
+  );
+}
+
+function InsideRequest({ entry }: { entry: TraceEntry }) {
+  const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
+  const form = new URLSearchParams(entry.requestBody ?? "");
+  const tokens: { name: string; raw: string }[] = [];
+  if (bearer) tokens.push({ name: "the token sent to Graph", raw: bearer });
+  if (form.get("assertion")) tokens.push({ name: "assertion (the caller's token)", raw: form.get("assertion")! });
+  try {
+    const issued = JSON.parse(entry.responseBody ?? "{}").access_token;
+    if (typeof issued === "string") tokens.push({ name: "access_token (for Graph)", raw: issued });
+  } catch {
+    // Not JSON: nothing issued.
+  }
+
+  return (
+    <div className="inside-request">
+      <PanelTitle>{entry.title}</PanelTitle>
+      <UrlPanel method={entry.method} url={entry.url}
+        extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <Value text={bearer} className="url-value" /></span>} />
+      {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "assertion", "requested_token_use", "scope"]} />}
+      <Status code={entry.status ?? 0} />
+      {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description"]} />}
+      {tokens.length > 0 && <Tokens tokens={tokens} decoded />}
+    </div>
+  );
+}
+
+// A response that just arrived: scrolled into view once, when it first shows up.
+function ScrollHere({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  return <div ref={ref} className="step-anchor">{children}</div>;
 }

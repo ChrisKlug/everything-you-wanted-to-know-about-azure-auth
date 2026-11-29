@@ -11,8 +11,10 @@ namespace Zkd.Demo.Azure.Auth.WhatReallyHappens.Chapters;
 public static class Chapter2
 {
     // The API's scope, as Damon creates it live: App ID URI plus the scope's name.
-    public static string ApiScope(IConfiguration configuration) =>
-        $"{configuration["CalendarApi:AppIdUri"] ?? "api://kickassdev.se/calendar"}/KickAssCalendar.Read";
+    public static string ApiScope(IConfiguration configuration) => $"{AppIdUri(configuration)}/KickAssCalendar.Read";
+
+    public static string AppIdUri(IConfiguration configuration) =>
+        configuration["CalendarApi:AppIdUri"] ?? "api://kickassdev.se/calendar";
 
     // Where the access token for the API is kept, next to the one Login got (which is for Graph).
     private const string ApiAccessToken = "api_access_token";
