@@ -3,6 +3,7 @@ import { bff, type AuthorizePreview, type LoginChoice, type Photo, type TraceEnt
 import { PanelTitle, Section } from "./Section";
 import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
 import { Tokens } from "./Tokens";
+import { askedScopes, scopeComment } from "./scopes";
 
 const storageKey = "what-really-happens.chapter-1";
 
@@ -185,7 +186,7 @@ export function Chapter1() {
           scroll={newest === "response" || newest === "photo"}>
           <Status code={exchange.status ?? 0} />
           {exchange.responseBody && (
-            <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} comments={scopeComment(run, exchange)} />
+            <BodyPanel text={exchange.responseBody} important={["id_token", "access_token"]} comments={scopeComment(askedScopes(run.find((entry) => entry.kind === "browser" && entry.method === "GET")?.url), exchange.responseBody)} />
           )}
           {tokens.length > 0 && <Tokens tokens={tokens} />}
         </Section>
@@ -232,19 +233,3 @@ function ScrollHere({ children }: { children: ReactNode }) {
   return <div ref={ref} className="step-anchor">{children}</div>;
 }
 
-// Entra answers with every scope the access token has, which can be more than was asked for: with openid, it adds
-// email on its own. Say so next to scope, so the difference from the request isn't a mystery.
-function scopeComment(run: TraceEntry[], exchange: TraceEntry): Record<string, string> {
-  const authorize = run.find((entry) => entry.kind === "browser" && entry.method === "GET");
-  const asked = new URLSearchParams(authorize?.url.split("?")[1] ?? "").get("scope")?.split(" ") ?? [];
-  let got: string[] = [];
-  try {
-    got = String(JSON.parse(exchange.responseBody ?? "{}").scope ?? "").split(" ").filter(Boolean);
-  } catch {
-    return {};
-  }
-  // Graph's scopes can come back as full URIs (https://graph.microsoft.com/User.Read): compare the names.
-  const bare = (scope: string) => scope.replace(/^https:\/\/graph\.microsoft\.com\//i, "").toLowerCase();
-  const added = got.filter((scope) => !asked.some((wanted) => bare(wanted) === bare(scope)));
-  return added.length ? { scope: `Entra added ${added.join(", ")}` } : {};
-}

@@ -20,6 +20,7 @@ public static class BffEndpoints
                 : Results.BadRequest("Missing the X-Bff header."));
 
         bff.MapChapter1();
+        bff.MapChapter2(changes);
 
         // Only this app's cookie. Signing out of Entra too would show its account picker on stage.
         changes.MapPost("/logout", async (HttpContext context) =>
@@ -65,6 +66,8 @@ public static class BffEndpoints
             }
             Add(configuration["Entra:TenantId"], "KickAssDev tenant");
             Add(configuration["Entra:ClientId"], "Kick-Ass Calendar (this app)");
+            Add(configuration["CalendarApi:ClientId"], "Kick-Ass Calendar API");
+            Add(configuration["CalendarApi:AppIdUri"] ?? "api://kickassdev.se/calendar", "Kick-Ass Calendar API");
             return names;
         });
 

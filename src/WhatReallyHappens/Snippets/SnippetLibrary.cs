@@ -15,10 +15,17 @@ public sealed partial class SnippetLibrary
     public SnippetLibrary()
     {
         var assembly = Assembly.GetExecutingAssembly();
-        foreach (var resource in assembly.GetManifestResourceNames().Where(name => name.StartsWith("snippets/")))
+        // This app's own code, and the Calendar API's (chapter 2), each with the folder it lives in.
+        var sources = new Dictionary<string, string> { ["snippets/"] = "src/WhatReallyHappens/", ["snippets-api/"] = "src/Api/" };
+        foreach (var resource in assembly.GetManifestResourceNames())
         {
+            var prefix = sources.Keys.FirstOrDefault(resource.StartsWith);
+            if (prefix is null)
+            {
+                continue;
+            }
             using var reader = new StreamReader(assembly.GetManifestResourceStream(resource)!);
-            var file = $"src/WhatReallyHappens/{resource["snippets/".Length..].Replace('\\', '/')}";
+            var file = $"{sources[prefix]}{resource[prefix.Length..].Replace('\\', '/')}";
             foreach (Match match in Region().Matches(reader.ReadToEnd()))
             {
                 var name = match.Groups["name"].Value.Trim();

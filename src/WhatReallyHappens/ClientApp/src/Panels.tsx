@@ -3,9 +3,9 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 // Long values (tokens, state, nonce, code) are cut short. Click to see all of it, click again to cut it short again.
 const cutAt = 60;
 
-export function Value({ text, className }: { text: string; className?: string }) {
+export function Value({ text, className, whole }: { text: string; className?: string; whole?: boolean }) {
   const [open, setOpen] = useState(false);
-  if (text.length <= cutAt) return <span className={className}>{text}</span>;
+  if (whole || text.length <= cutAt) return <span className={className}>{text}</span>;
   return (
     <span className={`${className ?? ""} expandable`} title={open ? "Click to shorten" : "Click to see all of it"}
       onClick={() => setOpen(!open)}>
@@ -32,7 +32,8 @@ export function UrlPanel({ method, url, parameters, important = [], extra }: {
       {params.map(({ key, value }, index) => (
         <span key={key} className={`url-line url-param ${changed.includes(key) ? "changed" : ""}`}>
           {index === 0 ? "?" : "&"}
-          <span className="url-name">{key}</span>=<Value text={value} className={important.includes(key) ? "important" : "url-value"} />
+          {/* The parts you choose (scope, response_type) are shown whole. */}
+          <span className="url-name">{key}</span>=<Value text={value} className={important.includes(key) ? "important" : "url-value"} whole={important.includes(key)} />
         </span>
       ))}
       {extra}

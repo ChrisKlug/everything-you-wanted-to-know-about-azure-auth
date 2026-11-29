@@ -20,7 +20,8 @@ export type Snippet = { name: string; file: string; code: string };
 
 export type ResponseType = "id_token" | "code";
 
-export type LoginChoice = { responseType: ResponseType; userRead: boolean };
+// offlineAccess and apiScope are chapter 2's.
+export type LoginChoice = { responseType: ResponseType; userRead: boolean; offlineAccess?: boolean; apiScope?: boolean };
 
 export type AuthorizePreview = { endpoint: string; parameters: { key: string; value: string }[] };
 
@@ -32,24 +33,46 @@ async function get<T>(url: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+// 204: nothing there yet.
+async function getOrNull<T>(url: string): Promise<T | null> {
+  const response = await fetch(url, { credentials: "same-origin" });
+  if (response.status === 204) return null;
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.json() as Promise<T>;
+}
 
+// Changes carry X-Bff, which a cross-site form can't send.
+async function post<T>(url: string): Promise<T> {
+  const response = await fetch(url, { method: "POST", credentials: "same-origin", headers: { "X-Bff": "1" } });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return response.json() as Promise<T>;
+}
+
+function loginQuery(choice: LoginChoice): string {
+  return new URLSearchParams({
+    responseType: choice.responseType,
+    userRead: String(choice.userRead),
+    offlineAccess: String(!!choice.offlineAccess),
+    apiScope: String(!!choice.apiScope),
+  }).toString();
+}
+
+export type PendingRequest = { url: string; body: string };
 
 export const bff = {
   user: () => get<User>("/bff/user"),
   trace: (after: number) => get<TraceEntry[]>(`/bff/trace?after=${after}`),
   photo: () => get<Photo>("/bff/ch1/photo"),
   names: () => get<Record<string, string>>("/bff/names"),
-  authorizePreview: (choice: LoginChoice) =>
-    get<AuthorizePreview>(`/bff/ch1/authorize-preview?responseType=${choice.responseType}&userRead=${choice.userRead}`),
+  authorizePreview: (choice: LoginChoice) => get<AuthorizePreview>(`/bff/ch1/authorize-preview?${loginQuery(choice)}`),
+  refreshPreview: () => getOrNull<PendingRequest>("/bff/ch2/refresh-preview"),
+  refresh: () => post<{ status: number }>("/bff/ch2/refresh"),
+  apiUrl: () => get<{ url: string }>("/bff/ch2/api-url"),
+  callApi: () => get<{ status: number; body: string }>("/bff/ch2/api"),
   snippetNames: () => get<string[]>("/bff/snippets"),
   snippet: (name: string) => get<Snippet>(`/bff/snippets/${encodeURIComponent(name)}`),
   // A full page navigation: the browser itself goes to Entra.
   login: (choice: LoginChoice) => {
-    const query = new URLSearchParams({
-      returnUrl: window.location.pathname,
-      responseType: choice.responseType,
-      userRead: String(choice.userRead),
-    });
-    window.location.href = `/bff/login?${query}`;
+    window.location.href = `/bff/login?returnUrl=${encodeURIComponent(window.location.pathname)}&${loginQuery(choice)}`;
   },
 };

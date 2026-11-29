@@ -37,11 +37,12 @@ public static class Chapter1
     public static void MapChapter1(this RouteGroupBuilder bff)
     {
         // The Login button. response_type is id_token or code, and User.Read is only there in the code flow.
-        bff.MapGet("/login", (string? returnUrl, string? responseType, bool? userRead) =>
+        bff.MapGet("/login", (string? returnUrl, string? responseType, bool? userRead, bool? offlineAccess, bool? apiScope,
+            IConfiguration configuration) =>
         {
             var idTokenOnly = responseType == OpenIdConnectResponseType.IdToken;
             var properties = new OpenIdConnectChallengeProperties { RedirectUri = SafeReturnUrl(returnUrl) };
-            properties.Scope = idTokenOnly || userRead != true ? ["openid", "profile"] : ["openid", "profile", "User.Read"];
+            properties.Scope = Scopes(idTokenOnly, userRead, offlineAccess, apiScope, configuration);
             properties.Items[ResponseTypeKey] = idTokenOnly ? OpenIdConnectResponseType.IdToken : OpenIdConnectResponseType.Code;
             return Results.Challenge(properties, [OpenIdConnectDefaults.AuthenticationScheme]);
         });
@@ -49,7 +50,7 @@ public static class Chapter1
         // The request Login is about to send, for the page to show before anything is clicked. state, nonce and the
         // PKCE challenge are made fresh on every Login, so they're shown as what they are, not as values.
         bff.MapGet("/ch1/authorize-preview", async (HttpContext context, string? responseType, bool? userRead,
-            IOptionsMonitor<OpenIdConnectOptions> monitor) =>
+            bool? offlineAccess, bool? apiScope, IConfiguration appConfiguration, IOptionsMonitor<OpenIdConnectOptions> monitor) =>
         {
             var options = monitor.Get(OpenIdConnectDefaults.AuthenticationScheme);
             var configuration = await options.ConfigurationManager!.GetConfigurationAsync(context.RequestAborted);
@@ -59,7 +60,7 @@ public static class Chapter1
                 new("client_id", options.ClientId!),
                 new("redirect_uri", $"{context.Request.Scheme}://{context.Request.Host}{options.CallbackPath}"),
                 new("response_type", idTokenOnly ? OpenIdConnectResponseType.IdToken : OpenIdConnectResponseType.Code),
-                new("scope", idTokenOnly || userRead != true ? "openid profile" : "openid profile User.Read"),
+                new("scope", string.Join(" ", Scopes(idTokenOnly, userRead, offlineAccess, apiScope, appConfiguration))),
             };
             if (!idTokenOnly)
             {
@@ -96,6 +97,21 @@ public static class Chapter1
             return Results.Ok(new { TokenUsed = tokenUsed, Status = (int)response.StatusCode, Picture = picture, Error = error });
         });
         #endregion
+    }
+
+    // What Login asks for. The id_token-only flow gets nothing to call APIs with. Otherwise User.Read comes first:
+    // with scopes for two APIs, Entra's access token is for the first one (chapter 2).
+    public static List<string> Scopes(bool idTokenOnly, bool? userRead, bool? offlineAccess, bool? apiScope, IConfiguration configuration)
+    {
+        var scopes = new List<string> { "openid", "profile" };
+        if (idTokenOnly)
+        {
+            return scopes;
+        }
+        if (userRead == true) scopes.Add("User.Read");
+        if (offlineAccess == true) scopes.Add("offline_access");
+        if (apiScope == true) scopes.Add(Chapter2.ApiScope(configuration));
+        return scopes;
     }
 
     // Only back into this app, never to another site.

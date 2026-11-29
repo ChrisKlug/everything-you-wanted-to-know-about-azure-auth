@@ -1,16 +1,234 @@
-import { useState } from "react";
-import { Section } from "./Section";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { bff, type AuthorizePreview, type LoginChoice, type PendingRequest, type TraceEntry, type User } from "./bff";
+import { PanelTitle, Section } from "./Section";
+import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
+import { Tokens } from "./Tokens";
+import { askedScopes, scopeComment } from "./scopes";
 
-// Chapter 2: one token, one audience. Starts with the problem: the calendar app now has to call its own API.
-// The request steps come next (designed 2026-11-29); when they start, this section folds up like chapter 1's.
+const storageKey = "what-really-happens.chapter-2";
+
+// Chapter 2 always uses the code flow. User.Read is on to start with: we still need Graph for the picture.
+function loadChoice(): LoginChoice {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
+    if (saved) return { responseType: "code", userRead: !!saved.userRead, offlineAccess: !!saved.offlineAccess, apiScope: !!saved.apiScope };
+  } catch {
+    // Private window or blocked storage: start from the defaults.
+  }
+  return { responseType: "code", userRead: true, offlineAccess: false, apiScope: false };
+}
+
+function saveChoice(choice: LoginChoice) {
+  try {
+    window.localStorage.setItem(storageKey, JSON.stringify(choice));
+  } catch {
+    // Not remembered, that's all.
+  }
+}
+
+const isTokenRequest = (entry: TraceEntry, grantType: string) =>
+  entry.kind === "backchannel" && entry.url.endsWith("/oauth2/v2.0/token") && (entry.requestBody ?? "").includes(`grant_type=${grantType}`);
+
+function tokensIn(body: string | null | undefined, names: string[]): { name: string; raw: string }[] {
+  try {
+    const json = JSON.parse(body ?? "{}");
+    return names.filter((name) => typeof json[name] === "string").map((name) => ({ name, raw: json[name] }));
+  } catch {
+    return [];
+  }
+}
+
+type Step = "problem" | "signin" | "got" | "swap" | "call";
+
+// Chapter 2: one token, one audience. The problem first, then: Login gets a token for Graph and a refresh token, the
+// refresh token gets a token for our own API (v1 first, until the API asks for v2), and that token calls the API.
+// One section open at a time, like chapter 1.
 export function Chapter2() {
+  const [choice, setChoice] = useState<LoginChoice>(loadChoice);
+  const [preview, setPreview] = useState<AuthorizePreview | null>(null);
+  const [entries, setEntries] = useState<TraceEntry[] | null>(null);
+  const [user, setUser] = useState<User>({ isAuthenticated: false });
+  const [refreshRequest, setRefreshRequest] = useState<PendingRequest | null>(null);
+  const [apiUrl, setApiUrl] = useState("");
+  const [apiResult, setApiResult] = useState<{ status: number; body: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [shown, setShown] = useState<number | null>(null);
+
+  const load = () => {
+    bff.trace(0).then(setEntries).catch(() => setEntries([]));
+    bff.user().then(setUser).catch(() => {});
+    bff.refreshPreview().then(setRefreshRequest).catch(() => setRefreshRequest(null));
+  };
+  useEffect(() => {
+    load();
+    bff.apiUrl().then((result) => setApiUrl(result.url)).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    bff.authorizePreview(choice).then(setPreview).catch(() => setPreview(null));
+  }, [choice]);
+
+  const update = (change: Partial<LoginChoice>) => {
+    const next = { ...choice, ...change };
+    setChoice(next);
+    saveChoice(next);
+  };
+
+  // The latest sign-in: everything since the browser last went to Entra.
+  const all = entries ?? [];
+  const start = all.map((entry) => entry.kind === "browser" && entry.method === "GET").lastIndexOf(true);
+  const run = start >= 0 ? all.slice(start) : [];
+  const authorize = run[0];
+  const codeExchange = run.find((entry) => isTokenRequest(entry, "authorization_code"));
+  const refreshes = run.filter((entry) => isTokenRequest(entry, "refresh_token"));
+  const lastRefresh = refreshes[refreshes.length - 1];
+  const gotRefreshToken = tokensIn(codeExchange?.responseBody, ["refresh_token"]).length > 0;
+  const signedIn = user.isAuthenticated;
+
+  const steps: Step[] = ["problem", "signin"];
+  if (codeExchange?.status === 200 && signedIn) steps.push("got");
+  if (steps.includes("got") && gotRefreshToken) steps.push("swap");
+  if (steps.includes("swap") && lastRefresh?.status === 200) steps.push("call");
+
+  // Back from Entra: open what it got. Otherwise: the problem first.
+  const showing = shown ?? (entries === null ? 1 : steps.includes("got") ? steps.indexOf("got") + 1 : 1);
+  const visible = steps.slice(0, showing);
+  const newest = visible[visible.length - 1];
+  // What each Next opens.
+  const nextTitles: Record<Step, string> = {
+    problem: "",
+    signin: "Signing in",
+    got: "What we got",
+    swap: "Swap the refresh token",
+    call: "Call the API",
+  };
+  const next = (step: Step) => newest === step && steps.length > visible.length && (
+    <button className="big next" onClick={() => setShown(showing + 1)}>Next: {nextTitles[steps[visible.length]]}</button>
+  );
+
+  const swap = async () => {
+    setBusy(true);
+    try {
+      await bff.refresh();
+      setApiResult(null);
+      load();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const callApi = async () => {
+    setBusy(true);
+    try {
+      setApiResult(await bff.callApi());
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (entries === null) return null;
+
   return (
     <div className="chapter">
-      <Section title="What we need to solve" newest>
+      <Section title="What we need to solve" newest={newest === "problem"}>
         <ServiceDiagram />
+        {next("problem")}
       </Section>
+
+      {visible.includes("signin") && (
+        <Section title="Signing in" newest={newest === "signin"}>
+          <div className="options">
+            <fieldset className="option-panel">
+              <legend className="panel-title">scope</legend>
+              <label className="check"><input type="checkbox" checked disabled /> <code>openid</code></label>
+              <label className="check"><input type="checkbox" checked disabled /> <code>profile</code></label>
+              <label className="check">
+                <input type="checkbox" checked={choice.userRead} onChange={(event) => update({ userRead: event.target.checked })} /> <code>User.Read</code>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={!!choice.offlineAccess} onChange={(event) => update({ offlineAccess: event.target.checked })} /> <code>offline_access</code>
+              </label>
+              <label className="check">
+                <input type="checkbox" checked={!!choice.apiScope} onChange={(event) => update({ apiScope: event.target.checked })} /> <code>KickAssCalendar.Read</code>
+              </label>
+            </fieldset>
+            <fieldset className="option-panel">
+              <legend className="panel-title">response_type</legend>
+              <label className="check"><input type="radio" checked readOnly /> <code>code</code></label>
+            </fieldset>
+          </div>
+          <PanelTitle>The request</PanelTitle>
+          {preview && <UrlPanel method="GET" url={preview.endpoint} parameters={preview.parameters} important={["scope"]} />}
+          <button className="primary big" onClick={() => bff.login(choice)}>Login</button>
+        </Section>
+      )}
+
+      {visible.includes("got") && codeExchange && (
+        <Section title="What we got" snippet="Chapter 2: what the API expects" newest={newest === "got"}>
+          <PanelTitle>The response</PanelTitle>
+          <Status code={codeExchange.status ?? 0} />
+          {codeExchange.responseBody && (
+            <BodyPanel text={codeExchange.responseBody} important={["access_token", "refresh_token"]}
+              comments={scopeComment(askedScopes(authorize?.url), codeExchange.responseBody)} />
+          )}
+          <Tokens tokens={tokensIn(codeExchange.responseBody, ["id_token", "access_token"])} />
+          {next("got")}
+        </Section>
+      )}
+
+      {visible.includes("swap") && (
+        <Section title="Swap the refresh token" snippet="Chapter 2: swapping the refresh token" newest={newest === "swap"}>
+          {refreshRequest && (
+            <>
+              <PanelTitle>The request</PanelTitle>
+              <UrlPanel method="POST" url={refreshRequest.url} />
+              <FormPanel body={refreshRequest.body} important={["grant_type", "refresh_token", "scope"]} />
+              <button className="primary big" onClick={swap} disabled={busy}>
+                {lastRefresh ? "Exchange again" : "Exchange the refresh token"}
+              </button>
+            </>
+          )}
+          {lastRefresh && (
+            <ScrollHere key={lastRefresh.id}>
+              <PanelTitle>The response</PanelTitle>
+              <Status code={lastRefresh.status ?? 0} />
+              {lastRefresh.responseBody && (
+                <BodyPanel text={lastRefresh.responseBody} important={["access_token", "refresh_token"]}
+                  comments={scopeComment(askedScopes(lastRefresh.requestBody), lastRefresh.responseBody)} />
+              )}
+              <Tokens tokens={tokensIn(lastRefresh.responseBody, ["access_token"])} />
+            </ScrollHere>
+          )}
+          {next("swap")}
+        </Section>
+      )}
+
+      {visible.includes("call") && (
+        <Section title="Call the API" snippet="Chapter 2: calling the API" newest={newest === "call"}>
+          <PanelTitle>The request</PanelTitle>
+          <UrlPanel method="GET" url={apiUrl}
+            extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token for the API</span></span>} />
+          <button className="primary big" onClick={callApi} disabled={busy}>Send</button>
+          {apiResult && (
+            <ScrollHere key={apiResult.body}>
+              <PanelTitle>The response</PanelTitle>
+              <Status code={apiResult.status} />
+              {apiResult.body && <BodyPanel text={apiResult.body} />}
+            </ScrollHere>
+          )}
+        </Section>
+      )}
     </div>
   );
+}
+
+// A response that just arrived: scrolled into view once, when it first shows up.
+function ScrollHere({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  return <div ref={ref} className="step-anchor">{children}</div>;
 }
 
 type Box = { x: number; y: number; label: string[] };

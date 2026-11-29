@@ -13,6 +13,10 @@ if (builder.Environment.IsDevelopment())
     AppContext.SetSwitch("Switch.Microsoft.IdentityModel.DoNotScrubExceptions", true);
 }
 
+var authorization = builder.Services.AddAuthorizationBuilder();
+
+#region snippet: Chapter 2: what the API expects
+// A token for this API: Entra signed it, and aud is this API's client ID (v2 tokens only).
 builder.Services.AddAuthentication()
     .AddJwtBearer(options =>
     {
@@ -22,18 +26,17 @@ builder.Services.AddAuthentication()
         options.TokenValidationParameters.IssuerValidator = AadIssuerValidator.GetAadIssuerValidator(options.Authority).Validate;
     });
 
-builder.Services.AddAuthorizationBuilder()
-    .AddPolicy(
-        // A user, through an app: the delegated scope. scp is one string, space separated.
-        AuthPolicies.ReadCalendar,
-        policy => policy.RequireAssertion(context =>
-            context.User.FindFirst("scp")?.Value.Split(' ').Contains("KickAssCalendar.Read") == true
-        )
+// A user, through an app: the delegated scope. scp is one string, space separated.
+authorization.AddPolicy(
+    AuthPolicies.ReadCalendar,
+    policy => policy.RequireAssertion(context =>
+        context.User.FindFirst("scp")?.Value.Split(' ').Contains("KickAssCalendar.Read") == true
     )
-    .AddPolicy(
-        // An app on its own, nobody signed in: the app role an admin granted it. roles is one claim per role.
-        AuthPolicies.ReadAllCalendars, policy => policy.RequireClaim("roles", "KickAssCalendar.Read.All")
-    );
+);
+#endregion
+
+// An app on its own, nobody signed in: the app role an admin granted it. roles is one claim per role.
+authorization.AddPolicy(AuthPolicies.ReadAllCalendars, policy => policy.RequireClaim("roles", "KickAssCalendar.Read.All"));
 
 builder.Services.AddHttpClient("graph", client => client.BaseAddress = new Uri("https://graph.microsoft.com/v1.0/"));
 
@@ -43,11 +46,11 @@ app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 
-// Who the API thinks is calling, straight from the token.
+// Who the API thinks is calling, straight from the token. Needs the scope, like the calendar (chapter 2).
 app.MapGet("/me", (HttpContext context) =>
         context.User.Claims.Select(claim => new { claim.Type, claim.Value })
     )
-    .RequireAuthorization();
+    .RequireAuthorization(AuthPolicies.ReadCalendar);
 
 // Only customers. In real life the list is the sign-up database.
 var customers = builder.Configuration["Customers:TenantIds"]!.Split(',');
