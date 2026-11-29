@@ -100,6 +100,8 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             { kind: "hot", from: [170, 455], to: [170, 342] },
           ]}
           cross={{ x: 170, y: 398 }}
+          // The arrow goes straight up: an upright X crosses it cleanly.
+          crossTurn={0}
           labels={[
             { text: "client_credentials", x: 600, y: 348, anchor: "middle", step: 1 },
             { text: "access_token - API", x: 545, y: 396, anchor: "middle", step: 2 },

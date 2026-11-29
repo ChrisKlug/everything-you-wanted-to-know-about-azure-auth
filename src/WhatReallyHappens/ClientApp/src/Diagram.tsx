@@ -20,12 +20,14 @@ export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number
 // step 1 and 2 come one after the other; step 3 comes in as the cross goes (timings in the CSS).
 export type DiagramLabel = { text: string; x: number; y: number; anchor: "start" | "middle" | "end"; step: 1 | 2 | 3 };
 
-export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, labels }: {
+export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, crossTurn = 42, labels }: {
   ariaLabel: string;
   lit: string[];
   extra?: string[];
   arrows: DiagramArrow[];
   cross: { x: number; y: number };
+  // Degrees the X is turned, so neither stroke runs along the arrow. 0 is an upright X (for a straight up or down arrow).
+  crossTurn?: number;
   labels: DiagramLabel[];
 }) {
   // hidden → shown (the slow sequence) → hiding (everything back at once, 0.5s) → hidden.
@@ -60,7 +62,7 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, labe
 
         {/* Not possible yet: a red cross over the chapter's own arrow. */}
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
-          {crossStrokes(cross).map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+          {crossStrokes(cross, crossTurn).map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
         </g>
 
         {Object.entries(boxes).filter(([key, box]) => !box.optional || extra.includes(key)).map(([key, box]) => (
@@ -107,9 +109,9 @@ function Arrow({ kind, from, to }: DiagramArrow) {
 }
 
 // The red cross's two strokes, worked out here rather than with an SVG rotate(): browsers don't agree on what a
-// rotate() on a group turns around. Each stroke 51 long, turned 42° from an upright X so neither runs along the arrow.
-function crossStrokes(centre: { x: number; y: number }) {
-  return [45 + 42, 135 + 42].map((degrees) => {
+// rotate() on a group turns around. Each stroke 51 long, turned from an upright X (42° unless the chapter says otherwise).
+function crossStrokes(centre: { x: number; y: number }, turn: number) {
+  return [45 + turn, 135 + turn].map((degrees) => {
     const radians = (degrees * Math.PI) / 180;
     const dx = Math.cos(radians) * 25.5;
     const dy = Math.sin(radians) * 25.5;
