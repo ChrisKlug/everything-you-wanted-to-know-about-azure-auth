@@ -206,7 +206,7 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
       )}
 
       {showPhoto && isShown("photo") && (
-        <Section title="The profile picture" snippet="Chapter 1: the profile picture" newest={newest === "photo"}
+        <Section title="Calling the Graph API" snippet="Chapter 1: the profile picture" newest={newest === "photo"}
           scroll={newest === "photo" && !exchange}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="GET" url="https://graph.microsoft.com/v1.0/me/photo/$value"
