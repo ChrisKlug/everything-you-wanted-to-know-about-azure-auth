@@ -201,6 +201,16 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
           <PanelTitle>The request</PanelTitle>
           {preview && <UrlPanel method="GET" url={preview.endpoint} parameters={preview.parameters} important={["scope"]} />}
           <button className="primary big" onClick={() => bff.login(choice)}>Login</button>
+          {/* Entra said no (AADSTS650057 while the web doesn't list the API's scope, a cancelled consent...). */}
+          {callback && new URLSearchParams(callback.requestBody ?? "").get("error") && (
+            <ScrollHere key={callback.id}>
+              <PanelTitle>Entra sent you back</PanelTitle>
+              <div className="alert">
+                <div className="alert-code">{new URLSearchParams(callback.requestBody ?? "").get("error")}</div>
+                <div>{new URLSearchParams(callback.requestBody ?? "").get("error_description")}</div>
+              </div>
+            </ScrollHere>
+          )}
         </Section>
       )}
 
