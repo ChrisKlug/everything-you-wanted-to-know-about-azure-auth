@@ -8,17 +8,18 @@ import { ServiceDiagram } from "./Diagram";
 
 const storageKey = "what-really-happens.chapter-3";
 
-// Chapter 3's Login: offline_access and the API's .default, which consents to everything the web has been assigned on
-// the API, and with knownClientApplications what the API needs. .default can't be combined with User.Read (Entra
-// refuses), so User.Read is off and the access token is for the API.
+// Chapter 3's Login: offline_access and Graph's .default. The token is for Graph, but .default consents to everything
+// the web's registration lists, on every API (KickAssCalendar.Read on ours), and, with the web in the API's
+// knownClientApplications, what the API needs downstream (Calendars.Read). prompt=consent asks again even when
+// consent was given before (User.Read, chapters 1 and 2).
 function loadChoice(): LoginChoice {
   try {
     const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
-    if (saved) return { responseType: "code", userRead: !!saved.userRead, offlineAccess: !!saved.offlineAccess, apiDefault: !!saved.apiDefault };
+    if (saved) return { responseType: "code", userRead: false, offlineAccess: !!saved.offlineAccess, graphDefault: !!saved.graphDefault, promptConsent: !!saved.promptConsent };
   } catch {
     // Private window or blocked storage: start from the defaults.
   }
-  return { responseType: "code", userRead: false, offlineAccess: true, apiDefault: true };
+  return { responseType: "code", userRead: false, offlineAccess: true, graphDefault: true, promptConsent: false };
 }
 
 function saveChoice(choice: LoginChoice) {
@@ -178,7 +179,7 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
       )}
 
       {steps.includes("signin") && (
-        <Section title="Signing in with the API's .default" snippet="Chapter 3: Login with the API's .default"
+        <Section title="Signing in with Graph's .default" snippet="Chapter 3: Login with Graph's .default"
           newest={newest === "signin"} keepOpen={(newest === "call" && needsConsent) || (newest === "again" && stillNeedsConsent)}>
           <div className="options">
             <fieldset className="option-panel">
@@ -186,22 +187,23 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
               <label className="check"><input type="checkbox" checked disabled /> <code>openid</code></label>
               <label className="check"><input type="checkbox" checked disabled /> <code>profile</code></label>
               <label className="check">
-                <input type="checkbox" checked={choice.userRead} onChange={(event) => update({ userRead: event.target.checked })} /> <code>User.Read</code>
-              </label>
-              <label className="check">
                 <input type="checkbox" checked={!!choice.offlineAccess} onChange={(event) => update({ offlineAccess: event.target.checked })} /> <code>offline_access</code>
               </label>
               <label className="check">
-                <input type="checkbox" checked={!!choice.apiDefault} onChange={(event) => update({ apiDefault: event.target.checked })} /> <code>api://…/calendar/.default</code>
+                <input type="checkbox" checked={!!choice.graphDefault} onChange={(event) => update({ graphDefault: event.target.checked })} /> <code>https://graph.microsoft.com/.default</code>
               </label>
             </fieldset>
             <fieldset className="option-panel">
               <legend className="panel-title">response_type</legend>
               <label className="check"><input type="radio" checked readOnly /> <code>code</code></label>
+              <div className="panel-title">prompt</div>
+              <label className="check">
+                <input type="checkbox" checked={!!choice.promptConsent} onChange={(event) => update({ promptConsent: event.target.checked })} /> <code>consent</code>
+              </label>
             </fieldset>
           </div>
           <PanelTitle>The request</PanelTitle>
-          {preview && <UrlPanel method="GET" url={preview.endpoint} parameters={preview.parameters} important={["scope"]} />}
+          {preview && <UrlPanel method="GET" url={preview.endpoint} parameters={preview.parameters} important={["scope", "prompt"]} />}
           <button className="primary big" onClick={() => bff.login(choice)}>Login</button>
           {/* Entra said no (AADSTS650057 while the web doesn't list the API's scope, a cancelled consent...). */}
           {callback && new URLSearchParams(callback.requestBody ?? "").get("error") && (

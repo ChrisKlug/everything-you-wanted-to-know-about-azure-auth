@@ -95,10 +95,13 @@ app.MapGet("/me", async (HttpClient http, string apiToken) =>
 });
 #endregion
 
-#region snippet: Chapter 3: Login with the API's .default
-// The API's .default consents to everything the web has been assigned on the API in the portal, and, with the web in
-// the API's knownClientApplications, to what the API itself needs downstream (Calendars.Read on Graph). It can't be
-// combined with a specific scope like User.Read, so the access token is for the API.
+#region snippet: Chapter 3: Login with Graph's .default
+// The access token is for one API: Graph. The consent is for everything: .default on any API asks for every
+// permission the web's registration lists, on every API (KickAssCalendar.Read on ours), plus what those APIs need
+// downstream when they list the web in knownClientApplications (Calendars.Read on Graph, for our API).
 options.Scope.Add("offline_access");
-options.Scope.Add("api://kickassdev.se/calendar/.default");
+options.Scope.Add("https://graph.microsoft.com/.default");
+
+// Consent already given for some of it (User.Read)? Then Entra doesn't ask again. This asks anyway:
+options.Prompt = "consent";
 #endregion

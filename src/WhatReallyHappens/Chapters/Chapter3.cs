@@ -40,8 +40,9 @@ public static class Chapter3
 
     private const string DemoTraceHeader = "X-Demo-Trace";
 
-    // A token for the API: Login's, if it's for the API (chapter 3's Login with the API's .default). Before that Login,
-    // Login's token is chapter 2's Graph one, so a fresh one from the refresh token, as in chapter 2. Chapter 2's last.
+    // A token for the API. Login's is for Graph (Graph's .default in chapter 3, User.Read in chapter 2), so a fresh one
+    // from the refresh token, as in chapter 2: issued after the latest consent. Login's if it ever is for the API, and
+    // chapter 2's as a last resort.
     private static async Task<string?> ApiTokenAsync(HttpContext context, IConfiguration configuration, OpenIdConnectOptions options)
     {
         var accessToken = await context.GetTokenAsync("access_token");

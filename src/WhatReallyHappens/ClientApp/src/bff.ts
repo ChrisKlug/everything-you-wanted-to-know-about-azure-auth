@@ -21,7 +21,7 @@ export type Snippet = { name: string; file: string; code: string };
 export type ResponseType = "id_token" | "code";
 
 // offlineAccess and apiScope are chapter 2's.
-export type LoginChoice = { responseType: ResponseType; userRead: boolean; offlineAccess?: boolean; apiScope?: boolean; apiDefault?: boolean };
+export type LoginChoice = { responseType: ResponseType; userRead: boolean; offlineAccess?: boolean; apiScope?: boolean; apiDefault?: boolean; graphDefault?: boolean; promptConsent?: boolean };
 
 export type AuthorizePreview = { endpoint: string; parameters: { key: string; value: string }[] };
 
@@ -61,6 +61,8 @@ function loginQuery(choice: LoginChoice): string {
     offlineAccess: String(!!choice.offlineAccess),
     apiScope: String(!!choice.apiScope),
     apiDefault: String(!!choice.apiDefault),
+    graphDefault: String(!!choice.graphDefault),
+    promptConsent: String(!!choice.promptConsent),
   }).toString();
 }
 
