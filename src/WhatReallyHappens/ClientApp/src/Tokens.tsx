@@ -28,13 +28,14 @@ function useNames(): Record<string, string> {
 }
 
 // What a claim's GUID means, as a comment after it: "// KickAssDev tenant". The oid is the signed-in user.
-function commentFor(claim: string, value: unknown, names: Record<string, string>) {
+function commentFor(claim: string, value: unknown, names: Record<string, string>, explainIds: boolean) {
   if (typeof value !== "string") return null;
   // iss names the tenant too, but tid already says which one.
   if (claim === "iss") return null;
   // sub is pairwise: the same user gets a different sub in every app. oid is the user, whichever app asks.
-  if (claim === "sub") return "unique per user + app";
-  if (claim === "oid") return "same in every app";
+  // Chapter 1 explains sub and oid. After that they're known.
+  if (claim === "sub") return explainIds ? "unique per user + app" : null;
+  if (claim === "oid") return explainIds ? "same in every app" : null;
   if (names[value]) return names[value];
   const inside = guid.exec(value)?.[0];
   return inside && names[inside.toLowerCase()] ? names[inside.toLowerCase()] : null;
@@ -42,7 +43,8 @@ function commentFor(claim: string, value: unknown, names: Record<string, string>
 
 // Tokens side by side, so they can be compared claim by claim: as they came, split on the dots, then decoded.
 // Each panel has its button in the top right corner, and any of them moves all the tokens on together.
-// decoded: start decoded, without the button (chapter 2 on: Split and Decode were chapter 1's).
+// decoded: start decoded, without the button, and without chapter 1's sub and oid comments (chapter 2 on: all of
+// that was chapter 1's).
 export function Tokens({ tokens, decoded = false }: { tokens: { name: string; raw: string }[]; decoded?: boolean }) {
   const [stage, setStage] = useState<Stage>(decoded ? "decoded" : "raw");
   const next: Stage | null = stage === "raw" ? "split" : stage === "split" ? "decoded" : null;
@@ -55,7 +57,7 @@ export function Tokens({ tokens, decoded = false }: { tokens: { name: string; ra
             {next && (
               <button className="token-button" onClick={() => setStage(next)}>{next === "split" ? "Split" : "Decode"}</button>
             )}
-            <TokenBox name={token.name} raw={token.raw} stage={stage} />
+            <TokenBox name={token.name} raw={token.raw} stage={stage} explainIds={!decoded} />
           </div>
         </div>
       ))}
@@ -63,7 +65,7 @@ export function Tokens({ tokens, decoded = false }: { tokens: { name: string; ra
   );
 }
 
-function TokenBox({ raw, stage }: { name: string; raw: string; stage: Stage }) {
+function TokenBox({ raw, stage, explainIds }: { name: string; raw: string; stage: Stage; explainIds: boolean }) {
   const [header, payload, signature] = raw.split(".");
   const decoded = decode(raw);
   const [showAll, setShowAll] = useState(false);
@@ -98,7 +100,7 @@ function TokenBox({ raw, stage }: { name: string; raw: string; stage: Stage }) {
         <table className="claims">
           <tbody>
             {splitClaims(decoded.payload, shownClaims).shown.map(([claim, value]) => (
-              <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names)} />
+              <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names, explainIds)} />
             ))}
             {(() => {
               const { rest } = splitClaims(decoded.payload, shownClaims);
@@ -109,7 +111,7 @@ function TokenBox({ raw, stage }: { name: string; raw: string; stage: Stage }) {
                     <td colSpan={2}>{showAll ? "▾" : "▸"} {rest.length} more claims</td>
                   </tr>
                   {showAll && rest.map(([claim, value]) => (
-                    <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names)} quiet />
+                    <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names, explainIds)} quiet />
                   ))}
                 </>
               );
