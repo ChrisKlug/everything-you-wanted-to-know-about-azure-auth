@@ -24,7 +24,10 @@ var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<Calend
 #region snippet: Chapter 4: client credentials, Azure.Identity
 // The same with Azure.Identity, which is what the digest uses. It caches the token until it's about to expire.
 var credential = new **ClientSecretCredential**(
-    configuration["Entra:TenantId"], configuration["Entra:ClientId"], configuration["Entra:ClientSecret"]);
+    configuration["Entra:TenantId"],
+    configuration["Entra:ClientId"],
+    configuration["Entra:ClientSecret"]
+);
 
 var apiToken = await credential.**GetTokenAsync**(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
 
