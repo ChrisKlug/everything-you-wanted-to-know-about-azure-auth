@@ -73,7 +73,6 @@ public static class Chapter1
             return Results.Ok(new { Endpoint = configuration.AuthorizationEndpoint, Parameters = parameters });
         });
 
-        #region snippet: Chapter 1: the profile picture
         // The profile picture, from Microsoft Graph. With the access token if there is one, otherwise the id_token.
         bff.MapGet("/ch1/photo", async (HttpContext context, IHttpClientFactory httpClientFactory) =>
         {
@@ -96,7 +95,6 @@ public static class Chapter1
             var error = response.IsSuccessStatusCode ? null : await response.Content.ReadAsStringAsync();
             return Results.Ok(new { TokenUsed = tokenUsed, Status = (int)response.StatusCode, Picture = picture, Error = error });
         });
-        #endregion
     }
 
     // What Login asks for. The id_token-only flow gets nothing to call APIs with. Otherwise User.Read comes first:

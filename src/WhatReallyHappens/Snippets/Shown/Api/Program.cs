@@ -1,5 +1,5 @@
-// Not compiled. How the Calendar API checks a token at this point in the talk, single tenant, for chapter 2's
-// Code tab. The real src/Api/Program.cs already has chapter 6's multi-tenant version, which the demo needs.
+// Not compiled. Shown on chapter 2's Code tab as src/Api/Program.cs: how the Calendar API checks a token at this point
+// in the talk, single tenant. The real one already has chapter 6's multi-tenant version, which the demo needs.
 
 #region snippet: Chapter 2: what the API expects
 // A token for this API: Entra signed it, and aud is this API's client ID.

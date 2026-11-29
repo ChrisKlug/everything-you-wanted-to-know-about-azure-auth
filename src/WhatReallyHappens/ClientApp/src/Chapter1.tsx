@@ -195,7 +195,8 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
       )}
 
       {showPhoto && isShown("photo") && (
-        <Section title="Calling the Graph API" snippet="Chapter 1: the profile picture" {...sectionState("photo")}>
+        <Section title="Calling the Graph API" {...sectionState("photo")}
+          snippet={willUse === "access_token" ? "Chapter 1: the profile picture, with the access token" : "Chapter 1: the profile picture, with the id_token"}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="GET" url="https://graph.microsoft.com/v1.0/me/photo/$value"
             extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className={`badge ${willUse}`}>{willUse}</span></span>} />

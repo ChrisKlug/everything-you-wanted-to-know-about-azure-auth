@@ -1,0 +1,64 @@
+// Not compiled. Shown on the Code tabs as src/WhatReallyHappens/Program.cs: how you'd write each call yourself.
+// The demo's own endpoints (Chapters/) do the same, plus recording every request for the screen.
+
+#region snippet: Chapter 1: the profile picture, with the id_token
+// The profile picture from Microsoft Graph, with the id_token Login got.
+app.MapGet("/photo", async (HttpContext context, HttpClient http) =>
+{
+    var idToken = await context.GetTokenAsync("id_token");
+
+    using var request = new HttpRequestMessage(HttpMethod.Get, "https://graph.microsoft.com/v1.0/me/photo/$value");
+    request.Headers.Authorization = new("Bearer", idToken);
+
+    var response = await http.SendAsync(request);
+    return Results.Stream(await response.Content.ReadAsStreamAsync(), "image/jpeg");
+});
+#endregion
+
+#region snippet: Chapter 1: the profile picture, with the access token
+// The profile picture from Microsoft Graph, with the access token Login got.
+app.MapGet("/photo", async (HttpContext context, HttpClient http) =>
+{
+    var accessToken = await context.GetTokenAsync("access_token");
+
+    using var request = new HttpRequestMessage(HttpMethod.Get, "https://graph.microsoft.com/v1.0/me/photo/$value");
+    request.Headers.Authorization = new("Bearer", accessToken);
+
+    var response = await http.SendAsync(request);
+    return Results.Stream(await response.Content.ReadAsStreamAsync(), "image/jpeg");
+});
+#endregion
+
+#region snippet: Chapter 2: swapping the refresh token
+// The refresh token, swapped for an access token for our own API: a different scope than Login asked for.
+app.MapPost("/api-token", async (HttpContext context, HttpClient http) =>
+{
+    var refreshToken = await context.GetTokenAsync("refresh_token");
+
+    var response = await http.PostAsync(
+        "https://login.microsoftonline.com/kickassdev.se/oauth2/v2.0/token",
+        new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["client_id"] = builder.Configuration["Entra:ClientId"]!,
+            ["client_secret"] = builder.Configuration["Entra:ClientSecret"]!,
+            ["grant_type"] = "refresh_token",
+            ["refresh_token"] = refreshToken!,
+            ["scope"] = "api://kickassdev.se/calendar/KickAssCalendar.Read",
+        }));
+
+    var tokens = await response.Content.ReadFromJsonAsync<JsonElement>();
+    return tokens.GetProperty("access_token").GetString();
+});
+#endregion
+
+#region snippet: Chapter 2: calling the API
+// Our own API, with the access token that's for it.
+app.MapGet("/me", async (HttpClient http, string apiToken) =>
+{
+    using var request = new HttpRequestMessage(HttpMethod.Get, "https://localhost:7101/me");
+    request.Headers.Authorization = new("Bearer", apiToken);
+
+    var response = await http.SendAsync(request);
+    return await response.Content.ReadAsStringAsync();
+});
+#endregion

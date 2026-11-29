@@ -36,7 +36,6 @@ public static class Chapter2
             return Results.Ok(new { Url = configurationDocument.TokenEndpoint, Body = body });
         });
 
-        #region snippet: Chapter 2: swapping the refresh token
         // The refresh token, swapped for an access token for our own API. Entra lets a refresh token ask for a different
         // scope than the one it came with, as long as the user has consented to it.
         changes.MapPost("/ch2/refresh", async (HttpContext context, IConfiguration configuration,
@@ -67,9 +66,7 @@ public static class Chapter2
             await context.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, signedIn.Principal!, signedIn.Properties);
             return Results.Ok(new { Status = (int)response.StatusCode });
         });
-        #endregion
 
-        #region snippet: Chapter 2: calling the API
         // Our own API, with the access token that's for it.
         bff.MapGet("/ch2/api", async (HttpContext context, IConfiguration configuration, IHttpClientFactory httpClientFactory) =>
         {
@@ -86,7 +83,6 @@ public static class Chapter2
             using var response = await httpClientFactory.CreateClient(RecordingExtensions.ApiClient).SendAsync(request);
             return Results.Ok(new { Status = (int)response.StatusCode, Body = await response.Content.ReadAsStringAsync() });
         });
-        #endregion
 
         // The API's address, for the request the page shows before it's sent.
         bff.MapGet("/ch2/api-url", (IConfiguration configuration) =>

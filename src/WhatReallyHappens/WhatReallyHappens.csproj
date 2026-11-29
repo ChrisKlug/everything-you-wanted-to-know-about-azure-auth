@@ -22,11 +22,11 @@
 
   <!-- The snippet viewer shows the real code: every .cs file is embedded, and #region snippet: <name> marks the parts. -->
   <ItemGroup>
-    <EmbeddedResource Include="**/*.cs" Exclude="bin/**;obj/**;ClientApp/**;Snippets/Api/**" LogicalName="snippets/%(RecursiveDir)%(Filename)%(Extension)" />
-    <!-- Snippets of the Calendar API as it is at that point in the talk (Snippets/Api), shown as src/Api/... files.
-         Not compiled. -->
-    <Compile Remove="Snippets/Api/**" />
-    <EmbeddedResource Include="Snippets/Api/**/*.cs" LogicalName="snippets-api/%(RecursiveDir)%(Filename)%(Extension)" />
+    <EmbeddedResource Include="**/*.cs" Exclude="bin/**;obj/**;ClientApp/**;Snippets/Shown/**" LogicalName="snippets/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- Snippets written the way you'd write them yourself, without the demo's own plumbing (Snippets/Shown/<project>),
+         shown as src/<project>/... files. Not compiled. -->
+    <Compile Remove="Snippets/Shown/**" />
+    <EmbeddedResource Include="Snippets/Shown/**/*.cs" LogicalName="snippets-shown/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- The front end is its own resource, not part of this build. -->

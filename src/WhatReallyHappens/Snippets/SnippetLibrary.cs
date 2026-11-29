@@ -15,8 +15,8 @@ public sealed partial class SnippetLibrary
     public SnippetLibrary()
     {
         var assembly = Assembly.GetExecutingAssembly();
-        // This app's own code, and the Calendar API's (chapter 2), each with the folder it lives in.
-        var sources = new Dictionary<string, string> { ["snippets/"] = "src/WhatReallyHappens/", ["snippets-api/"] = "src/Api/" };
+        // This app's own code, and the hand-written snippets in Snippets/Shown, each with the file it stands for.
+        var sources = new Dictionary<string, string> { ["snippets/"] = "src/WhatReallyHappens/", ["snippets-shown/"] = "src/" };
         foreach (var resource in assembly.GetManifestResourceNames())
         {
             var prefix = sources.Keys.FirstOrDefault(resource.StartsWith);
