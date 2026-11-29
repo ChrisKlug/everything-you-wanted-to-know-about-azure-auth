@@ -17,6 +17,15 @@ export function Value({ text: raw, className, whole }: { text: string; className
   );
 }
 
+// What MSAL (inside Azure.Identity and Microsoft.Identity.Web) adds to every request for its own use: telemetry,
+// correlation and capabilities. Not part of the protocol, so not on screen. Display only: the request went as it was.
+const libraryParameters = new Set([
+  "client_info", "x-client-sku", "x-client-ver", "x-client-os", "x-client-cpu", "x-client-dm",
+  "x-client-current-telemetry", "x-client-last-telemetry", "x-app-name", "x-app-ver", "x-ms-lib-capability",
+  "client-request-id", "return-client-request-id", "x-anchormailbox", "brk_client_id", "brk_redirect_uri",
+]);
+const shown = ({ key }: { key: string }) => !libraryParameters.has(key.toLowerCase());
+
 // A URL with its query string one parameter per line, the way the old app showed it. A parameter that just changed
 // lights up for a moment. The ones named in "important" are the ones you get to choose.
 export function UrlPanel({ method, url, parameters, important = [], extra }: {
@@ -29,7 +38,7 @@ export function UrlPanel({ method, url, parameters, important = [], extra }: {
   useLocalNames();
   const [rawBase, query] = url.split("?", 2);
   const base = displayLocal(rawBase);
-  const params = parameters ?? (query ? [...new URLSearchParams(query).entries()].map(([key, value]) => ({ key, value })) : []);
+  const params = (parameters ?? (query ? [...new URLSearchParams(query).entries()].map(([key, value]) => ({ key, value })) : [])).filter(shown);
   const changed = useChanged(params);
   return (
     <pre className="mono-panel url-panel">
@@ -72,7 +81,7 @@ export function FormPanel({ body, important = [] }: { body: string; important?: 
   const fields = body.split("&").filter(Boolean).map((pair) => {
     const [key, value = ""] = pair.split("=", 2);
     return { key, value: decodeURIComponent(value.replace(/\+/g, " ")) };
-  });
+  }).filter(shown);
   return (
     <pre className="mono-panel url-panel">
       {fields.map(({ key, value }, index) => (
