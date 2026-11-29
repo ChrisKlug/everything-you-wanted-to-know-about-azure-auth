@@ -95,19 +95,19 @@ Portal: Owned applications, the client secret, the fix for AADSTS700054, the Ent
 
 ## Chapter 2: One token, one audience
 
-**Point:** a token is for one API. `aud` decides.
+**Point:** a token is for one API, and `aud` says which. You get one access token at a time.
 
-Steps:
-1. Portal: the API's app registration is already created, looking like a fresh portal one: default `User.Read`, a client secret, no scope, no redirect URI. Point these out.
-2. Portal: expose a scope on the API live.
-3. Ask for the API scope dynamically from the web app. Then add it to the web app registration.
-4. Portal: reopen the Enterprise application to show the new consent.
-5. Call the API with the Graph token. It answers 401. Show `aud`.
-6. Demo app HTTP: login, the 3 tokens, the refresh-token exchange, the API call.
-7. C# snippet: raw `AddJwtBearer()`.
-8. Portal: turn on **Assignment required** on the API's Enterprise application. For delegated calls it still just works. This sets up chapter 4.
-
-**Open:** check whether the 401 error message says signature or audience, so the line on stage matches what the app shows.
+Built 2026-11-29. The step-by-step is in Runsheet.md (OneDrive talk folder). In short:
+1. Diagram: the token we have is for Graph; one audience per token, one token per request.
+2. Demo app: Login with `User.Read`. The token is for Graph. Code tab: what the API expects (a curated single-tenant snippet; the real API is already multi-tenant for chapter 6).
+3. Portal: expose an API on the pre-created API registration, App ID URI and `KickAssCalendar.Read`, typed live (Hammerspoon).
+4. Explain: one access token at a time. A refresh token can be swapped for another scope (Entra, not the spec).
+5. Demo app: Login with `offline_access` and `KickAssCalendar.Read` (`User.Read` first). Two consent screens, one per app. Cancel.
+6. Portal: `knownClientApplications` on the API. Login again: one consent screen.
+7. Demo app: still a Graph token (the first scope wins). Swap the refresh token: `ver` 1, `aud` the App ID URI.
+8. Portal: the API's manifest, `requestedAccessTokenVersion` to 2. Swap again: `ver` 2, `aud` the API's client ID. The API accepts v2 only.
+9. Demo app: call the API's `/me` (needs the scope): 200.
+10. Portal: the consent includes the scope. Assignment required on, for chapter 4.
 
 ## Chapter 3: On-Behalf-Of
 
@@ -118,7 +118,7 @@ Steps:
 2. Naive version (API mode **Forward token**): forward the incoming token to Graph. It answers 401. This answers the question from the VS Live Orlando audience.
 3. Portal: add `Calendars.Read` to the API live. Mention admin consent.
 4. Set the API mode to **On-Behalf-Of** from the dashboard. It fails with **AADSTS65001**.
-5. Fix it: `knownClientApplications` on the API, and the web app asks for the API's `.default`.
+5. Fix it: the web app asks for the API's `.default`, so the API's new permission is consented to. (`knownClientApplications` is already in place from chapter 2.)
 6. C# snippet: the Microsoft.Identity.Web reveal (the raw version stays in the backend, commented out).
 
 Demo app: the calendar. The forwarded call and its 401, then the OBO token request (`grant_type=jwt-bearer`), the Graph token, and the Graph call.
