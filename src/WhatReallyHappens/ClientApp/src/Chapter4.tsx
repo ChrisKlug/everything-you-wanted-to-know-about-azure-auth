@@ -39,7 +39,6 @@ type Step = "problem" | "expects" | "run";
 // the API, granted to the digest in the portal, and then it works.
 export function Chapter4({ onDone }: { onDone: () => void }) {
   const [entries, setEntries] = useState<TraceEntry[] | null>(null);
-  const [result, setResult] = useState<{ status: number; body: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [step, setStep] = useState<Step>("problem");
   const [problem, setProblem] = useState<string | null>(null);
@@ -70,7 +69,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
     setBusy(true);
     setProblem(null);
     try {
-      setResult(await bff.runDigest());
+      await bff.runDigest();
       await load();
     } catch {
       setProblem("The digest didn't answer. Is it running in the dashboard?");
@@ -126,22 +125,19 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
           <UrlPanel method="POST" url="https://<Digest>/send" />
           <button className="primary big" onClick={runDigest} disabled={busy}>{runs.length ? "Run it again" : "Run the digest"}</button>
           {problem && <div className="alert">{problem}</div>}
-          {latest && <RunResult key={latest.end.id} run={latest} body={result?.body ?? null} />}
+          {latest && <RunResult key={latest.end.id} run={latest} />}
         </Section>
       )}
     </div>
   );
 }
 
-// What the digest did, request by request, and how the run ended. Each request and token folds. The first request (the
+// What the digest did, request by request. A failure shows on the request that failed (Graph's 403 on "The API calls Graph"). Each request and token folds. The first request (the
 // digest's token) starts open; the rest, and every token, start folded, to open one at a time while talking about it.
-function RunResult({ run, body }: { run: DigestRun; body: string | null }) {
+function RunResult({ run }: { run: DigestRun }) {
   return (
     <ScrollHere>
       {run.inside.map((entry, index) => <DigestRequest key={entry.id} entry={entry} folded={index > 0} />)}
-      <PanelTitle>How the run ended</PanelTitle>
-      <Status code={run.end.status ?? 0} />
-      {body && <BodyPanel text={body} rows={6} important={["detail"]} />}
     </ScrollHere>
   );
 }
