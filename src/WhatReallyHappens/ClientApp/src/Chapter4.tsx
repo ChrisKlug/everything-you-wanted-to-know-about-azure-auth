@@ -61,8 +61,8 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
       <Section title="What we need to solve" newest={newest === "problem"}>
         <ServiceDiagram
           ariaLabel="Done before: the calendar app and its API (dimmed). Not yet: the digest calls the API (highlighted), and the digest to Entra (dimmed)"
-          lit={["digest", "api", "sql"]}
-          extra={["digest", "sql"]}
+          lit={["digest", "api"]}
+          extra={["digest"]}
           arrows={[
             // Chapters 1 to 3: nothing to do with them now.
             { kind: "dim", from: [580, 455], to: [712, 340] },
@@ -72,8 +72,6 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             { kind: "dim", from: [250, 244], to: [376, 108] },
             // The digest asks Entra for a token, as itself.
             { kind: "done", from: [292, 470], to: [708, 325] },
-            // The digest reads its subscribers.
-            { kind: "done", from: [48, 500], to: [-38, 500] },
             // This chapter: the digest calls the API, with nobody signed in.
             { kind: "hot", from: [170, 455], to: [170, 342] },
           ]}
