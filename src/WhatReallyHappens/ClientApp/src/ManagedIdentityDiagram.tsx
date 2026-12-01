@@ -42,8 +42,8 @@ export function ManagedIdentityDiagram() {
           </marker>
         </defs>
 
-        {/* Done before: the digest calls the API. Not this chapter's business. */}
-        <Arrow kind="dim" from={[digest.x, digest.y - 45]} to={[api.x, api.y + 52]} />
+        {/* The digest calls the API: in use, like SQL. */}
+        <Arrow kind="done" from={[digest.x, digest.y - 45]} to={[api.x, api.y + 52]} />
 
         {/* Step 3: Azure, around the digest and its managed identity. */}
         {stage === 3 && (
@@ -83,7 +83,7 @@ export function ManagedIdentityDiagram() {
           </g>
         )}
 
-        <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
+        <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit />
         <g className="service hot"><Database x={sql.x} y={sql.y} /><text x={sql.x} y={sql.y + 9} textAnchor="middle">SQL</text></g>
         <Service x={entra.x} y={entra.y} lines={["Entra"]} lit />
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
