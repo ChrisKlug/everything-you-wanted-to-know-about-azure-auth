@@ -81,7 +81,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
           // The arrow goes straight up: an upright X crosses it cleanly.
           crossTurn={0}
           notes={[
-            { text: "username/", x: -50, y: 488, anchor: "middle" },
+            { text: "username", x: -50, y: 488, anchor: "middle" },
             { text: "password", x: -50, y: 525, anchor: "middle" },
           ]}
           labels={[

@@ -57,7 +57,7 @@ export function ManagedIdentityDiagram() {
         <Arrow kind="done" from={[digest.x - 122, digest.y]} to={[sql.x + 62, sql.y]} />
         {stage !== 3 ? (
           <>
-            <text className="arrow-label note" x={-30} y={408} textAnchor="middle">username/</text>
+            <text className="arrow-label note" x={-30} y={408} textAnchor="middle">username</text>
             <text className="arrow-label note" x={-30} y={445} textAnchor="middle">password</text>
           </>
         ) : (
