@@ -201,7 +201,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .fold-status.bad { background: var(--zure-red); color: #fff; }
 
 /* Chapter 5's diagram: the digest's secret, and Azure around the digest and its managed identity. */
-.key-icon circle, .key-icon line { fill: none; stroke: #d4af37; stroke-width: 6; stroke-linecap: round; }
+.key-icon circle, .key-icon line { fill: none; stroke: #d4af37; stroke-width: 7; stroke-linecap: round; }
 .azure-frame { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 10 8; }
 .azure-label { fill: var(--accent); font-size: 26px; font-weight: 700; }
 .mi-in { animation: label-in 0.5s ease-out both; }

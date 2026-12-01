@@ -74,8 +74,8 @@ export function ManagedIdentityDiagram() {
         {stage === 3 && <g className="mi-in"><Service x={identity.x} y={identity.y} lines={["Managed", "identity"]} lit /></g>}
 
         {/* The secret the digest holds: gone in step 3. */}
-        {stage !== 3 && <Key x={digest.x + 95} y={digest.y + 70} />}
-        {stage === 2 && <Cross x={digest.x + 107} y={digest.y + 70} />}
+        {stage !== 3 && <Key x={digest.x + 90} y={digest.y - 30} />}
+        {stage === 2 && <Cross x={digest.x + 99} y={digest.y - 30} size={12} />}
       </svg>
       <div className="button-row diagram-buttons">
         <button className={stage === 3 ? "big dark" : "primary big"} onClick={next}>{label}</button>
@@ -110,7 +110,7 @@ function Arrow({ kind, from, to }: { kind: "dim" | "done" | "hot"; from: [number
 // A key: a ring, a shaft, two teeth. Sits on the digest box's corner.
 function Key({ x, y }: { x: number; y: number }) {
   return (
-    <g className="key-icon" transform={`translate(${x} ${y}) scale(0.67)`}>
+    <g className="key-icon" transform={`translate(${x} ${y}) scale(0.5)`}>
       <circle cx={0} cy={0} r={14} />
       <line x1={14} y1={0} x2={52} y2={0} />
       <line x1={40} y1={0} x2={40} y2={12} />
@@ -120,8 +120,8 @@ function Key({ x, y }: { x: number; y: number }) {
 }
 
 // The red X, upright, like the other chapters' cross.
-function Cross({ x, y }: { x: number; y: number }) {
-  const d = 22;
+function Cross({ x, y, size = 22 }: { x: number; y: number; size?: number }) {
+  const d = size;
   return (
     <g className="blocked mi-in">
       <line x1={x - d} y1={y - d} x2={x + d} y2={y + d} />
