@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { Database } from "./Diagram";
 
 // Chapter 5's diagram, in three steps, one click each:
-//   1. What we have: the digest holds a secret (the key) and sends it to Entra with client_credentials.
+//   1. What we have: the digest holds a secret (the key): to Entra with client_credentials, and to SQL.
 //   2. What we'd like: no key, no client_credentials from the digest (crossed out).
 //   3. A managed identity: it lives next to the digest, in Azure. The digest asks it for a token (no secret), and it
 //      gets the access token from Entra itself. The digest never talks to Entra.
@@ -14,6 +15,9 @@ const digest = { x: 190, y: 420 };
 const identity = { x: 600, y: 420 };
 const entra = { x: 830, y: 140 };
 const api = { x: 190, y: 140 };
+// Left of the digest: the subscribers. The picture widens to the left for it.
+const sql = { x: -215, y: 420 };
+const left = -310;
 
 export function ManagedIdentityDiagram() {
   const [stage, setStage] = useState<Stage>(1);
@@ -22,7 +26,7 @@ export function ManagedIdentityDiagram() {
 
   return (
     <>
-      <svg className="service-diagram" viewBox="0 0 1000 580" role="img"
+      <svg className="service-diagram" viewBox={`${left} 0 ${1000 - left} 580`} role="img"
         aria-label={stage === 1 ? "The digest holds a secret and sends it to Entra"
           : stage === 2 ? "No secret in the digest, and no client credentials from it"
           : "In Azure, the digest asks its managed identity for a token, and the managed identity gets it from Entra"}>
@@ -44,10 +48,22 @@ export function ManagedIdentityDiagram() {
         {/* Step 3: Azure, around the digest and its managed identity. */}
         {stage === 3 && (
           <g className="mi-in">
-            <rect className="azure-frame" x={45} y={335} width={720} height={185} rx={8} />
-            <text className="azure-label" x={65} y={318}>Azure</text>
+            <rect className="azure-frame" x={left + 10} y={335} width={765 - left - 10} height={185} rx={8} />
+            <text className="azure-label" x={left + 30} y={318}>Azure</text>
           </g>
         )}
+
+        {/* The digest reads its subscribers: with a username and password, then (step 3) a token from the managed identity. */}
+        <Arrow kind="done" from={[digest.x - 122, digest.y]} to={[sql.x + 87, sql.y]} />
+        {stage !== 3 ? (
+          <>
+            <text className="arrow-label note" x={-30} y={408} textAnchor="middle">username/</text>
+            <text className="arrow-label note" x={-30} y={445} textAnchor="middle">password</text>
+          </>
+        ) : (
+          <text className="arrow-label appear step-1" x={-30} y={430} textAnchor="middle">token</text>
+        )}
+        {stage === 2 && <Cross x={-30} y={420} />}
 
         {/* Steps 1 and 2: the digest to Entra, with the secret. */}
         {stage !== 3 && (
@@ -69,6 +85,7 @@ export function ManagedIdentityDiagram() {
         )}
 
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
+        <g className="service hot"><Database x={sql.x} y={sql.y} /><text x={sql.x} y={sql.y + 9} textAnchor="middle">SQL</text></g>
         <Service x={entra.x} y={entra.y} lines={["Entra"]} lit />
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
         {stage === 3 && <g className="mi-in"><Service x={identity.x} y={identity.y} lines={["Managed", "identity"]} lit /></g>}

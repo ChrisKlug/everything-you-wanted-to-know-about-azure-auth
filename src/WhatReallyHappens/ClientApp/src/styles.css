@@ -149,11 +149,11 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* Chapter 2's service diagram, on the dark page. What this chapter is about is bright; the rest is dimmed. */
 .service-diagram { display: block; width: 100%; max-width: 1000px; margin: 0 auto; }
-.service rect { fill: var(--zure-grey-900); stroke-width: 2; }
+.service rect, .service path, .service ellipse { fill: var(--zure-grey-900); stroke-width: 2; }
 .service text { font-size: 26px; font-weight: 600; }
-.service.hot rect { stroke: var(--accent); }
+.service.hot rect, .service.hot path, .service.hot ellipse { stroke: var(--accent); }
 .service.hot text { fill: var(--text); }
-.service.dim rect { stroke: var(--line-dark); }
+.service.dim rect, .service.dim path, .service.dim ellipse { stroke: var(--line-dark); }
 .service.dim text { fill: var(--text-muted); opacity: 0.6; }
 .arrow { stroke-linecap: butt; }
 .arrow.hot { stroke: var(--accent); stroke-width: 6; }
@@ -205,3 +205,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .azure-frame { fill: none; stroke: var(--accent); stroke-width: 2; stroke-dasharray: 10 8; }
 .azure-label { fill: var(--accent); font-size: 26px; font-weight: 700; }
 .mi-in { animation: label-in 0.5s ease-out both; }
+
+/* A label that's always there: what an arrow carries today. */
+.arrow-label.note { font-family: var(--mono); font-size: 28px; }

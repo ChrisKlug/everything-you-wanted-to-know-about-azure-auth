@@ -4,15 +4,18 @@ import { useState } from "react";
 // at the bottom. Each chapter says which arrows are done (white), not yet (dimmed) and its own (Frozen Blue, with a red
 // cross until "What we need" shows how), and which labels answer it.
 
-// optional: only drawn when a chapter asks for it (the digest, from chapter 4).
-type Box = { x: number; y: number; label: string[]; optional?: boolean };
+// optional: only drawn when a chapter asks for it (the digest and its database, from chapter 4).
+type Box = { x: number; y: number; label: string[]; optional?: boolean; database?: boolean };
 const boxes: Record<string, Box> = {
   graph: { x: 500, y: 75, label: ["Microsoft", "Graph API"] },
   api: { x: 170, y: 290, label: ["Kick-Ass", "Calendar API"] },
   entra: { x: 830, y: 290, label: ["Entra"] },
   web: { x: 500, y: 500, label: ["Kick-Ass", "Calendar"] },
   digest: { x: 170, y: 500, label: ["Kick-Ass", "Calendar Digest"], optional: true },
+  // Left of the digest, outside the usual picture: the diagram widens to the left when it's there.
+  sql: { x: -235, y: 500, label: ["SQL"], optional: true, database: true },
 };
+const widenedLeft = -330;
 const boxWidth = 240;
 const boxHeight = 90;
 
@@ -20,7 +23,7 @@ export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number
 // step 1 and 2 come one after the other; step 3 comes in as the cross goes (timings in the CSS).
 export type DiagramLabel = { text: string; x: number; y: number; anchor: "start" | "middle" | "end"; step: 1 | 2 | 3 };
 
-export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, crossTurn = 42, labels }: {
+export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, crossTurn = 42, labels, notes = [] }: {
   ariaLabel: string;
   lit: string[];
   extra?: string[];
@@ -29,6 +32,8 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
   // Degrees the X is turned, so neither stroke runs along the arrow. 0 is an upright X (for a straight up or down arrow).
   crossTurn?: number;
   labels: DiagramLabel[];
+  // Labels that are always there (what an arrow carries today), not part of the "What we need" answer.
+  notes?: Omit<DiagramLabel, "step">[];
 }) {
   // hidden → shown (the slow sequence) → hiding (everything back at once, 0.5s) → hidden.
   const [state, setState] = useState<"hidden" | "shown" | "hiding">("hidden");
@@ -45,7 +50,7 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
 
   return (
     <>
-      <svg className="service-diagram" viewBox="0 0 1000 580" role="img" aria-label={ariaLabel}>
+      <svg className="service-diagram" viewBox={extra.includes("sql") ? `${widenedLeft} 0 ${1000 - widenedLeft} 580` : "0 0 1000 580"} role="img" aria-label={ariaLabel}>
         <defs>
           <marker id="arrow-dim" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head dim" />
@@ -67,11 +72,15 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
 
         {Object.entries(boxes).filter(([key, box]) => !box.optional || extra.includes(key)).map(([key, box]) => (
           <g key={key} className={lit.includes(key) ? "service hot" : "service dim"}>
-            <rect x={box.x - boxWidth / 2} y={box.y - boxHeight / 2} width={boxWidth} height={boxHeight} rx={4} />
+            {box.database ? <Database x={box.x} y={box.y} /> : <rect x={box.x - boxWidth / 2} y={box.y - boxHeight / 2} width={boxWidth} height={boxHeight} rx={4} />}
             {box.label.map((line, index) => (
               <text key={line} x={box.x} y={box.y + (index - (box.label.length - 1) / 2) * 30 + 9} textAnchor="middle">{line}</text>
             ))}
           </g>
+        ))}
+
+        {notes.map((note) => (
+          <text key={note.text} className="arrow-label note" x={note.x} y={note.y} textAnchor={note.anchor}>{note.text}</text>
         ))}
 
         {/* Labels last, on top of everything, with a halo in the page's colour so a line behind them doesn't cut them. */}
@@ -117,4 +126,19 @@ function crossStrokes(centre: { x: number; y: number }, turn: number) {
     const dy = Math.sin(radians) * 25.5;
     return [centre.x - dx, centre.y - dy, centre.x + dx, centre.y + dy];
   });
+}
+
+// A database: a cylinder, as wide as the text needs, as tall as a box.
+export const databaseWidth = 170;
+export function Database({ x, y }: { x: number; y: number }) {
+  const rx = databaseWidth / 2;
+  const ry = 16;
+  const top = y - boxHeight / 2 + ry;
+  const bottom = y + boxHeight / 2 - ry;
+  return (
+    <>
+      <path d={`M ${x - rx} ${top} L ${x - rx} ${bottom} A ${rx} ${ry} 0 0 0 ${x + rx} ${bottom} L ${x + rx} ${top}`} />
+      <ellipse cx={x} cy={top} rx={rx} ry={ry} />
+    </>
+  );
 }
