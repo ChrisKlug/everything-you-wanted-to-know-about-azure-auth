@@ -51,8 +51,8 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
   return (
     <>
       {/* Widened, it gets wider on the page too, so a box stays the same size as in the other chapters. */}
-      <svg className="service-diagram" viewBox={extra.includes("sql") ? `${widenedLeft} 0 ${1000 - widenedLeft} 580` : "0 0 1000 580"}
-        style={extra.includes("sql") ? { maxWidth: `${1000 - widenedLeft}px` } : undefined} role="img" aria-label={ariaLabel}>
+      <svg className={extra.includes("sql") ? "service-diagram wide" : "service-diagram"} viewBox={extra.includes("sql") ? `${widenedLeft} 0 ${1000 - widenedLeft} 580` : "0 0 1000 580"}
+        style={extra.includes("sql") ? wideDiagram(1000 - widenedLeft) : undefined} role="img" aria-label={ariaLabel}>
         <defs>
           <marker id="arrow-dim" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head dim" />
@@ -144,4 +144,10 @@ export function Database({ x, y }: { x: number; y: number }) {
       <ellipse cx={x} cy={top} rx={rx} ry={ry} />
     </>
   );
+}
+
+// A widened diagram: as wide as its units, out past the page's own width if the window has room, so a box is the same
+// size as in the other chapters.
+export function wideDiagram(units: number) {
+  return { width: `min(${units}px, calc(100vw - 2rem))` };
 }

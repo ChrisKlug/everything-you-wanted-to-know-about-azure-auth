@@ -208,3 +208,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* A label that's always there: what an arrow carries today. */
 .arrow-label.note { font-family: var(--mono); font-size: 28px; }
+
+/* Wider than the page: centred on it, out into the margins. */
+.service-diagram.wide { max-width: none; position: relative; left: 50%; transform: translateX(-50%); margin: 0; }

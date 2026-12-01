@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Database } from "./Diagram";
+import { Database, wideDiagram } from "./Diagram";
 
 // Chapter 5's diagram, in three steps, one click each:
 //   1. What we have: the digest holds a secret (the key): to Entra with client_credentials, and to SQL.
@@ -26,7 +26,7 @@ export function ManagedIdentityDiagram() {
 
   return (
     <>
-      <svg className="service-diagram" viewBox={`${left} 0 ${1000 - left} 580`} style={{ maxWidth: `${1000 - left}px` }} role="img"
+      <svg className="service-diagram wide" viewBox={`${left} 0 ${1000 - left} 580`} style={wideDiagram(1000 - left)} role="img"
         aria-label={stage === 1 ? "The digest holds a secret and sends it to Entra"
           : stage === 2 ? "No secret in the digest, and no client credentials from it"
           : "In Azure, the digest asks its managed identity for a token, and the managed identity gets it from Entra"}>
