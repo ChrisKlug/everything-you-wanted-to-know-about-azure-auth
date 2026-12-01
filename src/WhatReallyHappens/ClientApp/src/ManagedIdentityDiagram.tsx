@@ -53,10 +53,10 @@ export function ManagedIdentityDiagram() {
         {stage !== 3 && (
           <>
             <Arrow kind="done" from={[digest.x + 122, digest.y - 30]} to={[entra.x - 122, entra.y + 40]} />
-            <text className="arrow-label appear step-1" x={632} y={330} textAnchor="middle">client_credentials</text>
+            <text className="arrow-label appear step-1" x={490} y={305} textAnchor="middle">client_credentials</text>
           </>
         )}
-        {stage === 2 && <Cross x={632} y={320} />}
+        {stage === 2 && <Cross x={490} y={296} />}
 
         {/* Step 3: the digest asks the managed identity, the managed identity asks Entra. */}
         {stage === 3 && (
@@ -75,7 +75,7 @@ export function ManagedIdentityDiagram() {
 
         {/* The secret the digest holds: gone in step 3. */}
         {stage !== 3 && <Key x={digest.x + 95} y={digest.y + 70} />}
-        {stage === 2 && <Cross x={digest.x + 112} y={digest.y + 70} />}
+        {stage === 2 && <Cross x={digest.x + 107} y={digest.y + 70} />}
       </svg>
       <div className="button-row diagram-buttons">
         <button className={stage === 3 ? "big dark" : "primary big"} onClick={next}>{label}</button>
@@ -110,7 +110,7 @@ function Arrow({ kind, from, to }: { kind: "dim" | "done" | "hot"; from: [number
 // A key: a ring, a shaft, two teeth. Sits on the digest box's corner.
 function Key({ x, y }: { x: number; y: number }) {
   return (
-    <g className="key-icon" transform={`translate(${x} ${y})`}>
+    <g className="key-icon" transform={`translate(${x} ${y}) scale(0.67)`}>
       <circle cx={0} cy={0} r={14} />
       <line x1={14} y1={0} x2={52} y2={0} />
       <line x1={40} y1={0} x2={40} y2={12} />
