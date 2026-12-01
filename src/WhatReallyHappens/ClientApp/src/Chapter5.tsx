@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { UrlPanel } from "./Panels";
-import { ServiceDiagram } from "./Diagram";
+import { ManagedIdentityDiagram } from "./ManagedIdentityDiagram";
 import { digestRuns, isManagedIdentityRequest, RunResult, runWorked } from "./DigestRun";
 
 const digestSnippets = [
@@ -63,27 +63,7 @@ export function Chapter5({ onDone }: { onDone: () => void }) {
   return (
     <div className="chapter">
       <Section title="What we need to solve" newest={newest === "problem"}>
-        <ServiceDiagram
-          ariaLabel="Done before: everything else (dimmed). Not yet: the digest to Entra without a secret (highlighted)"
-          lit={["digest", "entra"]}
-          extra={["digest"]}
-          arrows={[
-            { kind: "dim", from: [580, 455], to: [712, 340] },
-            { kind: "dim", from: [500, 455], to: [500, 125] },
-            { kind: "dim", from: [420, 455], to: [292, 342] },
-            { kind: "dim", from: [292, 275], to: [708, 275] },
-            { kind: "dim", from: [250, 244], to: [376, 108] },
-            { kind: "dim", from: [170, 455], to: [170, 342] },
-            // This chapter: the digest gets its token without a secret.
-            { kind: "hot", from: [292, 470], to: [708, 325] },
-          ]}
-          cross={{ x: 380, y: 440 }}
-          labels={[
-            { text: "managed identity", x: 545, y: 372, anchor: "middle", step: 1 },
-            { text: "access_token - API", x: 545, y: 409, anchor: "middle", step: 2 },
-            { text: "no client_secret", x: 350, y: 418, anchor: "end", step: 3 },
-          ]}
-        />
+        <ManagedIdentityDiagram />
         {newest === "problem" && <button className="big next" onClick={() => setStep("run")}>Next: Running the digest</button>}
       </Section>
 
