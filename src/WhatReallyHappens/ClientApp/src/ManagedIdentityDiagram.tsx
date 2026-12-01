@@ -78,7 +78,6 @@ export function ManagedIdentityDiagram() {
         {stage === 3 && (
           <g className="mi-in">
             <Arrow kind="hot" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} />
-            <text className="arrow-label appear step-1" x={(digest.x + identity.x) / 2} y={digest.y - 16} textAnchor="middle">token?</text>
             <Arrow kind="done" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 60, entra.y + 52]} />
             <text className="arrow-label appear step-2" x={738} y={292} textAnchor="start">access_token</text>
           </g>
