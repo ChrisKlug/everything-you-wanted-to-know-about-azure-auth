@@ -13,9 +13,9 @@ const boxes: Record<string, Box> = {
   web: { x: 500, y: 500, label: ["Kick-Ass", "Calendar"] },
   digest: { x: 170, y: 500, label: ["Kick-Ass", "Calendar Digest"], optional: true },
   // Left of the digest, outside the usual picture: the diagram widens to the left when it's there.
-  sql: { x: -210, y: 500, label: ["SQL"], optional: true, database: true },
+  sql: { x: -100, y: 500, label: ["SQL"], optional: true, database: true },
 };
-const widenedLeft = -290;
+const widenedLeft = -180;
 const boxWidth = 240;
 const boxHeight = 90;
 

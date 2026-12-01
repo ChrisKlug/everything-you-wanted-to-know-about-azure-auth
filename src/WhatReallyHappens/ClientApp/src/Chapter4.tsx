@@ -73,7 +73,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             // The digest asks Entra for a token, as itself.
             { kind: "done", from: [292, 470], to: [708, 325] },
             // The digest reads its subscribers.
-            { kind: "done", from: [48, 500], to: [-148, 500] },
+            { kind: "done", from: [48, 500], to: [-38, 500] },
             // This chapter: the digest calls the API, with nobody signed in.
             { kind: "hot", from: [170, 455], to: [170, 342] },
           ]}
