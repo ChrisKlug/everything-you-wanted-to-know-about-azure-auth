@@ -68,7 +68,7 @@ export function ManagedIdentityDiagram() {
         {/* Steps 1 and 2: the digest to Entra, with the secret. */}
         {stage !== 3 && (
           <>
-            <Arrow kind="done" from={[digest.x + 122, digest.y - 30]} to={[entra.x - 122, entra.y + 40]} />
+            <Arrow kind="done" from={[digest.x + 122, digest.y - 30]} to={[entra.x - 122, entra.y + 40]} both />
             <text className="arrow-label appear step-1" x={490} y={305} textAnchor="middle">client_credentials</text>
           </>
         )}
@@ -77,8 +77,8 @@ export function ManagedIdentityDiagram() {
         {/* Step 3: the digest asks the managed identity, the managed identity asks Entra. */}
         {stage === 3 && (
           <g className="mi-in">
-            <Arrow kind="hot" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} />
-            <Arrow kind="done" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 60, entra.y + 52]} />
+            <Arrow kind="hot" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} both />
+            <Arrow kind="done" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 60, entra.y + 52]} both />
             <text className="arrow-label appear step-2" x={738} y={292} textAnchor="start">access_token</text>
           </g>
         )}
@@ -113,13 +113,15 @@ function Service({ x, y, lines, lit }: { x: number; y: number; lines: string[]; 
 
 const headLength = { dim: 7 * 3, done: 7 * 3, hot: 5 * 6 };
 
-function Arrow({ kind, from, to }: { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number] }) {
+// both: a request and its answer, like every arrow to Entra (a token comes back).
+function Arrow({ kind, from, to, both = false }: { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; both?: boolean }) {
   const [x1, y1] = from;
   const [x2, y2] = to;
   const shorten = headLength[kind] / Math.hypot(x2 - x1, y2 - y1);
   return (
-    <line className={`arrow ${kind}`} x1={x1} y1={y1} x2={x2 - (x2 - x1) * shorten} y2={y2 - (y2 - y1) * shorten}
-      markerEnd={`url(#mi-arrow-${kind})`} />
+    <line className={`arrow ${kind}`} x1={both ? x1 + (x2 - x1) * shorten : x1} y1={both ? y1 + (y2 - y1) * shorten : y1}
+      x2={x2 - (x2 - x1) * shorten} y2={y2 - (y2 - y1) * shorten}
+      markerEnd={`url(#mi-arrow-${kind})`} markerStart={both ? `url(#mi-arrow-${kind})` : undefined} />
   );
 }
 

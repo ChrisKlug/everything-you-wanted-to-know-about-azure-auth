@@ -2,7 +2,8 @@ import { useState } from "react";
 
 // The services, the same picture as the PPTX: Graph on top, the API to the left, Entra to the right, the calendar app
 // at the bottom. Each chapter says which arrows are done (white), not yet (dimmed) and its own (Frozen Blue, with a red
-// cross until "What we need" shows how), and which labels answer it.
+// cross until "What we need" shows how), and which labels answer it. Arrows to Entra point both ways: a request, and a
+// token back.
 
 // optional: only drawn when a chapter asks for it (the digest and its database, from chapter 4).
 type Box = { x: number; y: number; label: string[]; optional?: boolean; database?: boolean };
@@ -113,10 +114,19 @@ function Arrow({ kind, from, to }: DiagramArrow) {
   const [x2, y2] = to;
   const length = Math.hypot(x2 - x1, y2 - y1);
   const shorten = headLength[kind] / length;
+  // Entra answers: an arrow to Entra is a request and a response (a token back), so it points both ways.
+  const both = isEntra(to);
   return (
-    <line className={`arrow ${kind}`} x1={x1} y1={y1} x2={x2 - (x2 - x1) * shorten} y2={y2 - (y2 - y1) * shorten}
-      markerEnd={`url(#arrow-${kind})`} />
+    <line className={`arrow ${kind}`} x1={both ? x1 + (x2 - x1) * shorten : x1} y1={both ? y1 + (y2 - y1) * shorten : y1}
+      x2={x2 - (x2 - x1) * shorten} y2={y2 - (y2 - y1) * shorten}
+      markerEnd={`url(#arrow-${kind})`} markerStart={both ? `url(#arrow-${kind})` : undefined} />
   );
+}
+
+// Within a few units of the Entra box.
+function isEntra([x, y]: [number, number]): boolean {
+  const entra = boxes.entra;
+  return Math.abs(x - entra.x) <= boxWidth / 2 + 10 && Math.abs(y - entra.y) <= boxHeight / 2 + 10;
 }
 
 // The red cross's two strokes, worked out here rather than with an SVG rotate(): browsers don't agree on what a
