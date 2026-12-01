@@ -9,7 +9,11 @@ builder.AddServiceDefaults();
 builder.Services.AddHttpClient();
 builder.Services.AddGoogleLogin();
 
+// For the demo app (through the digest): the requests the token service makes, sent back when asked.
+builder.Services.AddDemoTrace();
+
 var app = builder.Build();
+app.UseDemoTrace();
 
 // The App Service managed identity protocol. The app asks for a token for a resource, as one of its managed identities.
 // Which managed identity: by client ID or by resource ID.

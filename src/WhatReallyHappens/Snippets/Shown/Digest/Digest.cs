@@ -50,3 +50,13 @@ using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar A
 request.Headers.Authorization = new("Bearer", apiToken);
 var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
 #endregion
+
+#region snippet: Chapter 5: managed identity, Azure.Identity
+// Chapter 4's ClientSecretCredential, swapped for the managed identity. Nothing secret in config, only which identity:
+// the platform hands out its tokens (IDENTITY_ENDPOINT and IDENTITY_HEADER, set by App Service).
+var credential = new **ManagedIdentityCredential**(
+    ManagedIdentityId.FromUserAssignedClientId(configuration["Entra:ManagedIdentityClientId"])
+);
+
+var apiToken = await credential.GetTokenAsync(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
+#endregion

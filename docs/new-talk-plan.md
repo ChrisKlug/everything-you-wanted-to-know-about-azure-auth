@@ -131,18 +131,9 @@ Managed identity moved to chapter 5.
 
 **Point:** no secret in config. A managed identity gets its tokens from the platform. On a laptop, the token service plays the platform, and a federated credential makes it trustworthy.
 
-Steps:
-1. Beat: "no credentials in config".
-2. Set the digest credential mode to **Managed identity**. Show the different code (`ManagedIdentityCredential`, SQL without a password). Run: AADSTS501051, the identity has no app role.
-3. **Live, important:** assign the app role to the managed identity with `az` (the portal can't). Hammerspoon Cmd+Opt+P. Setup must not do it. Run again: it works.
-4. How managed identities work: `CREATE USER [x] FROM EXTERNAL PROVIDER`.
-5. Screenshot of Kudu showing `IDENTITY_ENDPOINT` and `IDENTITY_HEADER` in App Service, next to the same variables in Aspire.
-6. Aspire logs: `GET /msi/token`, then "get Google ID token".
-7. Decode the Google token: `iss`, `sub`, `aud`.
-8. Show the token service's `client_credentials` request to Entra, with `client_assertion` = the Google token.
-9. End in the portal on the managed identity's federated credential. One switch.
+Built 2026-12-01. The step-by-step is in Runsheet.md. In short: "no secrets in config" in the dashboard; the diagram; where the managed identity lives (Azure portal, and Entra's Enterprise applications with the Managed Identities filter, no app registration); mode **Managed identity**, code tabs (ManagedIdentityCredential, SQL without a password and `FROM EXTERNAL PROVIDER`); run: AADSTS501051; try to give it the role in the portals (no API permissions, Users and groups only takes users, Azure RBAC is a different "role"); the `az` call live (Cmd+Opt+P, never in setup); run again: it works; how: Kudu's `IDENTITY_ENDPOINT`/`IDENTITY_HEADER`, the token service's request to Entra with the Google ID token as `client_assertion` (decoded in the demo app), and the federated credential in the portal.
 
-On screen: **(inferred)** mostly the Aspire dashboard and logs, with the demo app decoding the Google token.
+The token service sends back its Entra request in `X-Demo-Trace` (through the digest), like the API. The Google refresh request is left out (its refresh token).
 
 ## Chapter 6: Cross-tenant, the web app
 

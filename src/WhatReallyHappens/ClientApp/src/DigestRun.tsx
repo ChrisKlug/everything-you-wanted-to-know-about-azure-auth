@@ -1,0 +1,116 @@
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { TraceEntry } from "./bff";
+import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
+import { Tokens } from "./Tokens";
+import { decode } from "./jwt";
+
+// A run of the digest, as chapters 4 and 5 show it: what the digest did, and below each call what the service it
+// called did (the API, the token service playing the platform).
+
+// One run of the digest: what it did, and how it ended. Its call to the API is followed by what the API did (the API's
+// own client credentials request, and its call to Graph).
+export type DigestRun = { inside: TraceEntry[]; end: TraceEntry };
+
+export function digestRuns(entries: TraceEntry[]): DigestRun[] {
+  const runs: DigestRun[] = [];
+  let inside: TraceEntry[] = [];
+  for (const entry of entries) {
+    if (entry.kind === "inside-digest") inside.push(entry);
+    else if (entry.kind === "digest-run") {
+      runs.push({ inside, end: entry });
+      inside = [];
+    }
+  }
+  return runs;
+}
+
+export const isTokenRequest = (entry: TraceEntry) => entry.url.endsWith("/oauth2/v2.0/token");
+
+// Done when the run sent its mail and nothing on the way said no: not Entra, not the API, not Graph behind it.
+export function runWorked(run?: DigestRun): boolean {
+  return !!run && run.end.status === 200 && run.inside.some((entry) => !isTokenRequest(entry) && !isManagedIdentityRequest(entry))
+    && run.inside.every((entry) => (entry.status ?? 0) < 400);
+}
+
+// The digest asking "the platform" (the token service) for its managed identity's token.
+export const isManagedIdentityRequest = (entry: TraceEntry) => new URL(entry.url, "https://x").pathname.endsWith("/msi/token");
+
+// What the digest did, request by request. A failure shows on the request that failed (Graph's 403 on "The API calls Graph"). Each request and token folds. The first request (the
+// digest's token) starts open; the rest, and every token, start folded, to open one at a time while talking about it.
+export function RunResult({ run }: { run: DigestRun }) {
+  return (
+    <ScrollHere>
+      {run.inside.map((entry, index) => <DigestRequest key={entry.id} entry={entry} folded={index > 0} />)}
+    </ScrollHere>
+  );
+}
+
+function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }) {
+  const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
+  let issued: string | null = null;
+  try {
+    const token = JSON.parse(entry.responseBody ?? "{}").access_token;
+    if (typeof token === "string") issued = token;
+  } catch {
+    // Not JSON: nothing issued.
+  }
+
+  // The managed identity's own credential, locally: the Google ID token (chapter 5).
+  const assertion = entry.requestBody ? new URLSearchParams(entry.requestBody).get("client_assertion") : null;
+
+  const request = (
+    <>
+      <UrlPanel method={entry.method} url={entry.url} important={["resource", "client_id"]}
+        extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token {tokenFor(bearer)}</span></span>} />
+      {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "client_secret", "client_assertion", "scope"]} />}
+      <Status code={entry.status ?? 0} />
+      {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description", "detail"]} />}
+    </>
+  );
+  const name = issued && `access_token (${tokenFor(issued)})`;
+
+  return (
+    <div className="inside-request">
+      <Fold title={entry.title} status={entry.status} startOpen={!folded}>{request}</Fold>
+      {assertion && (
+        <Fold title="client_assertion (Google ID token)">
+          <Tokens tokens={[{ name: "client_assertion", raw: assertion }]} decoded untitled />
+        </Fold>
+      )}
+      {issued && name && (
+        <Fold title={name}>
+          <Tokens tokens={[{ name, raw: issued }]} decoded untitled />
+        </Fold>
+      )}
+    </div>
+  );
+}
+
+// A heading that opens and folds what's under it. Folded to start with, unless startOpen.
+function Fold({ title, status, startOpen = false, children }: { title: string; status?: number | null; startOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(startOpen);
+  return (
+    <div className="fold-block">
+      <button className="panel-title fold-title" onClick={() => setOpen(!open)} aria-expanded={open}>
+        {title}
+        {status != null && <span className={status < 400 ? "fold-status ok" : "fold-status bad"}>{status}</span>}
+      </button>
+      {open && children}
+    </div>
+  );
+}
+
+// A result that just arrived: scrolled into view once, when it first shows up.
+function ScrollHere({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, []);
+  return <div ref={ref} className="step-anchor">{children}</div>;
+}
+
+// Which access token it is, by its aud: Graph's (the API's own, inside the API), or the API's (the digest's).
+function tokenFor(token: string): string {
+  const aud = decode(token)?.payload.aud;
+  return aud === "00000003-0000-0000-c000-000000000000" || aud === "https://graph.microsoft.com" ? "for Graph" : "for the API";
+}

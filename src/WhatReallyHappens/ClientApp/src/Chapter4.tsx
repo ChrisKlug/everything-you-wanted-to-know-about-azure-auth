@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
-import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
-import { Tokens } from "./Tokens";
-import { decode } from "./jwt";
+import { UrlPanel } from "./Panels";
+import { digestRuns, RunResult, runWorked } from "./DigestRun";
 import { ServiceDiagram } from "./Diagram";
 import { SnippetView } from "./SnippetViewer";
 
@@ -12,25 +11,6 @@ const digestSnippets = [
   { label: "Azure.Identity", name: "Chapter 4: client credentials, Azure.Identity" },
   { label: "Microsoft.Identity.Web", name: "Chapter 4: client credentials, Microsoft.Identity.Web" },
 ];
-
-// One run of the digest: what it did, and how it ended. Its call to the API is followed by what the API did (the API's
-// own client credentials request, and its call to Graph).
-type DigestRun = { inside: TraceEntry[]; end: TraceEntry };
-
-function digestRuns(entries: TraceEntry[]): DigestRun[] {
-  const runs: DigestRun[] = [];
-  let inside: TraceEntry[] = [];
-  for (const entry of entries) {
-    if (entry.kind === "inside-digest") inside.push(entry);
-    else if (entry.kind === "digest-run") {
-      runs.push({ inside, end: entry });
-      inside = [];
-    }
-  }
-  return runs;
-}
-
-const isTokenRequest = (entry: TraceEntry) => entry.url.endsWith("/oauth2/v2.0/token");
 
 type Step = "problem" | "expects" | "run";
 
@@ -51,12 +31,8 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
   const runs = digestRuns(entries ?? []);
   const latest = runs[runs.length - 1];
 
-  // Done when the run sent its mail and nothing on the way said no: not Entra, not the API, not Graph behind it.
-  const worked = (run?: DigestRun) =>
-    !!run && run.end.status === 200 && run.inside.some((entry) => !isTokenRequest(entry))
-    && run.inside.every((entry) => (entry.status ?? 0) < 400);
   useEffect(() => {
-    if (worked(latest)) onDone();
+    if (runWorked(latest)) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries]);
 
@@ -130,76 +106,4 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
       )}
     </div>
   );
-}
-
-// What the digest did, request by request. A failure shows on the request that failed (Graph's 403 on "The API calls Graph"). Each request and token folds. The first request (the
-// digest's token) starts open; the rest, and every token, start folded, to open one at a time while talking about it.
-function RunResult({ run }: { run: DigestRun }) {
-  return (
-    <ScrollHere>
-      {run.inside.map((entry, index) => <DigestRequest key={entry.id} entry={entry} folded={index > 0} />)}
-    </ScrollHere>
-  );
-}
-
-function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }) {
-  const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
-  let issued: string | null = null;
-  try {
-    const token = JSON.parse(entry.responseBody ?? "{}").access_token;
-    if (typeof token === "string") issued = token;
-  } catch {
-    // Not JSON: nothing issued.
-  }
-
-  const request = (
-    <>
-      <UrlPanel method={entry.method} url={entry.url}
-        extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token {tokenFor(bearer)}</span></span>} />
-      {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "client_secret", "scope"]} />}
-      <Status code={entry.status ?? 0} />
-      {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description", "detail"]} />}
-    </>
-  );
-  const name = issued && `access_token (${tokenFor(issued)})`;
-
-  return (
-    <div className="inside-request">
-      <Fold title={entry.title} status={entry.status} startOpen={!folded}>{request}</Fold>
-      {issued && name && (
-        <Fold title={name}>
-          <Tokens tokens={[{ name, raw: issued }]} decoded untitled />
-        </Fold>
-      )}
-    </div>
-  );
-}
-
-// A heading that opens and folds what's under it. Folded to start with, unless startOpen.
-function Fold({ title, status, startOpen = false, children }: { title: string; status?: number | null; startOpen?: boolean; children: ReactNode }) {
-  const [open, setOpen] = useState(startOpen);
-  return (
-    <div className="fold-block">
-      <button className="panel-title fold-title" onClick={() => setOpen(!open)} aria-expanded={open}>
-        {title}
-        {status != null && <span className={status < 400 ? "fold-status ok" : "fold-status bad"}>{status}</span>}
-      </button>
-      {open && children}
-    </div>
-  );
-}
-
-// A result that just arrived: scrolled into view once, when it first shows up.
-function ScrollHere({ children }: { children: ReactNode }) {
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    ref.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, []);
-  return <div ref={ref} className="step-anchor">{children}</div>;
-}
-
-// Which access token it is, by its aud: Graph's (the API's own, inside the API), or the API's (the digest's).
-function tokenFor(token: string): string {
-  const aud = decode(token)?.payload.aud;
-  return aud === "00000003-0000-0000-c000-000000000000" || aud === "https://graph.microsoft.com" ? "for Graph" : "for the API";
 }
