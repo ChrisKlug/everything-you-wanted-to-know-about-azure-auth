@@ -74,8 +74,8 @@ export function ManagedIdentityDiagram() {
         {stage === 3 && <g className="mi-in"><Service x={identity.x} y={identity.y} lines={["Managed", "identity"]} lit /></g>}
 
         {/* The secret the digest holds: gone in step 3. */}
-        {stage !== 3 && <Key x={digest.x + 90} y={digest.y - 30} />}
-        {stage === 2 && <Cross x={digest.x + 99} y={digest.y - 30} size={12} />}
+        {stage !== 3 && <Key x={digest.x + 85} y={digest.y - 30} />}
+        {stage === 2 && <Cross x={digest.x + 94} y={digest.y - 30} size={12} />}
       </svg>
       <div className="button-row diagram-buttons">
         <button className={stage === 3 ? "big dark" : "primary big"} onClick={next}>{label}</button>
