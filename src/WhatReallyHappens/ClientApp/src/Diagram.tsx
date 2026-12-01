@@ -13,9 +13,9 @@ const boxes: Record<string, Box> = {
   web: { x: 500, y: 500, label: ["Kick-Ass", "Calendar"] },
   digest: { x: 170, y: 500, label: ["Kick-Ass", "Calendar Digest"], optional: true },
   // Left of the digest, outside the usual picture: the diagram widens to the left when it's there.
-  sql: { x: -235, y: 500, label: ["SQL"], optional: true, database: true },
+  sql: { x: -210, y: 500, label: ["SQL"], optional: true, database: true },
 };
-const widenedLeft = -330;
+const widenedLeft = -290;
 const boxWidth = 240;
 const boxHeight = 90;
 
@@ -50,7 +50,9 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
 
   return (
     <>
-      <svg className="service-diagram" viewBox={extra.includes("sql") ? `${widenedLeft} 0 ${1000 - widenedLeft} 580` : "0 0 1000 580"} role="img" aria-label={ariaLabel}>
+      {/* Widened, it gets wider on the page too, so a box stays the same size as in the other chapters. */}
+      <svg className="service-diagram" viewBox={extra.includes("sql") ? `${widenedLeft} 0 ${1000 - widenedLeft} 580` : "0 0 1000 580"}
+        style={extra.includes("sql") ? { maxWidth: `${1000 - widenedLeft}px` } : undefined} role="img" aria-label={ariaLabel}>
         <defs>
           <marker id="arrow-dim" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head dim" />
@@ -128,13 +130,14 @@ function crossStrokes(centre: { x: number; y: number }, turn: number) {
   });
 }
 
-// A database: a cylinder, as wide as the text needs, as tall as a box.
-export const databaseWidth = 170;
+// A database: a narrow, tall cylinder.
+export const databaseWidth = 120;
+const databaseHeight = 130;
 export function Database({ x, y }: { x: number; y: number }) {
   const rx = databaseWidth / 2;
-  const ry = 16;
-  const top = y - boxHeight / 2 + ry;
-  const bottom = y + boxHeight / 2 - ry;
+  const ry = 14;
+  const top = y - databaseHeight / 2 + ry;
+  const bottom = y + databaseHeight / 2 - ry;
   return (
     <>
       <path d={`M ${x - rx} ${top} L ${x - rx} ${bottom} A ${rx} ${ry} 0 0 0 ${x + rx} ${bottom} L ${x + rx} ${top}`} />

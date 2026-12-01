@@ -16,8 +16,8 @@ const identity = { x: 600, y: 420 };
 const entra = { x: 830, y: 140 };
 const api = { x: 190, y: 140 };
 // Left of the digest: the subscribers. The picture widens to the left for it.
-const sql = { x: -215, y: 420 };
-const left = -310;
+const sql = { x: -190, y: 420 };
+const left = -270;
 
 export function ManagedIdentityDiagram() {
   const [stage, setStage] = useState<Stage>(1);
@@ -26,7 +26,7 @@ export function ManagedIdentityDiagram() {
 
   return (
     <>
-      <svg className="service-diagram" viewBox={`${left} 0 ${1000 - left} 580`} role="img"
+      <svg className="service-diagram" viewBox={`${left} 0 ${1000 - left} 580`} style={{ maxWidth: `${1000 - left}px` }} role="img"
         aria-label={stage === 1 ? "The digest holds a secret and sends it to Entra"
           : stage === 2 ? "No secret in the digest, and no client credentials from it"
           : "In Azure, the digest asks its managed identity for a token, and the managed identity gets it from Entra"}>
@@ -54,7 +54,7 @@ export function ManagedIdentityDiagram() {
         )}
 
         {/* The digest reads its subscribers: with a username and password, then (step 3) a token from the managed identity. */}
-        <Arrow kind="done" from={[digest.x - 122, digest.y]} to={[sql.x + 87, sql.y]} />
+        <Arrow kind="done" from={[digest.x - 122, digest.y]} to={[sql.x + 62, sql.y]} />
         {stage !== 3 ? (
           <>
             <text className="arrow-label note" x={-30} y={408} textAnchor="middle">username/</text>
