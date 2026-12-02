@@ -65,6 +65,9 @@ app.MapGet("/msi/token", async (string resource, string? client_id, string? mi_r
         return Results.Json(new { error = "invalid_request", error_description = "Locally, only client_id picks a managed identity for this resource." }, statusCode: 400);
     }
 
+    // Every time, so there's always one to copy from the log (chapter 6): what goes to Entra as the credential.
+    logger.LogInformation("client_assertion for {ClientId}: {Token}", client_id, googleIdToken);
+
     var tokenEndpoint = $"https://login.microsoftonline.com/{configuration["Entra:TenantId"]}/oauth2/v2.0/token";
     using var response = await httpClientFactory.CreateClient().PostAsync(tokenEndpoint, new FormUrlEncodedContent(new Dictionary<string, string>
     {

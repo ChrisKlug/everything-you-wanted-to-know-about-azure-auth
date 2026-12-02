@@ -45,7 +45,7 @@ export function RunResult({ run }: { run: DigestRun }) {
   );
 }
 
-function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }) {
+export function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
   let issued: string | null = null;
   try {

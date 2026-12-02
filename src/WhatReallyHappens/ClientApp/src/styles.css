@@ -226,3 +226,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 /* ...and on the laptop, the token service plays it: another look again. */
 .token-service .service rect { fill: #33350f; stroke: var(--zure-yellow); }
 .token-service .service text { fill: var(--zure-yellow); }
+
+/* Chapter 6: the token pasted from the log. White, like the other panels. */
+.token-input { display: block; width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 0.85rem; background: #fff; color: var(--ink); border: none; border-left: 6px solid var(--accent); border-radius: var(--radius); padding: 0.8rem 1rem; margin: 0 0 1rem; resize: vertical; word-break: break-all; }
