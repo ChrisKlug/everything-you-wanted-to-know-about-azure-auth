@@ -2,22 +2,26 @@
 // way you'd write it yourself.
 
 #region snippet: Chapter 5: SQL without a password
-// Chapter 4: the digest's registration, with its client secret. A secret in config, again.
-//
-//   Authentication = SqlAuthenticationMethod.ActiveDirectoryServicePrincipal,
-//   UserID = configuration["Entra:ClientId"],
-//   Password = configuration["Entra:ClientSecret"],
+// Before (chapter 4): the digest's registration, with its client secret as the password.
+var connectionString = new SqlConnectionStringBuilder
+{
+    DataSource = "kickassdev-calendar.database.windows.net",
+    InitialCatalog = "kickass-calendar",
+    Authentication = SqlAuthenticationMethod.ActiveDirectoryServicePrincipal,
+    UserID = builder.Configuration["Entra:ClientId"],
+    Password = builder.Configuration["Entra:ClientSecret"],
+}.ConnectionString;
 
-// The managed identity: no password. SqlClient gets the token from the platform, like Azure.Identity does.
-builder.Services.AddScoped(_ => new SqlConnection(new SqlConnectionStringBuilder
+// After: the managed identity. No password: SqlClient gets a token from the platform.
+var connectionString = new SqlConnectionStringBuilder
 {
     DataSource = "kickassdev-calendar.database.windows.net",
     InitialCatalog = "kickass-calendar",
     Authentication = SqlAuthenticationMethod.**ActiveDirectoryManagedIdentity**,
     UserID = builder.Configuration["Entra:ManagedIdentityClientId"],
-}.ConnectionString));
+}.ConnectionString;
 
-// In the database, once, as an Entra admin (setup has already run it). The name is the managed identity's:
+// In the database, once, as an Entra admin (setup has already run it):
 //
 //   CREATE USER [kickass-calendar-digest] **FROM EXTERNAL PROVIDER**;
 //   ALTER ROLE db_datareader ADD MEMBER [kickass-calendar-digest];
