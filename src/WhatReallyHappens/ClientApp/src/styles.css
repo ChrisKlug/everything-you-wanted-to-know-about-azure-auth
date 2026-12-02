@@ -213,4 +213,4 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .service-diagram.wide { max-width: none; position: relative; left: 50%; transform: translateX(-50%); margin: 0; }
 
 /* A line marked //! in a snippet. */
-.code-panel .line.highlighted { display: inline-block; width: 100%; background: #fff4b8; }
+.code-panel .line.highlighted { display: inline-block; width: 100%; background: var(--zure-blue-light); }
