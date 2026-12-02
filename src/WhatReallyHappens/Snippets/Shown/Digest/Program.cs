@@ -18,7 +18,7 @@ var connectionString = new SqlConnectionStringBuilder
 {
     DataSource = "kickassdev-calendar.database.windows.net",
     InitialCatalog = "kickass-calendar",
-    Authentication = SqlAuthenticationMethod.**ActiveDirectoryManagedIdentity**,
+    Authentication = SqlAuthenticationMethod.ActiveDirectoryManagedIdentity, //!
     UserID = builder.Configuration["Entra:ManagedIdentityClientId"], //!
 }.ConnectionString;
 
