@@ -223,3 +223,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 /* Chapter 6: the managed identity turns out to be an Azure service. A filled box, so the change is noticed. */
 .platform .service rect { fill: var(--zure-blue-dark); stroke: var(--accent); }
 .platform .service text { fill: #fff; }
+/* ...and on the laptop, the token service plays it: another look again. */
+.token-service .service rect { fill: #33350f; stroke: var(--zure-yellow); }
+.token-service .service text { fill: var(--zure-yellow); }
