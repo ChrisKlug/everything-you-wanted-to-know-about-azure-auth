@@ -57,7 +57,7 @@ export function PlatformDiagram() {
         <Arrow kind={stage === 3 ? "hot" : "done"} from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
         {/* Step 3: the token service has to authenticate to Entra. With what? */}
         {stage === 3 && <g className="blocked mi-in">
-          {[45 + 30, 135 + 30].map((degrees) => {
+          {[45 + 15, 135 + 15].map((degrees) => {
             const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
             const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
             return <line key={degrees} x1={entraCross.x - dx} y1={entraCross.y - dy} x2={entraCross.x + dx} y2={entraCross.y + dy} />;
