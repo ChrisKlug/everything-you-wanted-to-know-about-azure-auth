@@ -10,14 +10,14 @@ import { Database, wideDiagram } from "./Diagram";
 
 type Stage = 1 | 2 | 3;
 
-const box = { width: 240, height: 90 };
-const digest = { x: 190, y: 420 };
-const identity = { x: 600, y: 420 };
-const entra = { x: 830, y: 140 };
-const api = { x: 190, y: 140 };
+export const box = { width: 240, height: 90 };
+export const digest = { x: 190, y: 420 };
+export const identity = { x: 600, y: 420 };
+export const entra = { x: 830, y: 140 };
+export const api = { x: 190, y: 140 };
 // Left of the digest: the subscribers. The picture widens to the left for it.
-const sql = { x: -190, y: 420 };
-const left = -305;
+export const sql = { x: -190, y: 420 };
+export const left = -305;
 
 export function ManagedIdentityDiagram() {
   const [stage, setStage] = useState<Stage>(1);
@@ -102,7 +102,7 @@ export function ManagedIdentityDiagram() {
   );
 }
 
-function Service({ x, y, lines, lit }: { x: number; y: number; lines: string[]; lit: boolean }) {
+export function Service({ x, y, lines, lit }: { x: number; y: number; lines: string[]; lit: boolean }) {
   return (
     <g className={lit ? "service hot" : "service dim"}>
       <rect x={x - box.width / 2} y={y - box.height / 2} width={box.width} height={box.height} rx={4} />
@@ -116,7 +116,7 @@ function Service({ x, y, lines, lit }: { x: number; y: number; lines: string[]; 
 const headLength = { dim: 7 * 3, done: 7 * 3, hot: 5 * 6 };
 
 // both: a request and its answer, like every arrow to Entra (a token comes back).
-function Arrow({ kind, from, to, both = false }: { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; both?: boolean }) {
+export function Arrow({ kind, from, to, both = false }: { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; both?: boolean }) {
   const [x1, y1] = from;
   const [x2, y2] = to;
   const shorten = headLength[kind] / Math.hypot(x2 - x1, y2 - y1);
@@ -140,7 +140,7 @@ function Key({ x, y }: { x: number; y: number }) {
 }
 
 // The red X, upright, like the other chapters' cross.
-function Cross({ x, y, size = 22 }: { x: number; y: number; size?: number }) {
+export function Cross({ x, y, size = 22 }: { x: number; y: number; size?: number }) {
   const d = size;
   return (
     <g className="blocked mi-in">
