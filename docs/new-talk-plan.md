@@ -127,13 +127,19 @@ The digest sends back the requests it made in `X-Demo-Trace`, like the API. Demo
 
 Managed identity moved to chapter 5.
 
-## Chapter 5: Managed identity, and "it doesn't really work locally"
+## Chapter 5: Managed identity
 
-**Point:** no secret in config. A managed identity gets its tokens from the platform. On a laptop, the token service plays the platform, and a federated credential makes it trustworthy.
+**Point:** no secret in config. A user-assigned managed identity gets its tokens from the platform, and it needs the API's app role too (only the CLI can give it).
 
-Built 2026-12-01. The step-by-step is in Runsheet.md. In short: "no secrets in config" in the dashboard; the diagram; where the managed identity lives (Azure portal, and Entra's Enterprise applications with the Managed Identities filter, no app registration); mode **Managed identity**, code tabs (ManagedIdentityCredential, SQL without a password and `FROM EXTERNAL PROVIDER`); run: AADSTS501051; try to give it the role in the portals (no API permissions, Users and groups only takes users, Azure RBAC is a different "role"); the `az` call live (Cmd+Opt+P, never in setup); run again: it works; how: Kudu's `IDENTITY_ENDPOINT`/`IDENTITY_HEADER`, the token service's request to Entra with the Google ID token as `client_assertion` (decoded in the demo app), and the federated credential in the portal.
+Built 2026-12-01, split 2026-12-02. The step-by-step is in Runsheet.md: the three-step diagram (key, crossed out, managed identity in Azure, with SQL); where the managed identity lives; mode **Managed identity** with Before/After code tabs; run: AADSTS501051; try to give it the role in the portals; the `az` call live; run again.
 
-The token service sends back its Entra request in `X-Demo-Trace` (through the digest), like the API. The Google refresh request is left out (its refresh token).
+## Chapter 6: How managed identities work, and how the laptop fakes it
+
+**Point:** the platform gets the managed identity's token from Entra. On a laptop, the token service plays the platform, and a federated credential makes it trustworthy.
+
+Split out of chapter 5 on 2026-12-02. Not built yet. Draft in Runsheet.md. The token service already sends back its Entra request (the Google ID token as `client_assertion`); chapter 5 hides it.
+
+**Renumbered 2026-12-02:** the cross-tenant chapters below are now 7 (web app) and 8 (digest). Older notes in this file and in code comments may still say 6 and 7.
 
 ## Chapter 6: Cross-tenant, the web app
 
