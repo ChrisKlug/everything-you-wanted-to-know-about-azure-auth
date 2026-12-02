@@ -49,8 +49,12 @@ export function PlatformDiagram() {
         {/* This chapter: the managed identity to Entra. With what? */}
         <Arrow kind="hot" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 60, entra.y + 52]} both />
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
-          <line x1={cross.x - 22} y1={cross.y - 22} x2={cross.x + 22} y2={cross.y + 22} />
-          <line x1={cross.x - 22} y1={cross.y + 22} x2={cross.x + 22} y2={cross.y - 22} />
+          {/* Turned 42° to the right, like chapters 2 and 3, so neither stroke runs along the arrow. */}
+          {[45 + 42, 135 + 42].map((degrees) => {
+            const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
+            const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
+            return <line key={degrees} x1={cross.x - dx} y1={cross.y - dy} x2={cross.x + dx} y2={cross.y + dy} />;
+          })}
         </g>
 
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
