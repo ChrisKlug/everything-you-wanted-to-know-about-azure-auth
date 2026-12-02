@@ -15,17 +15,16 @@ export function SnippetView({ name }: { name: string }) {
         // **Name** in a snippet is shown bold, without the stars: for pointing at a few words, in code or in a comment.
         // The stars go before highlighting (Shiki would split them from the name), and the words get a decoration.
         // A line ending in //! is highlighted, without the marker: for pointing at whole lines (the config values).
+        // Only the line's text is highlighted, not its indentation or the rest of the row, like the important values elsewhere.
         const { code: unmarked, lines } = lineMarkers(snippet.code);
         const { code, bold } = boldMarkers(unmarked);
         const highlighted = await codeToHtml(code, {
           lang: "csharp",
           theme: "light-plus",
-          decorations: bold.map(([start, end]) => ({ start, end, properties: { class: "snippet-bold" } })),
-          transformers: [{
-            line(node, line) {
-              if (lines.has(line)) this.addClassToHast(node, "highlighted");
-            },
-          }],
+          decorations: [
+            ...bold.map(([start, end]) => ({ start, end, properties: { class: "snippet-bold" } })),
+            ...lineRanges(code, lines).map(([start, end]) => ({ start, end, properties: { class: "snippet-highlight" } })),
+          ],
         });
         if (!stopped) {
           setFile(snippet.file);
@@ -70,4 +69,19 @@ function lineMarkers(source: string): { code: string; lines: Set<number> } {
     return line.replace(/\s*\/\/!\s*$/, "");
   }).join("\n");
   return { code, lines };
+}
+
+// Where the text of each of these lines (counted from 1) starts and ends in the code, without the indentation.
+function lineRanges(code: string, lines: Set<number>): [number, number][] {
+  const ranges: [number, number][] = [];
+  let offset = 0;
+  code.split("\n").forEach((line, index) => {
+    const text = line.trim();
+    if (lines.has(index + 1) && text.length > 0) {
+      const start = offset + line.indexOf(text);
+      ranges.push([start, start + text.length]);
+    }
+    offset += line.length + 1;
+  });
+  return ranges;
 }
