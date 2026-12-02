@@ -17,7 +17,7 @@ const entra = { x: 830, y: 140 };
 const api = { x: 190, y: 140 };
 // Left of the digest: the subscribers. The picture widens to the left for it.
 const sql = { x: -190, y: 420 };
-const left = -270;
+const left = -305;
 
 export function ManagedIdentityDiagram() {
   const [stage, setStage] = useState<Stage>(1);
