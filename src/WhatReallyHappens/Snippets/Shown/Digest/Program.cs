@@ -2,14 +2,13 @@
 // way you'd write it yourself.
 
 #region snippet: Chapter 5: SQL, before
-// The digest's registration, with its client secret as the password.
+// A SQL login: a username and a password in config.
 var connectionString = new SqlConnectionStringBuilder
 {
     DataSource = "kickassdev-calendar.database.windows.net",
     InitialCatalog = "kickass-calendar",
-    Authentication = SqlAuthenticationMethod.ActiveDirectoryServicePrincipal,
-    UserID = builder.Configuration["Entra:ClientId"], //!
-    Password = builder.Configuration["Entra:ClientSecret"], //!
+    UserID = builder.Configuration["Sql:UserName"], //!
+    Password = builder.Configuration["Sql:Password"], //!
 }.ConnectionString;
 #endregion
 
