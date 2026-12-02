@@ -39,7 +39,7 @@ public sealed class ClientSecretDigestCredential(IConfiguration configuration, I
         configuration["Entra:TenantId"], configuration["Entra:ClientId"], configuration["Entra:ClientSecret"],
         DigestCredentialDefaults.Options(httpClientFactory, new ClientSecretCredentialOptions { DisableInstanceDiscovery = true }));
 
-    // SQL with a username and password: a contained database user (CREATE USER [digest] WITH PASSWORD = ...).
+    // SQL with a username and password: the server admin, the way people do.
     public SqlConnection Subscribers()
     {
         var connection = DigestCredentialDefaults.Database();
