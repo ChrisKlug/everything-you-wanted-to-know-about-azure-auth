@@ -219,3 +219,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
    on every chapter whatever the diagram's size. A small window just scrolls: nothing overlaps. */
 .step-section:has(.service-diagram):has(> .big.next) { display: flex; flex-direction: column; min-height: calc(100vh - 4rem); margin-bottom: 0; }
 .step-section:has(.service-diagram) > .big.next { margin-top: auto; align-self: flex-start; }
+
+/* Chapter 6: the managed identity turns out to be an Azure service. A filled box, so the change is noticed. */
+.platform .service rect { fill: var(--zure-blue-dark); stroke: var(--accent); }
+.platform .service text { fill: #fff; }
