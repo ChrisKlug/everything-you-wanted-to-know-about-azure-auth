@@ -48,8 +48,8 @@ export function PlatformDiagram() {
         {/* The digest asks the platform: done in chapter 5. */}
         <Arrow kind="done" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} both />
         {/* A little smaller than the other labels: it's long, and it has to fit between the boxes. */}
-        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y - 14} textAnchor="middle">IDENTITY_ENDPOINT</text>
-        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y + 32} textAnchor="middle">IDENTITY_HEADER</text>
+        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y - 16} textAnchor="middle">IDENTITY_ENDPOINT</text>
+        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y + 30} textAnchor="middle">IDENTITY_HEADER</text>
 
         {/* This chapter: the managed identity to Entra. With what? */}
         <Arrow kind="hot" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
