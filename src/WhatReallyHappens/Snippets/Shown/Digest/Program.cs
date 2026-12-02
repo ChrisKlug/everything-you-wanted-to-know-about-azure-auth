@@ -2,13 +2,14 @@
 // way you'd write it yourself.
 
 #region snippet: Chapter 5: SQL, before
-// A SQL login: a username and a password in config.
+// The server admin, and its password, right there in the code.
+// You shouldn't! But you know you do...
 var connectionString = new SqlConnectionStringBuilder
 {
     DataSource = "kickassdev-calendar.database.windows.net",
     InitialCatalog = "kickass-calendar",
-    UserID = builder.Configuration["Sql:UserName"], //!
-    Password = builder.Configuration["Sql:Password"], //!
+    UserID = "sa", //!
+    Password = "P@ssw0rd!", //!
 }.ConnectionString;
 #endregion
 
