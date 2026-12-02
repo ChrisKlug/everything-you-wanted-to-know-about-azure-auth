@@ -73,7 +73,7 @@ function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }
     <div className="inside-request">
       <Fold title={entry.title} status={entry.status} startOpen={!folded}>{request}</Fold>
       {assertion && (
-        <Fold title="client_assertion (Google ID token)">
+        <Fold title="client_assertion">
           <Tokens tokens={[{ name: "client_assertion", raw: assertion }]} decoded untitled />
         </Fold>
       )}
