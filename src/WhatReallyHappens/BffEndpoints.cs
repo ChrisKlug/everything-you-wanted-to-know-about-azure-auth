@@ -70,6 +70,7 @@ public static class BffEndpoints
             Add(configuration["Entra:ClientId"], "Kick-Ass Calendar");
             Add(configuration["CalendarApi:ClientId"], "Kick-Ass Calendar API");
             Add(configuration["Digest:ClientId"], "Kick-Ass Calendar Digest");
+            Add(configuration["Digest:ManagedIdentityClientId"], "Managed Identity");
             Add(configuration["CalendarApi:AppIdUri"] ?? "api://kickassdev.se/calendar", "Kick-Ass Calendar API");
             return names;
         });

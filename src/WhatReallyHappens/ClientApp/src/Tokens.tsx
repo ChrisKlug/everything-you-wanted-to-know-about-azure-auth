@@ -28,13 +28,16 @@ function useNames(): Record<string, string> {
 }
 
 // What a claim's GUID means, as a comment after it: "// KickAssDev tenant". The oid is the signed-in user.
-function commentFor(claim: string, value: unknown, names: Record<string, string>, explainIds: boolean) {
+function commentFor(claim: string, value: unknown, names: Record<string, string>, explainIds: boolean,
+  payload: Record<string, unknown> = {}) {
   if (typeof value !== "string") return null;
   // iss names the tenant too, but tid already says which one.
   if (claim === "iss") return null;
   // sub is pairwise: the same user gets a different sub in every app. oid is the user, whichever app asks.
   // Chapter 1 explains sub and oid. After that they're known.
   if (claim === "sub") return explainIds ? "unique per user + app" : null;
+  // A managed identity's token: its oid is the managed identity itself (azp is its client ID, which the app knows).
+  if (claim === "oid" && !explainIds && names[String(payload.azp ?? payload.appid)] === "Managed Identity") return "Managed Identity";
   if (claim === "oid") return explainIds ? "same in every app" : null;
   if (names[value]) return names[value];
   const inside = guid.exec(value)?.[0];
@@ -101,7 +104,7 @@ function TokenBox({ raw, stage, explainIds }: { name: string; raw: string; stage
         <table className="claims">
           <tbody>
             {splitClaims(decoded.payload, shownClaims).shown.map(([claim, value]) => (
-              <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names, explainIds)} />
+              <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names, explainIds, decoded.payload)} />
             ))}
             {(() => {
               const { rest } = splitClaims(decoded.payload, shownClaims);
@@ -112,7 +115,7 @@ function TokenBox({ raw, stage, explainIds }: { name: string; raw: string; stage
                     <td colSpan={2}>{showAll ? "▾" : "▸"} {rest.length} more claims</td>
                   </tr>
                   {showAll && rest.map(([claim, value]) => (
-                    <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names, explainIds)} quiet />
+                    <Claim key={claim} name={claim} value={value} comment={commentFor(claim, value, names, explainIds, decoded.payload)} quiet />
                   ))}
                 </>
               );

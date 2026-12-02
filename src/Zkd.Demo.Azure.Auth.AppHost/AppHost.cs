@@ -139,6 +139,7 @@ var whatReallyHappens = builder.AddDotnetProject("what-really-happens", "../What
     .WithEnvironment("Entra__ClientSecret", webClientSecret)
     .WithEnvironment("CalendarApi__ClientId", calendarApiClientId)
     .WithEnvironment("Digest__ClientId", digestClientId)
+    .WithEnvironment("Digest__ManagedIdentityClientId", digestIdentityClientId)
     .WithUrls(context =>
     {
         foreach (var url in context.Urls.ToList())

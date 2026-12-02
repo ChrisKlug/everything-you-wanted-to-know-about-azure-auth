@@ -67,7 +67,8 @@ function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description", "detail"]} />}
     </>
   );
-  const name = issued && `access_token (${tokenFor(issued)})`;
+  // The API's token is just "access_token". Graph's, inside the API, says so.
+  const name = issued && (tokenFor(issued) === "for Graph" ? "access_token (for Graph)" : "access_token");
 
   return (
     <div className="inside-request">
