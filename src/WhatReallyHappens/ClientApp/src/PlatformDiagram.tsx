@@ -7,11 +7,11 @@ const identity = { x: 690, y: 420 };
 const frameRight = 855;
 
 // Chapter 6's diagram, two steps, one click each:
-//   1. On a laptop: the digest asks the managed identity for a token, and there's nothing there (the cross).
+//   1. Chapter 5's picture: the digest asks its managed identity for a token.
 //   2. How it really works: the "managed identity" the digest talks to is the platform's Identity Endpoint, found through
 //      IDENTITY_ENDPOINT and IDENTITY_HEADER, which App Service sets. The box changes, so the change is noticed.
-//   3. On the laptop: the token service plays the Identity Endpoint, and it has to authenticate to Entra somehow (the
-//      cross). Google comes later: nothing here gives it away.
+//   3. Locally: no Azure around it. The token service plays the Identity Endpoint, and it has to authenticate to Entra
+//      somehow (the cross). Google comes later: nothing here gives it away.
 export function PlatformDiagram() {
   const [stage, setStage] = useState<1 | 2 | 3>(1);
   // The token service's arrow to Entra: what does it prove itself with?
@@ -21,7 +21,7 @@ export function PlatformDiagram() {
   return (
     <>
       <svg className="service-diagram wide" viewBox={`${left} 0 ${1000 - left} 580`} style={wideDiagram(1000 - left)} role="img"
-        aria-label={stage === 1 ? "On a laptop, the digest asks its managed identity for a token, and nothing answers"
+        aria-label={stage === 1 ? "In Azure, the digest asks its managed identity for a token"
           : stage === 2 ? "The digest asks the Identity Endpoint for its token, found through IDENTITY_ENDPOINT and IDENTITY_HEADER"
           : "On the laptop, the token service plays the Identity Endpoint. Not yet: how it proves itself to Entra"}>
         <defs>
@@ -36,8 +36,13 @@ export function PlatformDiagram() {
           </marker>
         </defs>
 
-        <rect className="azure-frame" x={left + 10} y={335} width={frameRight - left - 10} height={185} rx={8} />
-        <text className="azure-label" x={left + 30} y={318}>Azure</text>
+        {/* Azure around it all, until it runs locally. */}
+        {stage !== 3 && (
+          <>
+            <rect className="azure-frame" x={left + 10} y={335} width={frameRight - left - 10} height={185} rx={8} />
+            <text className="azure-label" x={left + 30} y={318}>Azure</text>
+          </>
+        )}
 
         {/* Chapter 5, working: dimmed. */}
         <Arrow kind="dim" from={[digest.x, digest.y - 45]} to={[api.x, api.y + 52]} />
@@ -63,14 +68,6 @@ export function PlatformDiagram() {
             return <line key={degrees} x1={entraCross.x - dx} y1={entraCross.y - dy} x2={entraCross.x + dx} y2={entraCross.y + dy} />;
           })}
         </g>}
-        {stage === 1 && <g className="blocked">
-          {/* An upright X: the arrow is level, so neither stroke runs along it. */}
-          {[45, 135].map((degrees) => {
-            const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
-            const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
-            return <line key={degrees} x1={cross.x - dx} y1={cross.y - dy} x2={cross.x + dx} y2={cross.y + dy} />;
-          })}
-        </g>}
 
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
         <g className="service dim"><Database x={sql.x} y={sql.y} /><text x={sql.x} y={sql.y + 9} textAnchor="middle">SQL</text></g>
@@ -84,7 +81,7 @@ export function PlatformDiagram() {
       </svg>
       <div className="button-row diagram-buttons">
         <button className={stage === 3 ? "big dark" : "primary big"} onClick={() => setStage(stage === 3 ? 1 : ((stage + 1) as 2 | 3))}>
-          {stage === 1 ? "How it works" : stage === 2 ? "On the laptop" : "What we have"}
+          {stage === 1 ? "How it works" : stage === 2 ? "Locally" : "What we have"}
         </button>
       </div>
     </>
