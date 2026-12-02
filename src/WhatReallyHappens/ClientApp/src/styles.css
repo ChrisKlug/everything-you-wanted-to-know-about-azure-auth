@@ -214,3 +214,8 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* A line marked //! in a snippet: its text, like an important value. */
 .snippet-highlight { background: var(--zure-blue-light); border-radius: 0.15rem; }
+
+/* A chapter's diagram with its Next button: the section fills the window, and Next sits at the bottom of it, the same
+   on every chapter whatever the diagram's size. A small window just scrolls: nothing overlaps. */
+.step-section:has(.service-diagram):has(> .big.next) { display: flex; flex-direction: column; min-height: calc(100vh - 4rem); margin-bottom: 0; }
+.step-section:has(.service-diagram) > .big.next { margin-top: auto; align-self: flex-start; }
