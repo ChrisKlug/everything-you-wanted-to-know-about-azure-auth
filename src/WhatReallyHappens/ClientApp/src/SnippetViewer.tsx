@@ -14,11 +14,18 @@ export function SnippetView({ name }: { name: string }) {
       .then(async (snippet) => {
         // **Name** in a snippet is shown bold, without the stars: for pointing at a few words, in code or in a comment.
         // The stars go before highlighting (Shiki would split them from the name), and the words get a decoration.
-        const { code, bold } = boldMarkers(snippet.code);
+        // A line ending in //! is highlighted, without the marker: for pointing at whole lines (the config values).
+        const { code: unmarked, lines } = lineMarkers(snippet.code);
+        const { code, bold } = boldMarkers(unmarked);
         const highlighted = await codeToHtml(code, {
           lang: "csharp",
           theme: "light-plus",
           decorations: bold.map(([start, end]) => ({ start, end, properties: { class: "snippet-bold" } })),
+          transformers: [{
+            line(node, line) {
+              if (lines.has(line)) this.addClassToHast(node, "highlighted");
+            },
+          }],
         });
         if (!stopped) {
           setFile(snippet.file);
@@ -52,4 +59,15 @@ function boldMarkers(source: string): { code: string; bold: [number, number][] }
     last = match.index! + match[0].length;
   }
   return { code: code + source.slice(last), bold };
+}
+
+// The code without its //! markers, and which lines (counted from 1) had one.
+function lineMarkers(source: string): { code: string; lines: Set<number> } {
+  const lines = new Set<number>();
+  const code = source.split("\n").map((line, index) => {
+    if (!/\s*\/\/!\s*$/.test(line)) return line;
+    lines.add(index + 1);
+    return line.replace(/\s*\/\/!\s*$/, "");
+  }).join("\n");
+  return { code, lines };
 }

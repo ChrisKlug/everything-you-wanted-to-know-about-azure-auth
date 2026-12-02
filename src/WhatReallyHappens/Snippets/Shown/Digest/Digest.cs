@@ -54,9 +54,9 @@ var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<Calend
 #region snippet: Chapter 5: Azure.Identity, before
 // The digest's own registration, and its secret in config.
 var credential = new ClientSecretCredential(
-    configuration["Entra:TenantId"],
-    configuration["Entra:ClientId"],
-    configuration["Entra:ClientSecret"]
+    configuration["Entra:TenantId"], //!
+    configuration["Entra:ClientId"], //!
+    configuration["Entra:ClientSecret"] //!
 );
 
 var apiToken = await credential.GetTokenAsync(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
@@ -66,7 +66,7 @@ var apiToken = await credential.GetTokenAsync(new(["api://kickassdev.se/calendar
 // The managed identity. Nothing secret in config, only which identity: the platform hands out its tokens.
 var credential = new **ManagedIdentityCredential**(
     ManagedIdentityId.FromUserAssignedClientId(
-        configuration["Entra:ManagedIdentityClientId"]
+        configuration["Entra:ManagedIdentityClientId"] //!
     )
 );
 

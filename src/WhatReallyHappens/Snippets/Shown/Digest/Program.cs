@@ -8,8 +8,8 @@ var connectionString = new SqlConnectionStringBuilder
     DataSource = "kickassdev-calendar.database.windows.net",
     InitialCatalog = "kickass-calendar",
     Authentication = SqlAuthenticationMethod.ActiveDirectoryServicePrincipal,
-    UserID = builder.Configuration["Entra:ClientId"],
-    Password = builder.Configuration["Entra:ClientSecret"],
+    UserID = builder.Configuration["Entra:ClientId"], //!
+    Password = builder.Configuration["Entra:ClientSecret"], //!
 }.ConnectionString;
 #endregion
 
@@ -20,7 +20,7 @@ var connectionString = new SqlConnectionStringBuilder
     DataSource = "kickassdev-calendar.database.windows.net",
     InitialCatalog = "kickass-calendar",
     Authentication = SqlAuthenticationMethod.**ActiveDirectoryManagedIdentity**,
-    UserID = builder.Configuration["Entra:ManagedIdentityClientId"],
+    UserID = builder.Configuration["Entra:ManagedIdentityClientId"], //!
 }.ConnectionString;
 
 // In the database, once, as an Entra admin (setup has already run it):
