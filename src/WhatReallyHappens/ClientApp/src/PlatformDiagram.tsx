@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Database, wideDiagram } from "./Diagram";
 import { api, Arrow, digest, entra, left, Service, sql } from "./ManagedIdentityDiagram";
 
-// Further right than in chapter 5, so IDENTITY_ENDPOINT fits between the digest and the managed identity.
+// Further right than in chapter 5: room on the digest's arrow for the cross.
 const identity = { x: 690, y: 420 };
 const frameRight = 855;
 
@@ -48,15 +48,12 @@ export function PlatformDiagram() {
 
         {/* This chapter: the digest asks the platform. On a laptop there is no platform. */}
         <Arrow kind="hot" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} both />
-        {/* A little smaller than the other labels: it's long, and it has to fit between the boxes. */}
-        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y - 26} textAnchor="middle">IDENTITY_ENDPOINT</text>
-        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y + 42} textAnchor="middle">IDENTITY_HEADER</text>
 
         {/* The managed identity to Entra: how the platform (and the laptop's stand-in) proves who it is. */}
         <Arrow kind="done" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
-          {/* Turned 30° to the right, so neither stroke runs along the arrow. */}
-          {[45 + 30, 135 + 30].map((degrees) => {
+          {/* An upright X: the arrow is level, so neither stroke runs along it. */}
+          {[45, 135].map((degrees) => {
             const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
             const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
             return <line key={degrees} x1={cross.x - dx} y1={cross.y - dy} x2={cross.x + dx} y2={cross.y + dy} />;
