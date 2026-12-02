@@ -11,9 +11,10 @@ const frameRight = 855;
 //   2. How it really works: the "managed identity" the digest talks to is the platform's Identity Endpoint, found through
 //      IDENTITY_ENDPOINT and IDENTITY_HEADER, which App Service sets. The box changes, so the change is noticed.
 //   3. Locally: no Azure around it. The token service plays the Identity Endpoint, and it has to authenticate to Entra
-//      somehow (the cross). Google comes later: nothing here gives it away.
+//      somehow (the cross).
+//   4. Federated credential: it does, with an ID token. Google comes later: nothing here gives it away.
 export function PlatformDiagram() {
-  const [stage, setStage] = useState<1 | 2 | 3>(1);
+  const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
   // The token service's arrow to Entra: what does it prove itself with?
   const entraCross = { x: 770, y: 282 };
   const cross = { x: (digest.x + identity.x) / 2, y: digest.y };
@@ -23,7 +24,8 @@ export function PlatformDiagram() {
       <svg className="service-diagram wide" viewBox={`${left} 0 ${1000 - left} 580`} style={wideDiagram(1000 - left)} role="img"
         aria-label={stage === 1 ? "In Azure, the digest asks its managed identity for a token"
           : stage === 2 ? "The digest asks the Identity Endpoint for its token, found through IDENTITY_ENDPOINT and IDENTITY_HEADER"
-          : "On the laptop, the token service plays the Identity Endpoint. Not yet: how it proves itself to Entra"}>
+          : stage === 3 ? "On the laptop, the token service plays the Identity Endpoint. Not yet: how it proves itself to Entra"
+          : "The token service proves itself to Entra with an ID token, through a federated credential"}>
         <defs>
           <marker id="mi-arrow-done" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head done" />
@@ -37,7 +39,7 @@ export function PlatformDiagram() {
         </defs>
 
         {/* Azure around it all, until it runs locally. */}
-        {stage !== 3 && (
+        {stage < 3 && (
           <>
             <rect className="azure-frame" x={left + 10} y={335} width={frameRight - left - 10} height={185} rx={8} />
             <text className="azure-label" x={left + 30} y={318}>Azure</text>
@@ -61,6 +63,8 @@ export function PlatformDiagram() {
         {/* The managed identity to Entra: how the platform (and the laptop's stand-in) proves who it is. */}
         <Arrow kind={stage === 3 ? "hot" : "done"} from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
         {/* Step 3: the token service has to authenticate to Entra. With what? */}
+        {/* Step 4: the federated credential. It signs in with an ID token. */}
+        {stage === 4 && <text className="arrow-label appear step-1" x={entraCross.x} y={entraCross.y + 10} textAnchor="middle">id_token</text>}
         {stage === 3 && <g className="blocked mi-in">
           {[45 + 15, 135 + 15].map((degrees) => {
             const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
@@ -80,8 +84,8 @@ export function PlatformDiagram() {
             : <g key="token-service" className="token-service mi-in"><Service x={identity.x} y={identity.y} lines={["Token", "Service"]} lit /></g>}
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={stage === 3 ? "big dark" : "primary big"} onClick={() => setStage(stage === 3 ? 1 : ((stage + 1) as 2 | 3))}>
-          {stage === 1 ? "How it works" : stage === 2 ? "Locally" : "What we have"}
+        <button className={stage === 4 ? "big dark" : "primary big"} onClick={() => setStage(stage === 4 ? 1 : ((stage + 1) as 2 | 3 | 4))}>
+          {stage === 1 ? "How it works" : stage === 2 ? "Locally" : stage === 3 ? "Federated credential" : "What we have"}
         </button>
       </div>
     </>
