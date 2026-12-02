@@ -8,7 +8,7 @@ const frameRight = 855;
 
 // Chapter 6's diagram, two steps, one click each:
 //   1. On a laptop: the digest asks the managed identity for a token, and there's nothing there (the cross).
-//   2. How it really works: the "managed identity" the digest talks to is an Azure service, found through
+//   2. How it really works: the "managed identity" the digest talks to is the platform's Identity Endpoint, found through
 //      IDENTITY_ENDPOINT and IDENTITY_HEADER, which App Service sets. The box changes, so the change is noticed.
 // The laptop's stand-in (and Google) come later: nothing here gives them away.
 export function PlatformDiagram() {
@@ -19,7 +19,7 @@ export function PlatformDiagram() {
     <>
       <svg className="service-diagram wide" viewBox={`${left} 0 ${1000 - left} 580`} style={wideDiagram(1000 - left)} role="img"
         aria-label={stage === 1 ? "On a laptop, the digest asks its managed identity for a token, and nothing answers"
-          : "The digest asks an Azure service for its token, found through IDENTITY_ENDPOINT and IDENTITY_HEADER"}>
+          : "The digest asks the Identity Endpoint for its token, found through IDENTITY_ENDPOINT and IDENTITY_HEADER"}>
         <defs>
           <marker id="mi-arrow-done" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head done" />
@@ -66,7 +66,7 @@ export function PlatformDiagram() {
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
         {stage === 1
           ? <Service x={identity.x} y={identity.y} lines={["Managed", "identity"]} lit />
-          : <g key="platform" className="platform mi-in"><Service x={identity.x} y={identity.y} lines={["Azure", "service"]} lit /></g>}
+          : <g key="platform" className="platform mi-in"><Service x={identity.x} y={identity.y} lines={["Identity", "Endpoint"]} lit /></g>}
       </svg>
       <div className="button-row diagram-buttons">
         <button className={stage === 2 ? "big dark" : "primary big"} onClick={() => setStage(stage === 1 ? 2 : 1)}>
