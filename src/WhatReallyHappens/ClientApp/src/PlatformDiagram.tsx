@@ -6,9 +6,10 @@ import { api, Arrow, digest, entra, left, Service, sql } from "./ManagedIdentity
 const identity = { x: 690, y: 420 };
 const frameRight = 855;
 
-// Chapter 6's diagram: chapter 5's last picture, but now the question is the managed identity's own arrow to Entra.
-// How does the platform prove to Entra that it's the managed identity? "What we need" answers: a client_assertion,
-// trusted through a federated credential. Nothing says Google: that's the surprise in the token.
+// Chapter 6's diagram: chapter 5's last picture, but on a laptop. The digest asks the platform for a token
+// (IDENTITY_ENDPOINT, IDENTITY_HEADER), and there is no platform: that's the cross. "What we need" answers with how the
+// laptop's stand-in gets the token anyway: a client_assertion, trusted through a federated credential. Nothing says
+// Google: that's the surprise in the token.
 export function PlatformDiagram() {
   // hidden → shown (the labels come in, the cross goes) → hiding → hidden, like the other chapters' diagrams.
   const [state, setState] = useState<"hidden" | "shown" | "hiding">("hidden");
@@ -20,7 +21,7 @@ export function PlatformDiagram() {
       setState("shown");
     }
   };
-  const cross = { x: 770, y: 282 };
+  const cross = { x: (digest.x + identity.x) / 2, y: digest.y };
 
   return (
     <>
@@ -45,14 +46,14 @@ export function PlatformDiagram() {
         <Arrow kind="dim" from={[digest.x, digest.y - 45]} to={[api.x, api.y + 52]} />
         <Arrow kind="dim" from={[digest.x - 122, digest.y]} to={[sql.x + 62, sql.y]} />
 
-        {/* The digest asks the platform: done in chapter 5. */}
-        <Arrow kind="done" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} both />
+        {/* This chapter: the digest asks the platform. On a laptop there is no platform. */}
+        <Arrow kind="hot" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} both />
         {/* A little smaller than the other labels: it's long, and it has to fit between the boxes. */}
-        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y - 16} textAnchor="middle">IDENTITY_ENDPOINT</text>
-        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y + 30} textAnchor="middle">IDENTITY_HEADER</text>
+        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y - 26} textAnchor="middle">IDENTITY_ENDPOINT</text>
+        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y + 42} textAnchor="middle">IDENTITY_HEADER</text>
 
-        {/* This chapter: the managed identity to Entra. With what? */}
-        <Arrow kind="hot" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
+        {/* The managed identity to Entra: how the platform (and the laptop's stand-in) proves who it is. */}
+        <Arrow kind="done" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
           {/* Turned 30° to the right, so neither stroke runs along the arrow. */}
           {[45 + 30, 135 + 30].map((degrees) => {
