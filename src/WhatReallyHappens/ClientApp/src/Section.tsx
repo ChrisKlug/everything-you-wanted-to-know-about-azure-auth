@@ -19,8 +19,8 @@ export function Section({ title, snippet, snippets, newest, keepOpen, scroll, ch
   const [open, setOpen] = useState(!!newest || !!keepOpen);
   const codeTabs: { label: string; name: string; panels?: { title: string; name: string }[] }[] =
     snippets ?? (snippet ? [{ label: "Code", name: snippet }] : []);
-  const codeTab = codeTabs.find(({ name }) => name === tab);
   const [tab, setTab] = useState<string>("request");
+  const codeTab = codeTabs.find(({ name }) => name === tab);
   const ref = useRef<HTMLElement>(null);
 
   // Becoming the newest opens it; something newer below folds it.

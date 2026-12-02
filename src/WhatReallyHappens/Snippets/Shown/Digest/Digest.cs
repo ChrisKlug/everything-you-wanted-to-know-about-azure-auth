@@ -65,7 +65,9 @@ var apiToken = await credential.GetTokenAsync(new(["api://kickassdev.se/calendar
 #region snippet: Chapter 5: Azure.Identity, after
 // The managed identity. Nothing secret in config, only which identity: the platform hands out its tokens.
 var credential = new **ManagedIdentityCredential**(
-    ManagedIdentityId.FromUserAssignedClientId(configuration["Entra:ManagedIdentityClientId"])
+    ManagedIdentityId.FromUserAssignedClientId(
+        configuration["Entra:ManagedIdentityClientId"]
+    )
 );
 
 var apiToken = await credential.GetTokenAsync(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
