@@ -44,6 +44,8 @@ export function ManagedIdentityDiagram() {
 
         {/* The digest calls the API: in use, like SQL. */}
         <Arrow kind="done" from={[digest.x, digest.y - 45]} to={[api.x, api.y + 52]} />
+        {/* Step 3: with a token from the managed identity, like SQL. */}
+        {stage === 3 && <text className="arrow-label appear step-1" x={api.x} y={293} textAnchor="middle">token</text>}
 
         {/* Step 3: Azure, around the digest and its managed identity. */}
         {stage === 3 && (
