@@ -12,7 +12,7 @@ const frameRight = 855;
 //      IDENTITY_ENDPOINT and IDENTITY_HEADER, which App Service sets. The box changes, so the change is noticed.
 //   3. Locally: no Azure around it. The token service plays the Identity Endpoint, and it has to authenticate to Entra
 //      somehow (the cross).
-//   4. Federated credential: it does, with an ID token. Google comes later: nothing here gives it away.
+//   4. Federated credential: it does, with a client_assertion. Google comes later: nothing here gives it away.
 export function PlatformDiagram() {
   const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
   // The token service's arrow to Entra: what does it prove itself with?
@@ -64,7 +64,7 @@ export function PlatformDiagram() {
         <Arrow kind={stage === 3 ? "hot" : "done"} from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
         {/* Step 3: the token service has to authenticate to Entra. With what? */}
         {/* Step 4: the federated credential. It signs in with an ID token. */}
-        {stage === 4 && <text className="arrow-label appear step-1" x={entraCross.x} y={entraCross.y + 10} textAnchor="middle">id_token</text>}
+        {stage === 4 && <text className="arrow-label appear step-1" x={entraCross.x} y={entraCross.y + 10} textAnchor="middle">client_assertion</text>}
         {stage === 3 && <g className="blocked mi-in">
           {[45 + 15, 135 + 15].map((degrees) => {
             const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
