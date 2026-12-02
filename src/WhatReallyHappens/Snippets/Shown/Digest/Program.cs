@@ -1,8 +1,8 @@
 // Not compiled. Shown on chapter 5's Code tabs as src/Digest/Program.cs: how the digest connects to SQL, written the
 // way you'd write it yourself.
 
-#region snippet: Chapter 5: SQL without a password
-// Before (chapter 4): the digest's registration, with its client secret as the password.
+#region snippet: Chapter 5: SQL, before
+// The digest's registration, with its client secret as the password.
 var connectionString = new SqlConnectionStringBuilder
 {
     DataSource = "kickassdev-calendar.database.windows.net",
@@ -11,8 +11,10 @@ var connectionString = new SqlConnectionStringBuilder
     UserID = builder.Configuration["Entra:ClientId"],
     Password = builder.Configuration["Entra:ClientSecret"],
 }.ConnectionString;
+#endregion
 
-// After: the managed identity. No password: SqlClient gets a token from the platform.
+#region snippet: Chapter 5: SQL, after
+// The managed identity. No password: SqlClient gets a token from the platform.
 var connectionString = new SqlConnectionStringBuilder
 {
     DataSource = "kickassdev-calendar.database.windows.net",

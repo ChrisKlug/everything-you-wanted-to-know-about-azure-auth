@@ -5,9 +5,10 @@ import { SnippetView } from "./SnippetViewer";
 // view. A click on any heading opens or folds it again. With a snippet, the section gets Request and Code tabs.
 export function Section({ title, snippet, snippets, newest, keepOpen, scroll, children }: {
   title: string;
-  // One Code tab (snippet), or several, each with its own label (snippets).
+  // One Code tab (snippet), or several, each with its own label (snippets). A tab with panels shows several snippets,
+  // each under its own title (before and after).
   snippet?: string;
-  snippets?: { label: string; name: string }[];
+  snippets?: { label: string; name: string; panels?: { title: string; name: string }[] }[];
   newest?: boolean;
   // Open without being the newest: a section that arrives together with the one below it.
   keepOpen?: boolean;
@@ -16,7 +17,9 @@ export function Section({ title, snippet, snippets, newest, keepOpen, scroll, ch
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(!!newest || !!keepOpen);
-  const codeTabs = snippets ?? (snippet ? [{ label: "Code", name: snippet }] : []);
+  const codeTabs: { label: string; name: string; panels?: { title: string; name: string }[] }[] =
+    snippets ?? (snippet ? [{ label: "Code", name: snippet }] : []);
+  const codeTab = codeTabs.find(({ name }) => name === tab);
   const [tab, setTab] = useState<string>("request");
   const ref = useRef<HTMLElement>(null);
 
@@ -43,7 +46,11 @@ export function Section({ title, snippet, snippets, newest, keepOpen, scroll, ch
           </span>
         )}
       </h2>
-      {open && (codeTabs.some(({ name }) => name === tab) ? <SnippetView name={tab} /> : children)}
+      {open && (codeTab
+        ? codeTab.panels
+          ? codeTab.panels.map((panel) => <div key={panel.name}><PanelTitle>{panel.title}</PanelTitle><SnippetView name={panel.name} /></div>)
+          : <SnippetView name={codeTab.name} />
+        : children)}
     </section>
   );
 }

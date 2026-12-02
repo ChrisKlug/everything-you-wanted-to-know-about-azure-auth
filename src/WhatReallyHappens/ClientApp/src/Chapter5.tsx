@@ -6,8 +6,14 @@ import { ManagedIdentityDiagram } from "./ManagedIdentityDiagram";
 import { digestRuns, isManagedIdentityRequest, RunResult, runWorked } from "./DigestRun";
 
 const digestSnippets = [
-  { label: "Azure.Identity", name: "Chapter 5: managed identity, Azure.Identity" },
-  { label: "SQL", name: "Chapter 5: SQL without a password" },
+  { label: "Azure.Identity", name: "chapter-5-azure-identity", panels: [
+    { title: "Before (chapter 4)", name: "Chapter 5: Azure.Identity, before" },
+    { title: "After", name: "Chapter 5: Azure.Identity, after" },
+  ] },
+  { label: "SQL", name: "chapter-5-sql", panels: [
+    { title: "Before (chapter 4)", name: "Chapter 5: SQL, before" },
+    { title: "After", name: "Chapter 5: SQL, after" },
+  ] },
 ];
 
 type Step = "problem" | "run";
