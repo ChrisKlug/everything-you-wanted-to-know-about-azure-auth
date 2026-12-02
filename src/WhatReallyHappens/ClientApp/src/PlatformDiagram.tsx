@@ -1,6 +1,10 @@
 import { useState } from "react";
 import { Database, wideDiagram } from "./Diagram";
-import { api, Arrow, digest, entra, identity, left, Service, sql } from "./ManagedIdentityDiagram";
+import { api, Arrow, digest, entra, left, Service, sql } from "./ManagedIdentityDiagram";
+
+// Further right than in chapter 5, so IDENTITY_ENDPOINT fits between the digest and the managed identity.
+const identity = { x: 690, y: 420 };
+const frameRight = 855;
 
 // Chapter 6's diagram: chapter 5's last picture, but now the question is the managed identity's own arrow to Entra.
 // How does the platform prove to Entra that it's the managed identity? "What we need" answers: a client_assertion,
@@ -16,7 +20,7 @@ export function PlatformDiagram() {
       setState("shown");
     }
   };
-  const cross = { x: 715, y: 282 };
+  const cross = { x: 770, y: 282 };
 
   return (
     <>
@@ -34,7 +38,7 @@ export function PlatformDiagram() {
           </marker>
         </defs>
 
-        <rect className="azure-frame" x={left + 10} y={335} width={765 - left - 10} height={185} rx={8} />
+        <rect className="azure-frame" x={left + 10} y={335} width={frameRight - left - 10} height={185} rx={8} />
         <text className="azure-label" x={left + 30} y={318}>Azure</text>
 
         {/* Chapter 5, working: dimmed. */}
@@ -43,11 +47,11 @@ export function PlatformDiagram() {
 
         {/* The digest asks the platform: done in chapter 5. */}
         <Arrow kind="done" from={[digest.x + 122, digest.y]} to={[identity.x - 128, identity.y]} both />
-        <text className="arrow-label note" x={(digest.x + identity.x) / 2} y={digest.y - 8} textAnchor="middle">IDENTITY_</text>
-        <text className="arrow-label note" x={(digest.x + identity.x) / 2} y={digest.y + 29} textAnchor="middle">ENDPOINT</text>
+        {/* A little smaller than the other labels: it's long, and it has to fit between the boxes. */}
+        <text className="arrow-label note" style={{ fontSize: "22px" }} x={(digest.x + identity.x) / 2} y={digest.y - 14} textAnchor="middle">IDENTITY_ENDPOINT</text>
 
         {/* This chapter: the managed identity to Entra. With what? */}
-        <Arrow kind="hot" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 60, entra.y + 52]} both />
+        <Arrow kind="hot" from={[identity.x + 60, identity.y - 47]} to={[entra.x - 40, entra.y + 52]} both />
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
           {/* Turned 30° to the right, so neither stroke runs along the arrow. */}
           {[45 + 30, 135 + 30].map((degrees) => {
@@ -65,8 +69,8 @@ export function PlatformDiagram() {
 
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
-            <text className="arrow-label appear step-1" x={680} y={262} textAnchor="end">client_assertion</text>
-            <text className="arrow-label appear step-4" x={680} y={305} textAnchor="end">federated credential</text>
+            <text className="arrow-label appear step-1" x={738} y={262} textAnchor="end">client_assertion</text>
+            <text className="arrow-label appear step-4" x={738} y={305} textAnchor="end">federated credential</text>
           </g>
         )}
       </svg>
