@@ -19,6 +19,10 @@ var digestClientId = builder.AddParameter("digest-client-id")
     .WithDescription("The **Application (client) ID** of the *Kick-Ass Calendar Digest* app registration.", enableMarkdown: true);
 var digestClientSecret = builder.AddParameter("digest-client-secret", secret: true)
     .WithDescription("A **client secret** on the *Kick-Ass Calendar Digest* app registration, for chapter 4's first mode.", enableMarkdown: true);
+// Chapter 4: the digest reads its subscribers with a SQL login, a username and password. Chapter 5 swaps it for the
+// managed identity.
+var sqlPassword = builder.AddParameter("sql-password", secret: true)
+    .WithDescription("The password of the **digest** user in the *kickass-calendar* database. Setup creates it.", enableMarkdown: true);
 var digestIdentityClientId = builder.AddParameter("digest-identity-client-id")
     .WithDescription("The **Client ID** of the *kickass-calendar-digest* managed identity.", enableMarkdown: true);
 var googleClientSecret = builder.AddParameter("google-client-secret", secret: true)
@@ -77,6 +81,8 @@ var digest = builder.AddDotnetProject("digest", "../Digest")
     .WithEnvironment("IDENTITY_ENDPOINT", identityEndpoint)
     .WithEnvironment("IDENTITY_HEADER", identityHeader)
     .WithEnvironment("Entra__ManagedIdentityClientId", digestIdentityClientId)
+    .WithEnvironment("Sql__UserName", "digest")
+    .WithEnvironment("Sql__Password", sqlPassword)
     .WithModes(modes)
     .WithHttpCommand("/send", "Send digest", commandOptions: new()
     {

@@ -39,13 +39,12 @@ public sealed class ClientSecretDigestCredential(IConfiguration configuration, I
         configuration["Entra:TenantId"], configuration["Entra:ClientId"], configuration["Entra:ClientSecret"],
         DigestCredentialDefaults.Options(httpClientFactory, new ClientSecretCredentialOptions { DisableInstanceDiscovery = true }));
 
-    // The same secret for SQL. The registration is a database user (CREATE USER ... FROM EXTERNAL PROVIDER).
+    // SQL with a username and password: a contained database user (CREATE USER [digest] WITH PASSWORD = ...).
     public SqlConnection Subscribers()
     {
         var connection = DigestCredentialDefaults.Database();
-        connection.Authentication = SqlAuthenticationMethod.ActiveDirectoryServicePrincipal;
-        connection.UserID = configuration["Entra:ClientId"];
-        connection.Password = configuration["Entra:ClientSecret"];
+        connection.UserID = configuration["Sql:UserName"];
+        connection.Password = configuration["Sql:Password"];
         return new SqlConnection(connection.ConnectionString);
     }
 
