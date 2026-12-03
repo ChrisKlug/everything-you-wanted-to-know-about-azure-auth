@@ -229,3 +229,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* Chapter 6: the token pasted from the log. White, like the other panels. */
 .token-input { display: block; width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 0.85rem; background: #fff; color: var(--ink); border: none; border-left: 6px solid var(--accent); border-radius: var(--radius); padding: 0.8rem 1rem; margin: 0 0 1rem; resize: vertical; word-break: break-all; }
+
+/* Chapter 6's "with what?" on the token service's arrow to Entra. */
+.question-mark { fill: var(--zure-red); font-size: 56px; font-weight: 800; paint-order: stroke; stroke: var(--page); stroke-width: 8px; }

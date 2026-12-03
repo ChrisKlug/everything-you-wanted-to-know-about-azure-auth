@@ -11,7 +11,7 @@ const frameRight = 855;
 //   2. How it really works: the "managed identity" the digest talks to is the platform's Identity Endpoint, found through
 //      IDENTITY_ENDPOINT and IDENTITY_HEADER, which App Service sets. The box changes, so the change is noticed.
 //   3. Locally: no Azure around it. The token service plays the Identity Endpoint, and it has to authenticate to Entra
-//      somehow (the cross).
+//      somehow (the question mark).
 //   4. Federated credential: it does, with a client_assertion. Google comes later: nothing here gives it away.
 export function PlatformDiagram() {
   const [stage, setStage] = useState<1 | 2 | 3 | 4>(1);
@@ -65,13 +65,8 @@ export function PlatformDiagram() {
         {/* Step 3: the token service has to authenticate to Entra. With what? */}
         {/* Step 4: the federated credential. It signs in with an ID token. */}
         {stage === 4 && <text className="arrow-label appear step-1" x={entraCross.x} y={entraCross.y + 10} textAnchor="middle">client_assertion</text>}
-        {stage === 3 && <g className="blocked mi-in">
-          {[45 + 15, 135 + 15].map((degrees) => {
-            const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
-            const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
-            return <line key={degrees} x1={entraCross.x - dx} y1={entraCross.y - dy} x2={entraCross.x + dx} y2={entraCross.y + dy} />;
-          })}
-        </g>}
+        {/* Step 3: with what? A question, not a "no": the token service just has nothing to sign in with yet. */}
+        {stage === 3 && <text className="question-mark mi-in" x={entraCross.x + 34} y={entraCross.y + 18} textAnchor="middle">?</text>}
 
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
         <g className="service dim"><Database x={sql.x} y={sql.y} /><text x={sql.x} y={sql.y + 9} textAnchor="middle">SQL</text></g>
