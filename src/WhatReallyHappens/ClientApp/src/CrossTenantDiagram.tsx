@@ -3,7 +3,7 @@ import { wideDiagram } from "./Diagram";
 import { Arrow, Service } from "./ManagedIdentityDiagram";
 
 // Chapter 7's diagram: the same picture as chapters 1 to 3, inside Damon's tenant (KickAssDev). John, in another
-// tenant (InGenDino), wants to sign in to the calendar app: the blue arrow, with the cross. "What we need" answers:
+// tenant (InGenDino), opens the calendar app, and Entra won't sign him in: the blue arrow, with the cross. "What we need" answers:
 // multi-tenant. The how (/organizations, the tid check) comes later, in code.
 
 const graph = { x: 500, y: 75 };
@@ -24,7 +24,7 @@ export function CrossTenantDiagram() {
       setState("shown");
     }
   };
-  const cross = { x: 120, y: 500 };
+  const cross = { x: 646, y: 397 };
 
   return (
     <>
@@ -49,24 +49,29 @@ export function CrossTenantDiagram() {
         <text className="azure-label" x={left + 35} y={408}>InGen Dino</text>
 
         {/* Chapters 1 to 3, working for Damon: dimmed. */}
-        <Arrow kind="dim" from={[580, 455]} to={[712, 340]} both />
         <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />
         <Arrow kind="dim" from={[420, 455]} to={[292, 342]} />
         <Arrow kind="dim" from={[292, 275]} to={[708, 275]} both />
         <Arrow kind="dim" from={[250, 244]} to={[376, 108]} />
 
-        {/* This chapter: John, from another tenant, signs in to the calendar app. */}
-        <Arrow kind="hot" from={[john.x + 45, web.y]} to={[web.x - 122, web.y]} />
+        {/* John, from another tenant, opens the calendar app: that works. */}
+        <Arrow kind="done" from={[john.x + 45, web.y]} to={[web.x - 122, web.y]} />
+        {/* This chapter: the calendar app sends him to Entra, and Entra says no (AADSTS50020: not in this tenant). */}
+        <Arrow kind="hot" from={[580, 455]} to={[712, 340]} both />
         {/* One answer here, so the cross goes as soon as it's in (the rest are details for later). */}
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}
           style={state === "shown" ? { animationDelay: "0.5s" } : undefined}>
-          <line x1={cross.x - 22} y1={cross.y - 22} x2={cross.x + 22} y2={cross.y + 22} />
-          <line x1={cross.x - 22} y1={cross.y + 22} x2={cross.x + 22} y2={cross.y - 22} />
+          {/* Turned 42°, like chapters 2 and 3: the arrow runs on the same slope. */}
+          {[45 + 42, 135 + 42].map((degrees) => {
+            const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
+            const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
+            return <line key={degrees} x1={cross.x - dx} y1={cross.y - dy} x2={cross.x + dx} y2={cross.y + dy} />;
+          })}
         </g>
 
         <Service x={graph.x} y={graph.y} lines={["Microsoft", "Graph API"]} lit={false} />
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
-        <Service x={entra.x} y={entra.y} lines={["Entra"]} lit={false} />
+        <Service x={entra.x} y={entra.y} lines={["Entra"]} lit />
         <Service x={web.x} y={web.y} lines={["Kick-Ass", "Calendar"]} lit />
         <g className="person">
           <circle cx={john.x} cy={john.y - 28} r={17} />
@@ -76,7 +81,7 @@ export function CrossTenantDiagram() {
 
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
-            <text className="arrow-label appear step-1" x={cross.x} y={cross.y - 18} textAnchor="middle">multi-tenant</text>
+            <text className="arrow-label appear step-1" x={800} y={425} textAnchor="middle">multi-tenant</text>
           </g>
         )}
       </svg>
