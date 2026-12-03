@@ -26,7 +26,7 @@ var response = await http.RequestClientCredentialsTokenAsync(new ClientCredentia
     ClientAssertion = new ClientAssertion //!
     { //!
         Type = OidcConstants.ClientAssertionTypes.JwtBearer, //!
-        Value = await login.GetIdTokenAsync(), //!
+        Value = idToken, //!
     }, //!
     Scope = $"{resource}/.default",
 });
@@ -39,7 +39,7 @@ var accessToken = response.AccessToken;
 var credential = new **ClientAssertionCredential**(
     tenantId,
     managedIdentityClientId,
-    async cancellationToken => await login.GetIdTokenAsync() //!
+    () => idToken //!
 );
 
 var accessToken = await credential.GetTokenAsync(new([$"{resource}/.default"]), cancellationToken);
