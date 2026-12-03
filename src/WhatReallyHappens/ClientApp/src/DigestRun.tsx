@@ -32,6 +32,11 @@ export function runWorked(run?: DigestRun): boolean {
     && run.inside.every((entry) => (entry.status ?? 0) < 400);
 }
 
+// The token service's own request to Entra, sent back through the digest. Its old title ("The platform asks...") too,
+// for traces recorded before it was renamed.
+export const isTokenServiceRequest = (entry: TraceEntry) =>
+  entry.kind === "inside-digest" && (entry.title.startsWith("The token service") || entry.title.startsWith("The platform"));
+
 // The digest asking "the platform" (the token service) for its managed identity's token.
 export const isManagedIdentityRequest = (entry: TraceEntry) => new URL(entry.url, "https://x").pathname.endsWith("/msi/token");
 
@@ -72,7 +77,7 @@ export function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: bo
 
   return (
     <div className="inside-request">
-      <Fold title={entry.title} status={entry.status} startOpen={!folded}>{request}</Fold>
+      <Fold title={entry.title.replace(/^The platform/, "The token service")} status={entry.status} startOpen={!folded}>{request}</Fold>
       {assertion && (
         <Fold title="client_assertion">
           <Tokens tokens={[{ name: "client_assertion", raw: assertion }]} decoded untitled />

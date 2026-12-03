@@ -3,7 +3,7 @@ import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { UrlPanel } from "./Panels";
 import { ManagedIdentityDiagram } from "./ManagedIdentityDiagram";
-import { digestRuns, isManagedIdentityRequest, RunResult, runWorked } from "./DigestRun";
+import { digestRuns, isManagedIdentityRequest, isTokenServiceRequest, RunResult, runWorked } from "./DigestRun";
 
 const digestSnippets = [
   { label: "Azure.Identity", name: "chapter-5-azure-identity", panels: [
@@ -37,7 +37,7 @@ export function Chapter5({ onDone }: { onDone: () => void }) {
   // Only this chapter's runs: the ones with the managed identity. Chapter 4's (client secret) stay on chapter 4.
   // What the platform did to get the token (the token service's own request to Entra) is the next chapter's: not here.
   const runs = digestRuns(entries ?? []).filter((run) => run.inside.some(isManagedIdentityRequest))
-    .map((run) => ({ ...run, inside: run.inside.filter((entry) => !entry.title.startsWith("The platform")) }));
+    .map((run) => ({ ...run, inside: run.inside.filter((entry) => !isTokenServiceRequest(entry)) }));
   const latest = runs[runs.length - 1];
   const allRuns = digestRuns(entries ?? []);
   const stillSecret = step === "run" && allRuns.length > 0 && !allRuns[allRuns.length - 1].inside.some(isManagedIdentityRequest)

@@ -59,7 +59,7 @@ public static partial class DemoTrace
                 {
                     return response;
                 }
-                var title = "The platform asks Entra for the managed identity's token";
+                var title = "The token service asks Entra for the managed identity's token";
                 lock (entries)
                 {
                     entries.Add(new Entry(title, request.Method.Method, request.RequestUri.ToString(),

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { PlatformDiagram } from "./PlatformDiagram";
-import { DigestRequest } from "./DigestRun";
+import { DigestRequest, isTokenServiceRequest } from "./DigestRun";
 import { Tokens } from "./Tokens";
 
 const federatedSnippets = [
@@ -26,7 +26,7 @@ export function Chapter6({ onDone }: { onDone: () => void }) {
   }, []);
 
   // The token service's request to Entra, from the latest run with the managed identity (chapter 5's).
-  const platformRequests = entries.filter((entry) => entry.kind === "inside-digest" && entry.title.startsWith("The platform"));
+  const platformRequests = entries.filter((entry) => entry.kind === "inside-digest" && isTokenServiceRequest(entry));
   const latest = platformRequests[platformRequests.length - 1];
 
   useEffect(() => {
