@@ -11,7 +11,7 @@ var response = await http.PostAsync(
         ["grant_type"] = "client_credentials",
         ["client_id"] = managedIdentityClientId,
         ["client_assertion_type"] = "urn:ietf:params:oauth:client-assertion-type:jwt-bearer", //!
-        ["client_assertion"] = await login.GetIdTokenAsync(), //!
+        ["client_assertion"] = idToken, //!
         ["scope"] = $"{resource}/.default",
     }));
 var accessToken = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
