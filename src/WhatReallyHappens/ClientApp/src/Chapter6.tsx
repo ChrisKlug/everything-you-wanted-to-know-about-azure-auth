@@ -55,7 +55,7 @@ export function Chapter6({ onDone }: { onDone: () => void }) {
           <PanelTitle>The token, from the token service's log</PanelTitle>
           <textarea className="token-input" rows={4} value={pasted} placeholder="Paste the token here"
             onChange={(event) => { setPasted(event.target.value); setDecoded(null); }} />
-          <button className="primary big" onClick={() => setDecoded(token)} disabled={!looksLikeJwt}>Decode</button>
+          <button className="primary big decode-button" onClick={() => setDecoded(token)} disabled={!looksLikeJwt}>Decode</button>
           {decoded && <Tokens key={decoded} tokens={[{ name: "The token", raw: decoded }]} decoded />}
           {newest === "decode" && decoded && <button className="big next" onClick={() => setStep("federated")}>Next: Federated credentials</button>}
         </Section>
