@@ -25,6 +25,7 @@ export function CrossTenantDiagram() {
     }
   };
   const cross = { x: 646, y: 397 };
+  const tenantTop = state === "shown" ? 225 : 420;
 
   return (
     <>
@@ -45,8 +46,10 @@ export function CrossTenantDiagram() {
         {/* The two tenants. */}
         <rect className="azure-frame" x={30} y={225} width={950} height={335} rx={8} />
         <text className="azure-label" x={50} y={213}>KickAssDev</text>
-        <rect className="azure-frame" x={left + 15} y={225} width={300} height={335} rx={8} />
-        <text className="azure-label" x={left + 35} y={213}>InGen Dino</text>
+        {/* John's tenant: just John to begin with, then (after "What we need") tall enough for the enterprise apps. */}
+        <rect className="azure-frame grows" x={left + 15} width={300} rx={8}
+          style={{ y: `${tenantTop}px`, height: `${560 - tenantTop}px` }} />
+        <text className="azure-label grows" x={left + 35} y={213} style={{ transform: `translateY(${tenantTop - 225}px)` }}>InGen Dino</text>
 
         {/* Chapters 1 to 3, working for Damon: dimmed. */}
         <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />

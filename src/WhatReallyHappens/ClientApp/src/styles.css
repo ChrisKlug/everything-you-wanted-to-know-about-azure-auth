@@ -242,3 +242,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* Chapter 7: the calendar app's enterprise application in John's tenant. A smaller font: the name is long. */
 .enterprise-app .service text { font-size: 21px; }
+
+/* Chapter 7: John's tenant grows to make room for the enterprise apps. */
+.azure-frame.grows, .azure-label.grows { transition: y 0.5s ease-out, height 0.5s ease-out, transform 0.5s ease-out; }
