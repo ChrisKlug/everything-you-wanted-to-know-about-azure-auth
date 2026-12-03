@@ -80,10 +80,12 @@ export function CrossTenantDiagram() {
         </g>
 
         {/* After "What we need": once John has signed in (and consented), the calendar app has an enterprise
-            application in his tenant too. The registration stays in KickAssDev. */}
+            application in his tenant too, and so does its API. The registrations stay in KickAssDev. */}
         {state === "shown" && (
           <g className="mi-in" style={{ animationDelay: "1s" }}>
-            <g className="enterprise-app"><Service x={john.x} y={300} lines={["Kick-Ass Calendar", "enterprise app"]} lit /></g>
+            {/* Two: the calendar app and its API (knownClientApplications makes it one consent). */}
+            <g className="enterprise-app"><Service x={john.x} y={275} lines={["Kick-Ass Calendar", "enterprise app"]} lit /></g>
+            <g className="enterprise-app"><Service x={john.x} y={378} lines={["Kick-Ass Calendar API", "enterprise app"]} lit /></g>
           </g>
         )}
 
