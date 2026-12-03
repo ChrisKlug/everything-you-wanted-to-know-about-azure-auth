@@ -96,7 +96,7 @@ export function CrossTenantDiagram() {
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
             <text className="arrow-label appear step-1" x={800} y={425} textAnchor="middle">multi-tenant</text>
-            <text className="arrow-label appear step-2" x={500} y={312} textAnchor="middle">tid</text>
+            <text className="arrow-label appear step-2" x={500} y={312} textAnchor="middle">tid (tenant id)</text>
           </g>
         )}
       </svg>
