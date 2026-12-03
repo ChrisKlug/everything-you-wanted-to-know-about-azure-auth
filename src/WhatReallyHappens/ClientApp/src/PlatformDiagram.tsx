@@ -75,7 +75,8 @@ export function PlatformDiagram() {
 
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
         <g className="service dim"><Database x={sql.x} y={sql.y} /><text x={sql.x} y={sql.y + 9} textAnchor="middle">SQL</text></g>
-        <Service x={entra.x} y={entra.y} lines={["Entra"]} lit />
+        {/* From step 2 the managed identity lives on in Entra: it's an enterprise application there, not on the laptop. */}
+        <Service x={entra.x} y={entra.y} lines={stage === 1 ? ["Entra"] : ["Entra", "Managed Identity"]} lit />
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
         {stage === 1
           ? <Service x={identity.x} y={identity.y} lines={["Managed", "identity"]} lit />
