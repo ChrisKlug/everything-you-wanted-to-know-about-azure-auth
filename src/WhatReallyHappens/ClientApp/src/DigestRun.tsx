@@ -50,7 +50,8 @@ export function RunResult({ run }: { run: DigestRun }) {
   );
 }
 
-export function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: boolean }) {
+// hideAssertion: the client_assertion was already decoded on its own (chapter 6).
+export function DigestRequest({ entry, folded, hideAssertion = false }: { entry: TraceEntry; folded: boolean; hideAssertion?: boolean }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
   let issued: string | null = null;
   try {
@@ -78,7 +79,7 @@ export function DigestRequest({ entry, folded }: { entry: TraceEntry; folded: bo
   return (
     <div className="inside-request">
       <Fold title={entry.title.replace(/^The platform/, "The token service")} status={entry.status} startOpen={!folded}>{request}</Fold>
-      {assertion && (
+      {assertion && !hideAssertion && (
         <Fold title="client_assertion">
           <Tokens tokens={[{ name: "client_assertion", raw: assertion }]} decoded untitled />
         </Fold>

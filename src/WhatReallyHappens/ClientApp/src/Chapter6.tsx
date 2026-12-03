@@ -64,7 +64,7 @@ export function Chapter6({ onDone }: { onDone: () => void }) {
       {steps.includes("federated") && (
         <Section title="Federated credentials" snippets={federatedSnippets} newest={newest === "federated"}>
           {latest
-            ? <DigestRequest entry={latest} folded={false} />
+            ? <DigestRequest entry={latest} folded={false} hideAssertion />
             : <div className="alert">No request from the token service yet: run the digest in chapter 5 with the Managed identity mode.</div>}
         </Section>
       )}
