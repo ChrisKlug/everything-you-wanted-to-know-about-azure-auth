@@ -4,7 +4,7 @@ import { Arrow, Service } from "./ManagedIdentityDiagram";
 
 // Chapter 7's diagram: the same picture as chapters 1 to 3, inside Damon's tenant (KickAssDev). John, in another
 // tenant (InGenDino), wants to sign in to the calendar app: the blue arrow, with the cross. "What we need" answers:
-// the registrations go multi-tenant, sign-in goes through /organizations, and the app checks the tid.
+// multi-tenant. The how (/organizations, the tid check) comes later, in code.
 
 const graph = { x: 500, y: 75 };
 const api = { x: 170, y: 290 };
@@ -57,7 +57,9 @@ export function CrossTenantDiagram() {
 
         {/* This chapter: John, from another tenant, signs in to the calendar app. */}
         <Arrow kind="hot" from={[john.x + 45, web.y]} to={[web.x - 122, web.y]} />
-        <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
+        {/* One answer here, so the cross goes as soon as it's in (the rest are details for later). */}
+        <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}
+          style={state === "shown" ? { animationDelay: "0.5s" } : undefined}>
           <line x1={cross.x - 22} y1={cross.y - 22} x2={cross.x + 22} y2={cross.y + 22} />
           <line x1={cross.x - 22} y1={cross.y + 22} x2={cross.x + 22} y2={cross.y - 22} />
         </g>
@@ -75,8 +77,6 @@ export function CrossTenantDiagram() {
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
             <text className="arrow-label appear step-1" x={cross.x} y={cross.y - 18} textAnchor="middle">multi-tenant</text>
-            <text className="arrow-label appear step-2" x={cross.x} y={cross.y + 40} textAnchor="middle">organizations</text>
-            <text className="arrow-label appear step-4" x={cross.x} y={cross.y - 58} textAnchor="middle">tid</text>
           </g>
         )}
       </svg>
