@@ -21,6 +21,21 @@ request.Headers.Authorization = new("Bearer", apiToken);
 var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
 #endregion
 
+#region snippet: Chapter 4: client credentials, IdentityModel
+// The same with Duende.IdentityModel: RequestClientCredentialsTokenAsync builds the form post.
+var tokenResponse = await http.**RequestClientCredentialsTokenAsync**(new ClientCredentialsTokenRequest
+{
+    Address = "https://login.microsoftonline.com/kickassdev.se/oauth2/v2.0/token",
+    ClientId = configuration["Entra:ClientId"]!,
+    ClientSecret = configuration["Entra:ClientSecret"],
+    Scope = "api://kickassdev.se/calendar/.default",
+});
+
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar");
+request.Headers.Authorization = new("Bearer", tokenResponse.AccessToken);
+var day = await (await http.SendAsync(request)).Content.ReadFromJsonAsync<CalendarDay>();
+#endregion
+
 #region snippet: Chapter 4: client credentials, Azure.Identity
 // The same with Azure.Identity, which is what the digest uses. It caches the token until it's about to expire.
 var credential = new **ClientSecretCredential**(

@@ -8,6 +8,7 @@ import { SnippetView } from "./SnippetViewer";
 
 const digestSnippets = [
   { label: "HttpClient", name: "Chapter 4: client credentials" },
+  { label: "IdentityModel", name: "Chapter 4: client credentials, IdentityModel" },
   { label: "Azure.Identity", name: "Chapter 4: client credentials, Azure.Identity" },
   { label: "Microsoft.Identity.Web", name: "Chapter 4: client credentials, Microsoft.Identity.Web" },
 ];

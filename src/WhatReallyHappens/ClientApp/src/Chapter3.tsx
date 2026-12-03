@@ -33,6 +33,7 @@ function saveChoice(choice: LoginChoice) {
 const calendarSnippets = [
   { label: "Forward", name: "Chapter 3: forwarding the token" },
   { label: "On-Behalf-Of", name: "Chapter 3: On-Behalf-Of" },
+  { label: "IdentityModel", name: "Chapter 3: On-Behalf-Of, IdentityModel" },
   { label: "Microsoft.Identity.Web", name: "Chapter 3: On-Behalf-Of, Microsoft.Identity.Web" },
 ];
 

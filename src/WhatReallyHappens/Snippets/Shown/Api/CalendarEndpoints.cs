@@ -42,6 +42,35 @@ app.MapGet("/calendar", async (HttpContext context, HttpClient http) =>
 }).RequireAuthorization("ReadCalendar");
 #endregion
 
+#region snippet: Chapter 3: On-Behalf-Of, IdentityModel
+// The same with Duende.IdentityModel. It has no On-Behalf-Of helper, so it's the generic token request with the
+// jwt-bearer grant and Entra's own parameters.
+app.MapGet("/calendar", async (HttpContext context, HttpClient http) =>
+{
+    var callersToken = AuthenticationHeaderValue.Parse(context.Request.Headers.Authorization!).Parameter;
+
+    var tokenResponse = await http.**RequestTokenAsync**(new TokenRequest
+    {
+        Address = "https://login.microsoftonline.com/kickassdev.se/oauth2/v2.0/token",
+        GrantType = OidcConstants.GrantTypes.JwtBearer,
+        ClientId = builder.Configuration["Entra:ClientId"]!,
+        ClientSecret = builder.Configuration["Entra:ClientSecret"],
+        Parameters =
+        {
+            { "assertion", callersToken! },
+            { "requested_token_use", "on_behalf_of" },
+            { "scope", "https://graph.microsoft.com/Calendars.Read" },
+        },
+    });
+
+    using var request = new HttpRequestMessage(HttpMethod.Get, "https://graph.microsoft.com/v1.0/me/calendarView?...");
+    request.Headers.Authorization = new("Bearer", tokenResponse.AccessToken);
+
+    var response = await http.SendAsync(request);
+    return await response.Content.ReadAsStringAsync();
+}).RequireAuthorization("ReadCalendar");
+#endregion
+
 #region snippet: Chapter 3: On-Behalf-Of, Microsoft.Identity.Web
 // The same with Microsoft.Identity.Web. In an API, a token "for the user" is On-Behalf-Of the caller. Needs, in
 // Program.cs:
