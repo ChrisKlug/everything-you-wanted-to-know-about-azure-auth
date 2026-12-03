@@ -54,7 +54,8 @@ export function CrossTenantDiagram() {
         {/* Chapters 1 to 3, working for Damon: dimmed. */}
         <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />
         <Arrow kind="dim" from={[420, 455]} to={[292, 342]} />
-        <Arrow kind="dim" from={[292, 275]} to={[708, 275]} both />
+        {/* On-Behalf-Of. After "What we need": for John it goes to his own tenant, by the tid in his token. */}
+        <Arrow kind={state === "shown" ? "done" : "dim"} from={[292, 275]} to={[708, 275]} both />
         <Arrow kind="dim" from={[250, 244]} to={[376, 108]} />
 
         {/* John, from another tenant, opens the calendar app: that works. */}
@@ -95,6 +96,7 @@ export function CrossTenantDiagram() {
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
             <text className="arrow-label appear step-1" x={800} y={425} textAnchor="middle">multi-tenant</text>
+            <text className="arrow-label appear step-2" x={500} y={312} textAnchor="middle">tid</text>
           </g>
         )}
       </svg>
