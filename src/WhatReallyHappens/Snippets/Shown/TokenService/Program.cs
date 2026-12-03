@@ -17,6 +17,23 @@ var response = await http.PostAsync(
 var accessToken = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString();
 #endregion
 
+#region snippet: Chapter 6: federated credential, IdentityModel
+// The same with Duende.IdentityModel: RequestClientCredentialsTokenAsync, with a ClientAssertion instead of a secret.
+var response = await http.RequestClientCredentialsTokenAsync(new ClientCredentialsTokenRequest
+{
+    Address = "https://login.microsoftonline.com/kickassdev.se/oauth2/v2.0/token",
+    ClientId = managedIdentityClientId,
+    ClientAssertion = new ClientAssertion //!
+    { //!
+        Type = OidcConstants.ClientAssertionTypes.JwtBearer, //!
+        Value = await login.GetIdTokenAsync(), //!
+    }, //!
+    Scope = $"{resource}/.default",
+});
+
+var accessToken = response.AccessToken;
+#endregion
+
 #region snippet: Chapter 6: federated credential, Azure.Identity
 // The same with Azure.Identity: a credential whose secret is a callback that hands over the token.
 var credential = new **ClientAssertionCredential**(

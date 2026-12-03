@@ -7,6 +7,7 @@ import { Tokens } from "./Tokens";
 
 const federatedSnippets = [
   { label: "HttpClient", name: "Chapter 6: federated credential, HttpClient" },
+  { label: "IdentityModel", name: "Chapter 6: federated credential, IdentityModel" },
   { label: "Azure.Identity", name: "Chapter 6: federated credential, Azure.Identity" },
 ];
 
