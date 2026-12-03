@@ -45,8 +45,8 @@ export function CrossTenantDiagram() {
         {/* The two tenants. */}
         <rect className="azure-frame" x={30} y={225} width={950} height={335} rx={8} />
         <text className="azure-label" x={50} y={213}>KickAssDev</text>
-        <rect className="azure-frame" x={left + 15} y={420} width={300} height={140} rx={8} />
-        <text className="azure-label" x={left + 35} y={408}>InGen Dino</text>
+        <rect className="azure-frame" x={left + 15} y={225} width={300} height={335} rx={8} />
+        <text className="azure-label" x={left + 35} y={213}>InGen Dino</text>
 
         {/* Chapters 1 to 3, working for Damon: dimmed. */}
         <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />
@@ -78,6 +78,14 @@ export function CrossTenantDiagram() {
           <path d={`M ${john.x - 30} ${john.y + 22} a 30 30 0 0 1 60 0 z`} />
           <text x={john.x} y={john.y + 55} textAnchor="middle">John</text>
         </g>
+
+        {/* After "What we need": once John has signed in (and consented), the calendar app has an enterprise
+            application in his tenant too. The registration stays in KickAssDev. */}
+        {state === "shown" && (
+          <g className="mi-in" style={{ animationDelay: "1s" }}>
+            <g className="enterprise-app"><Service x={john.x} y={300} lines={["Kick-Ass Calendar", "enterprise app"]} lit /></g>
+          </g>
+        )}
 
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>

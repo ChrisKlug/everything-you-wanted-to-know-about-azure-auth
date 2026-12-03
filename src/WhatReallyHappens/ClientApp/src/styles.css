@@ -239,3 +239,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 /* A person in a diagram (chapter 7's John): a head and shoulders, with the name under. */
 .person circle, .person path { fill: var(--zure-grey-900); stroke: var(--accent); stroke-width: 3; }
 .person text { fill: var(--text); font-size: 24px; font-weight: 600; }
+
+/* Chapter 7: the calendar app's enterprise application in John's tenant. A smaller font: the name is long. */
+.enterprise-app .service text { font-size: 21px; }
