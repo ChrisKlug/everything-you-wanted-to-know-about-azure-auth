@@ -10,7 +10,8 @@ const graph = { x: 500, y: 75 };
 const api = { x: 170, y: 290 };
 const entra = { x: 830, y: 290 };
 const web = { x: 500, y: 500 };
-const john = { x: -200, y: 500 };
+// John: a person, not a service. In the middle of his tenant's frame.
+const john = { x: -175, y: 490 };
 const left = -340;
 
 export function CrossTenantDiagram() {
@@ -45,7 +46,7 @@ export function CrossTenantDiagram() {
         <rect className="azure-frame" x={30} y={225} width={950} height={335} rx={8} />
         <text className="azure-label" x={50} y={213}>KickAssDev</text>
         <rect className="azure-frame" x={left + 15} y={420} width={300} height={140} rx={8} />
-        <text className="azure-label" x={left + 35} y={408}>InGenDino</text>
+        <text className="azure-label" x={left + 35} y={408}>InGen Dino</text>
 
         {/* Chapters 1 to 3, working for Damon: dimmed. */}
         <Arrow kind="dim" from={[580, 455]} to={[712, 340]} both />
@@ -55,7 +56,7 @@ export function CrossTenantDiagram() {
         <Arrow kind="dim" from={[250, 244]} to={[376, 108]} />
 
         {/* This chapter: John, from another tenant, signs in to the calendar app. */}
-        <Arrow kind="hot" from={[john.x + 122, john.y]} to={[web.x - 122, web.y]} />
+        <Arrow kind="hot" from={[john.x + 45, web.y]} to={[web.x - 122, web.y]} />
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
           <line x1={cross.x - 22} y1={cross.y - 22} x2={cross.x + 22} y2={cross.y + 22} />
           <line x1={cross.x - 22} y1={cross.y + 22} x2={cross.x + 22} y2={cross.y - 22} />
@@ -65,7 +66,11 @@ export function CrossTenantDiagram() {
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={false} />
         <Service x={entra.x} y={entra.y} lines={["Entra"]} lit={false} />
         <Service x={web.x} y={web.y} lines={["Kick-Ass", "Calendar"]} lit />
-        <Service x={john.x} y={john.y} lines={["John"]} lit />
+        <g className="person">
+          <circle cx={john.x} cy={john.y - 28} r={17} />
+          <path d={`M ${john.x - 30} ${john.y + 22} a 30 30 0 0 1 60 0 z`} />
+          <text x={john.x} y={john.y + 55} textAnchor="middle">John</text>
+        </g>
 
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
