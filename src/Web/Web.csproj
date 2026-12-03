@@ -11,6 +11,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Zkd.Demo.Azure.Auth.ServiceDefaults/Zkd.Demo.Azure.Auth.ServiceDefaults.csproj" />
+    <ProjectReference Include="../Zkd.Demo.Azure.Auth.Modes/Zkd.Demo.Azure.Auth.Modes.csproj" />
   </ItemGroup>
 
   <ItemGroup>

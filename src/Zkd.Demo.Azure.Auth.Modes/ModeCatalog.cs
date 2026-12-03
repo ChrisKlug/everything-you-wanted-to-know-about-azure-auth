@@ -27,6 +27,14 @@ public static class ModeCatalog
         public const string OnBehalfOf = "on-behalf-of";
     }
 
+    public static class Web
+    {
+        // Chapter 7: where the calendar app sends people to sign in. Its own tenant, or any organization.
+        public const string Authority = "Web:Authority";
+        public const string Tenant = "tenant";
+        public const string Organizations = "organizations";
+    }
+
     public static class Digest
     {
         // Chapters 4, 5 and 7: who the digest is to Entra.
@@ -50,6 +58,14 @@ public static class ModeCatalog
                 [
                     new(Api.ForwardToken, "Forward the caller's token"),
                     new(Api.OnBehalfOf, "On-Behalf-Of"),
+                ]),
+            ],
+            ["web"] =
+            [
+                new(Web.Authority, "Authority", "Where the calendar app sends people to sign in.",
+                [
+                    new(Web.Tenant, "KickAssDev's tenant (single tenant)"),
+                    new(Web.Organizations, "/organizations (multi-tenant)"),
                 ]),
             ],
             ["digest"] =

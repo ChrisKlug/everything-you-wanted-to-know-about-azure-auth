@@ -1,8 +1,11 @@
+using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Validators;
+using Zkd.Demo.Azure.Auth.Modes;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.AddServiceDefaults();
+builder.AddModes();
 
 builder.Services.AddRazorPages();
 builder.Services.AddHttpClient("graph", client => client.BaseAddress = new Uri("https://graph.microsoft.com/v1.0/"));
@@ -25,6 +28,18 @@ builder.Services.AddAuthentication(options =>
         options.SaveTokens = true;
         options.MapInboundClaims = false;
         options.TokenValidationParameters.IssuerValidator = AadIssuerValidator.GetAadIssuerValidator(options.Authority).Validate;
+        // Chapter 7, demo plumbing: the Authority mode. Single tenant sends people to KickAssDev's own sign-in page, like
+        // a single-tenant app would (John gets AADSTS50020). Everything else stays multi-tenant, as the snippets show.
+        options.Events.OnRedirectToIdentityProvider = context =>
+        {
+            var mode = context.HttpContext.RequestServices.GetRequiredService<IOptionsMonitor<ModeOptions>>().CurrentValue;
+            if (mode.Get(ModeCatalog.Web.Authority) == ModeCatalog.Web.Tenant)
+            {
+                context.ProtocolMessage.IssuerAddress = context.ProtocolMessage.IssuerAddress
+                    .Replace("/organizations/", $"/{builder.Configuration["Entra:TenantId"]}/");
+            }
+            return Task.CompletedTask;
+        };
         options.Events.OnTokenValidated = context =>
         {
             var tenant = context.Principal!.FindFirst("tid")!.Value;

@@ -94,6 +94,8 @@ var digest = builder.AddDotnetProject("digest", "../Digest")
 // The calendar app, for John Hammond and Dennis Nedry in their own browser profiles.
 builder.AddDotnetProject("web", "../Web")
     .WithReference(calendarApi)
+    // Chapter 7: single tenant or /organizations, from the dashboard.
+    .WithModes(modes)
     .WithEnvironment("Digest__ClientId", digestClientId)
     .WithEnvironment("Customers__TenantIds", customerTenants)
     .WithEnvironment("Entra__TenantId", tenantId)
