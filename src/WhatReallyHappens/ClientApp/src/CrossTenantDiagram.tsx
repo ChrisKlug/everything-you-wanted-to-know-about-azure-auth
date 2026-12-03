@@ -76,7 +76,7 @@ export function CrossTenantDiagram() {
         <g className="person">
           <circle cx={john.x} cy={john.y - 28} r={17} />
           <path d={`M ${john.x - 30} ${john.y + 22} a 30 30 0 0 1 60 0 z`} />
-          <text x={john.x} y={john.y + 52} textAnchor="middle">John</text>
+          <text x={john.x} y={john.y + 49} textAnchor="middle">John</text>
         </g>
 
         {/* After "What we need": once John has signed in (and consented), the calendar app has an enterprise
