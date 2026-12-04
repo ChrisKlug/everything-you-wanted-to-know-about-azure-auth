@@ -53,7 +53,8 @@ export function CrossTenantDiagram() {
 
         {/* Chapters 1 to 3, working for Damon: dimmed. */}
         <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />
-        <Arrow kind="dim" from={[420, 455]} to={[292, 342]} />
+        {/* After "What we need": the calendar app calls its API for John too. */}
+        <Arrow kind={state === "shown" ? "done" : "dim"} from={[420, 455]} to={[292, 342]} />
         {/* On-Behalf-Of. After "What we need": for John it goes to his own tenant, by the tid in his token. */}
         <Arrow kind={state === "shown" ? "done" : "dim"} from={[292, 275]} to={[708, 275]} both />
         <Arrow kind="dim" from={[250, 244]} to={[376, 108]} />
