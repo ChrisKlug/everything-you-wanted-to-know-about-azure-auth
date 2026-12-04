@@ -36,6 +36,10 @@ export function CrossTenantDigestDiagram() {
   // Step 1: the API's arrow to InGen Dino's calendars, with the cross in its middle.
   const apiToIngen = { from: { x: 150, y: 243 }, to: { x: -57, y: 126 } };
   // From step 2: the digest straight to InGen Dino's calendars. Crossed in step 2.
+  // Step 2: the MI's reach, towards InGen Dino's calendars, ending at KickAssDev's border (x = 30).
+  const miFrom = { x: identity.x - 80, y: identity.y - 45 };
+  const miToward = { x: ingenGraph.x + 122, y: ingenGraph.y + 35 };
+  const mi2border = { from: miFrom, to: { x: 34, y: miFrom.y + ((miToward.y - miFrom.y) * (34 - miFrom.x)) / (miToward.x - miFrom.x) } };
   // Broken over the app registration: up to the bend, then to InGen Dino's calendars.
   const digestToIngen = { from: { x: digest.x - 30, y: digest.y - 45 }, bend: { x: 400, y: 205 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
 
@@ -101,6 +105,9 @@ export function CrossTenantDigestDiagram() {
             <line className="permission-link" x1={identity.x + 60} y1={identity.y - 45} x2={kickassGraph.x - 60} y2={kickassGraph.y + 45} />
             <text className="arrow-label note" style={{ fontSize: "20px" }} x={identity.x + 60 + (kickassGraph.x - 120 - identity.x) * 0.77}
               y={identity.y - 45 + (kickassGraph.y + 90 - identity.y) * 0.77 + 7} textAnchor="middle">Calendars.Read</text>
+            {/* The MI stops at its own tenant's border: towards InGen Dino's calendars, and a red bar where it ends. */}
+            <line className="permission-link" x1={mi2border.from.x} y1={mi2border.from.y} x2={mi2border.to.x} y2={mi2border.to.y} />
+            <line className="tenant-wall" x1={30} y1={mi2border.to.y - 32} x2={30} y2={mi2border.to.y + 32} />
             {/* Nothing in InGen Dino for the MI: the digest's call there fails. */}
             <Cross from={digestToIngen.from} to={digestToIngen.to} at={0.5} />
           </g>

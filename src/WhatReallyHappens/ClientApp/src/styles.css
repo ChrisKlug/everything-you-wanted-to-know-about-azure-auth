@@ -259,3 +259,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* A small second line in a box: what kind of thing it is ("enterprise app"). */
 .service text.service-note { font-size: 18px; font-weight: 500; fill: var(--text-muted); }
+
+/* Chapter 8: where a managed identity's reach ends, on its tenant's border. */
+.tenant-wall { stroke: var(--zure-red); stroke-width: 8; stroke-linecap: round; }
