@@ -29,8 +29,13 @@ export function CrossTenantDigestDiagram() {
     }
   };
   const shown = state === "shown";
-  // On the API's arrow to InGen Dino's calendars, where it crosses into the other tenant.
-  const cross = { x: 0, y: 186 };
+  // On the API's arrow to InGen Dino's calendars, where it crosses into the other tenant (x = 0, between the frames),
+  // with its strokes at 45° to the line either way.
+  const blockedFrom = { x: 50, y: 272 };
+  const blockedTo = { x: -55, y: 112 };
+  const along = (blockedFrom.x - 0) / (blockedFrom.x - blockedTo.x);
+  const cross = { x: 0, y: blockedFrom.y + (blockedTo.y - blockedFrom.y) * along };
+  const lineAngle = (Math.atan2(blockedTo.y - blockedFrom.y, blockedTo.x - blockedFrom.x) * 180) / Math.PI;
 
   return (
     <>
@@ -62,10 +67,10 @@ export function CrossTenantDigestDiagram() {
 
         {/* The API reads Graph as itself: KickAssDev's calendars, yes. InGen Dino's, no. */}
         <Arrow kind={shown ? "dim" : "done"} from={[250, 244]} to={[376, 130]} />
-        <Arrow kind={shown ? "dim" : "hot"} from={[50, 272]} to={[-55, 112]} />
+        <Arrow kind={shown ? "dim" : "hot"} from={[blockedFrom.x, blockedFrom.y]} to={[blockedTo.x, blockedTo.y]} />
         <g className={shown ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}
           style={shown ? { animationDelay: "0.5s" } : undefined}>
-          {[45 + 30, 135 + 30].map((degrees) => {
+          {[lineAngle + 45, lineAngle + 135].map((degrees) => {
             const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
             const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
             return <line key={degrees} x1={cross.x - dx} y1={cross.y - dy} x2={cross.x + dx} y2={cross.y + dy} />;
