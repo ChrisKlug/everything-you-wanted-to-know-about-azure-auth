@@ -106,7 +106,7 @@ export function CrossTenantDigestDiagram() {
               <rect x={john.x - 120} y={300 - 55} width={240} height={110} rx={4} />
               <text x={john.x} y={300 - 16} textAnchor="middle">Kick-Ass</text>
               <text x={john.x} y={300 + 14} textAnchor="middle">Calendar Digest</text>
-              <text className="service-note" x={john.x} y={300 + 42} textAnchor="middle">enterprise app</text>
+              <text className="service-note" x={john.x} y={300 + 42} textAnchor="middle">Enterprise App</text>
             </g>
           </g>
         )}

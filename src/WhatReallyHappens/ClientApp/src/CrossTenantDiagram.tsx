@@ -89,8 +89,8 @@ export function CrossTenantDiagram() {
         {state === "shown" && (
           <g className="mi-in" style={{ animationDelay: "1s" }}>
             {/* Two: the calendar app and its API (knownClientApplications makes it one consent). */}
-            <g className="enterprise-app"><Service x={john.x} y={292} lines={["Kick-Ass Calendar", "enterprise app"]} lit /></g>
-            <g className="enterprise-app"><Service x={john.x} y={390} lines={["Kick-Ass Calendar API", "enterprise app"]} lit /></g>
+            <g className="enterprise-app"><Service x={john.x} y={292} lines={["Kick-Ass Calendar", "Enterprise App"]} lit /></g>
+            <g className="enterprise-app"><Service x={john.x} y={390} lines={["Kick-Ass Calendar API", "Enterprise App"]} lit /></g>
           </g>
         )}
 
