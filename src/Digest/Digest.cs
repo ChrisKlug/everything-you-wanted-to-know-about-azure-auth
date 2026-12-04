@@ -13,10 +13,6 @@ public static class Digest
 
         await using var connection = digestCredential.Subscribers();
         var subscribers = await GetSubscribersAsync(connection);
-        if (!digestCredential.AllTenants)
-        {
-            subscribers = subscribers.Where(subscriber => subscriber.TenantId == configuration["Entra:TenantId"]).ToList();
-        }
         logger.LogInformation("{Count} subscriber(s) for {Date}", subscribers.Count, tomorrow);
 
         var credential = digestCredential.Credential;

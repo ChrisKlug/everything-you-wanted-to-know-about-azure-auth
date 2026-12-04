@@ -9,10 +9,6 @@ public interface IDigestCredential
     TokenCredential Credential { get; }
 
     SqlConnection Subscribers();
-
-    // A single-tenant registration, or a managed identity, only gets tokens in its own tenant. Customers in other
-    // tenants need the digest's registration to be multi-tenant (chapter 7).
-    bool AllTenants { get; }
 }
 
 // Created per run, so every run asks Entra again and the request is on screen. In real life: one, and its cache.
@@ -47,8 +43,6 @@ public sealed class ClientSecretDigestCredential(IConfiguration configuration, I
         connection.Password = configuration["Sql:Password"];
         return new SqlConnection(connection.ConnectionString);
     }
-
-    public bool AllTenants => false;
 }
 
 // Chapter 4's end: the managed identity. No secret anywhere: the platform hands out its tokens (the token service, locally).
@@ -65,8 +59,6 @@ public sealed class ManagedIdentityDigestCredential(IConfiguration configuration
         connection.UserID = configuration["Entra:ManagedIdentityClientId"];
         return new SqlConnection(connection.ConnectionString);
     }
-
-    public bool AllTenants => false;
 }
 
 // Chapter 7: the digest's own registration, in whichever tenant asks, with the managed identity's token as its
@@ -92,6 +84,4 @@ public sealed class FederatedDigestCredential(IConfiguration configuration, IHtt
         connection.UserID = configuration["Entra:ManagedIdentityClientId"];
         return new SqlConnection(connection.ConnectionString);
     }
-
-    public bool AllTenants => true;
 }
