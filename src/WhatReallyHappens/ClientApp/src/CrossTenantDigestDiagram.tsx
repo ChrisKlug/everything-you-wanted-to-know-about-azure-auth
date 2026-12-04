@@ -89,8 +89,9 @@ export function CrossTenantDigestDiagram() {
         {/* Step 2: in KickAssDev the MI can have Calendars.Read; in InGen Dino it doesn't exist. */}
         {stage === 2 && (
           <g className="mi-in">
-            <line className="permission-link" x1={identity.x + 60} y1={identity.y - 45} x2={kickassGraph.x - 122} y2={kickassGraph.y + 30} />
-            <text className="arrow-label note" style={{ fontSize: "20px" }} x={360} y={262} textAnchor="start">Calendars.Read</text>
+            <line className="permission-link" x1={identity.x + 60} y1={identity.y - 45} x2={kickassGraph.x - 60} y2={kickassGraph.y + 45} />
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={identity.x + 60 + (kickassGraph.x - 120 - identity.x) * 0.72}
+              y={identity.y - 45 + (kickassGraph.y + 90 - identity.y) * 0.72 + 7} textAnchor="middle">Calendars.Read</text>
             {/* Nothing in InGen Dino for the MI: the digest's call there fails. */}
             <Cross from={digestToIngen.from} to={digestToIngen.to} at={0.5} />
           </g>
