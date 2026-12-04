@@ -107,6 +107,8 @@ export function CrossTenantDigestDiagram() {
               y={identity.y - 45 + (kickassGraph.y + 90 - identity.y) * 0.77 + 7} textAnchor="middle">Calendars.Read</text>
             {/* The MI stops at its own tenant's border: towards InGen Dino's calendars, and a red bar where it ends. */}
             <line className="permission-link" x1={mi2border.from.x} y1={mi2border.from.y} x2={mi2border.to.x} y2={mi2border.to.y} />
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={(mi2border.from.x + mi2border.to.x) / 2}
+              y={(mi2border.from.y + mi2border.to.y) / 2 + 7} textAnchor="middle">Calendars.Read</text>
             <line className="tenant-wall" x1={30} y1={mi2border.to.y - 32} x2={30} y2={mi2border.to.y + 32} />
             {/* Nothing in InGen Dino for the MI: the digest's call there fails. */}
             <Cross from={digestToIngen.from} to={digestToIngen.to} at={0.5} />
