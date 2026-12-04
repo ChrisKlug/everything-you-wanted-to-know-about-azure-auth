@@ -15,10 +15,10 @@ import { Arrow, Service } from "./ManagedIdentityDiagram";
 type Stage = 1 | 2 | 3 | 4;
 
 const kickassGraph = { x: 500, y: 85 };
-// The managed identity left of the digest; the API (and later the app registration) on the right. That keeps the
-// left free for the digest's long arrow to InGen Dino.
-const api = { x: 830, y: 290 };
-const appRegistration = { x: 830, y: 290 };
+// The managed identity left of the digest, under the API. The app registration goes above where the API was, clear of
+// the digest's long arrow to InGen Dino.
+const api = { x: 170, y: 290 };
+const appRegistration = { x: 170, y: 180 };
 const digest = { x: 500, y: 500 };
 const identity = { x: 170, y: 500 };
 const ingenGraph = { x: -175, y: 85 };
@@ -34,9 +34,9 @@ export function CrossTenantDigestDiagram() {
   const next = () => setStage(stage === 4 ? 1 : ((stage + 1) as Stage));
 
   // Step 1: the API's arrow to InGen Dino's calendars, with the cross in its middle.
-  const apiToIngen = { from: { x: 740, y: 245 }, to: { x: -53, y: 110 } };
+  const apiToIngen = { from: { x: 90, y: 243 }, to: { x: -57, y: 126 } };
   // From step 2: the digest straight to InGen Dino's calendars. Crossed in step 2.
-  const digestToIngen = { from: { x: digest.x - 80, y: digest.y - 45 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
+  const digestToIngen = { from: { x: digest.x - 30, y: digest.y - 45 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
 
   return (
     <>
@@ -69,12 +69,12 @@ export function CrossTenantDigestDiagram() {
         {/* Step 1: through the API, with the role the MI holds. */}
         {stage === 1 && (
           <>
-            <Arrow kind="done" from={[580, 455]} to={[712, 340]} />
-            <Arrow kind="done" from={[780, 245]} to={[624, 125]} />
+            <Arrow kind="done" from={[420, 455]} to={[292, 342]} />
+            <Arrow kind="done" from={[250, 244]} to={[376, 130]} />
             <Arrow kind="hot" from={[apiToIngen.from.x, apiToIngen.from.y]} to={[apiToIngen.to.x, apiToIngen.to.y]} />
             <Cross from={apiToIngen.from} to={apiToIngen.to} at={0.5} />
-            <line className="permission-link" x1={identity.x + 60} y1={identity.y - 45} x2={api.x - 122} y2={api.y + 30} />
-            <text className="arrow-label note" style={{ fontSize: "20px" }} x={470} y={372} textAnchor="middle">KickAssCalendar.Read.All</text>
+            <line className="permission-link" x1={identity.x} y1={identity.y - 45} x2={api.x} y2={api.y + 47} />
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={identity.x} y={402} textAnchor="middle">KickAssCalendar.Read.All</text>
           </>
         )}
 
@@ -89,8 +89,8 @@ export function CrossTenantDigestDiagram() {
         {/* Step 2: in KickAssDev the MI can have Calendars.Read; in InGen Dino it doesn't exist. */}
         {stage === 2 && (
           <g className="mi-in">
-            <line className="permission-link" x1={identity.x + 40} y1={identity.y - 45} x2={kickassGraph.x - 122} y2={kickassGraph.y + 30} />
-            <text className="arrow-label note" style={{ fontSize: "20px" }} x={300} y={262} textAnchor="start">Calendars.Read</text>
+            <line className="permission-link" x1={identity.x + 60} y1={identity.y - 45} x2={kickassGraph.x - 122} y2={kickassGraph.y + 30} />
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={305} y={262} textAnchor="start">Calendars.Read</text>
             {/* Nothing in InGen Dino for the MI: the digest's call there fails. */}
             <Cross from={digestToIngen.from} to={digestToIngen.to} at={0.5} />
           </g>
@@ -99,9 +99,9 @@ export function CrossTenantDigestDiagram() {
         {/* From step 3: the app registration, with the MI's token as its credential. */}
         {stage >= 3 && (
           <g className="mi-in">
-            <Arrow kind="done" from={[identity.x + 60, identity.y - 45]} to={[appRegistration.x - 122, appRegistration.y + 30]} />
-            <text className="arrow-label appear step-1" style={{ fontSize: "22px" }} x={470} y={372} textAnchor="middle">federated credential</text>
-            <text className="arrow-label appear step-2" x={appRegistration.x} y={390} textAnchor="middle">multi-tenant</text>
+            <Arrow kind="done" from={[identity.x, identity.y - 45]} to={[appRegistration.x, appRegistration.y + 57]} />
+            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={identity.x + 12} y={425} textAnchor="start">federated credential</text>
+            <text className="arrow-label appear step-2" x={appRegistration.x + 132} y={190} textAnchor="start">multi-tenant</text>
           </g>
         )}
 
