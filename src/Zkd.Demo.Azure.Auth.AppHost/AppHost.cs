@@ -98,6 +98,9 @@ builder.AddDotnetProject("web", "../Web")
     .WithModes(modes)
     // Chapter 7: InGen Dino signs up.
     .WithAddCustomer(modes, customerTenants)
+    // Chapter 8: signing up for the digest writes to SQL, as the server admin.
+    .WithEnvironment("Sql__UserName", "kickassadmin")
+    .WithEnvironment("Sql__Password", sqlPassword)
     .WithEnvironment("Digest__ClientId", digestClientId)
     .WithEnvironment("Customers__TenantIds", customerTenants)
     .WithEnvironment("Entra__TenantId", tenantId)

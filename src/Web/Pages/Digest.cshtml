@@ -8,6 +8,17 @@
     <h1>Your day tomorrow, in your inbox.</h1>
     <p class="lead">The nightly digest reads everyone's calendar in your organization, with nobody signed in. So an admin turns it on.</p>
 
+    @if (Model.SignedUp)
+    {
+        <p class="h5">You're signed up.</p>
+    }
+    else
+    {
+        <form method="post" asp-page-handler="SignUp" class="mb-4">
+            <button class="btn btn-primary btn-lg" type="submit">Sign up for the digest</button>
+        </form>
+    }
+
     @if (Model.TurnedOn)
     {
         <p class="h4 fw-semibold">Turned on.</p>
@@ -19,7 +30,7 @@
             <p class="text-danger mono">@Model.Error</p>
         }
 
-        <a class="btn btn-primary btn-lg" href="@Model.ConsentUrl">Turn on the digest</a>
+        <a class="btn btn-outline-primary btn-lg" href="@Model.ConsentUrl">Turn on the digest (admins)</a>
         <p class="text-secondary small mt-3 mono" style="word-break: break-all">@Model.ConsentUrl</p>
     }
 </section>
