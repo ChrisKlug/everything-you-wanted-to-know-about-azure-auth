@@ -76,6 +76,9 @@ export function CrossTenantDigestDiagram() {
         </g>
 
         {/* After "What we need": the digest reads InGen Dino's calendars itself, with its own permission there. */}
+        {/* After "What we need": the digest reads KickAssDev's calendars itself too. */}
+        {shown && <g className="mi-in"><Arrow kind="done" from={[digest.x, digest.y - 45]} to={[kickassGraph.x, kickassGraph.y + 50]} /></g>}
+
         {/* Round the API: along the bottom, up the gap between the tenants, into InGen Dino's calendars. */}
         {shown && (
           <g className="mi-in">
@@ -84,7 +87,7 @@ export function CrossTenantDigestDiagram() {
           </g>
         )}
 
-        <Service x={kickassGraph.x} y={kickassGraph.y} lines={["Graph API", "Calendars"]} lit={!shown} />
+        <Service x={kickassGraph.x} y={kickassGraph.y} lines={["Graph API", "Calendars"]} lit />
         <Service x={ingenGraph.x} y={ingenGraph.y} lines={["Graph API", "Calendars"]} lit />
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={!shown} />
         <Service x={entra.x} y={entra.y} lines={["Entra"]} lit={shown} />
