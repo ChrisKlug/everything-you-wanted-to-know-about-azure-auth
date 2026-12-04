@@ -21,8 +21,7 @@
     options.ClientSecret = builder.Configuration["Entra:ClientSecret"];
     options.ResponseType = "code";
 
-    // Every tenant has its own issuer (https://login.microsoftonline.com/{tid}/v2.0), so "is it the issuer I
-    // expect?" becomes "is it Entra, and does the issuer match the token's tid?".
+    // In multi-tenant mode, the issuer is https://login.microsoftonline.com/{tid}/v2.0: a different one per tenant.
     options.TokenValidationParameters.IssuerValidator = //!
         AadIssuerValidator.GetAadIssuerValidator(options.Authority).Validate; //!
 });
