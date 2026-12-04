@@ -23,6 +23,8 @@ const digest = { x: 560, y: 500 };
 const identity = { x: 230, y: 500 };
 const ingenGraph = { x: -175, y: 85 };
 const enterpriseApp = { x: -175, y: 300 };
+// The app registration has an enterprise app in its own tenant too: far right, level with the others.
+const homeEnterpriseApp = { x: 850, y: 300 };
 const people = { x: -175, y: 498 };
 const left = -340;
 const top = -45;
@@ -142,6 +144,12 @@ export function CrossTenantDigestDiagram() {
             {/* The Enterprise App is the App Registration, in InGen Dino: linked, not a call. */}
             <line className="permission-link" x1={appRegistration.x - 120} y1={appRegistration.y} x2={enterpriseApp.x + 120} y2={enterpriseApp.y} />
             <TwoLineBox x={enterpriseApp.x} y={enterpriseApp.y} name={["Kick-Ass", "Calendar Digest"]} note="Enterprise App" />
+            {/* And in KickAssDev: the same kind of grant, in the app registration's own tenant. */}
+            <line className="permission-link" x1={appRegistration.x + 120} y1={appRegistration.y} x2={homeEnterpriseApp.x - 120} y2={homeEnterpriseApp.y} />
+            <line className="permission-link" x1={homeEnterpriseApp.x - 40} y1={homeEnterpriseApp.y - 55} x2={kickassGraph.x + 122} y2={kickassGraph.y + 20} />
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={(homeEnterpriseApp.x - 40 + kickassGraph.x + 122) / 2}
+              y={(homeEnterpriseApp.y - 55 + kickassGraph.y + 20) / 2 + 7} textAnchor="middle">Calendars.Read</text>
+            <TwoLineBox x={homeEnterpriseApp.x} y={homeEnterpriseApp.y} name={["Kick-Ass", "Calendar Digest"]} note="Enterprise App" />
           </g>
         )}
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
