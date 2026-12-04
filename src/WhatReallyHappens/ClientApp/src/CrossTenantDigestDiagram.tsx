@@ -123,6 +123,8 @@ export function CrossTenantDigestDiagram() {
         )}
         {stage >= 3 && (
           <g className="mi-in" style={{ animationDelay: "1.2s" }}>
+            {/* The Enterprise App is the App Registration, in InGen Dino: linked, not a call. */}
+            <line className="permission-link" x1={appRegistration.x - 120} y1={appRegistration.y} x2={enterpriseApp.x + 120} y2={enterpriseApp.y} />
             <TwoLineBox x={enterpriseApp.x} y={enterpriseApp.y} name={["Kick-Ass", "Calendar Digest"]} note="Enterprise App" />
           </g>
         )}
