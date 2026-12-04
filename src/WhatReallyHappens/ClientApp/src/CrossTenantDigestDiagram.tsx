@@ -37,7 +37,8 @@ export function CrossTenantDigestDiagram() {
   // Step 1: the API's arrow to InGen Dino's calendars, with the cross in its middle.
   const apiToIngen = { from: { x: 150, y: 243 }, to: { x: -57, y: 126 } };
   // From step 2: the digest straight to InGen Dino's calendars. Crossed in step 2.
-  const digestToIngen = { from: { x: digest.x - 30, y: digest.y - 45 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
+  // Broken over the app registration: up to the bend, then to InGen Dino's calendars.
+  const digestToIngen = { from: { x: digest.x - 30, y: digest.y - 45 }, bend: { x: 400, y: 205 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
 
   return (
     <>
@@ -82,7 +83,7 @@ export function CrossTenantDigestDiagram() {
         {/* From step 2: Graph directly, both tenants. */}
         {stage >= 2 && (
           <g className="mi-in">
-            <Arrow kind={stage === 4 ? "done" : "hot"} from={[digestToIngen.from.x, digestToIngen.from.y]} to={[digestToIngen.to.x, digestToIngen.to.y]} />
+            <BrokenArrow kind={stage === 4 ? "done" : "hot"} points={[digestToIngen.from, digestToIngen.bend, digestToIngen.to]} />
             <Arrow kind="done" from={[digest.x + 15, digest.y - 45]} to={[digest.x + 15, kickassGraph.y + 50]} />
           </g>
         )}
@@ -94,7 +95,7 @@ export function CrossTenantDigestDiagram() {
             <text className="arrow-label note" style={{ fontSize: "20px" }} x={identity.x + 60 + (kickassGraph.x - 120 - identity.x) * 0.77}
               y={identity.y - 45 + (kickassGraph.y + 90 - identity.y) * 0.77 + 7} textAnchor="middle">Calendars.Read</text>
             {/* Nothing in InGen Dino for the MI: the digest's call there fails. */}
-            <Cross from={digestToIngen.from} to={digestToIngen.to} at={0.5} />
+            <Cross from={digestToIngen.bend} to={digestToIngen.to} at={0.5} />
           </g>
         )}
 
@@ -174,4 +175,15 @@ function Person({ x, y, name }: { x: number; y: number; name: string }) {
       <text x={x} y={y + 49} textAnchor="middle">{name}</text>
     </g>
   );
+}
+
+// An arrow with a bend in it, to go round a box. The last stretch stops where its arrowhead starts.
+function BrokenArrow({ kind, points }: { kind: "done" | "hot"; points: { x: number; y: number }[] }) {
+  const head = kind === "hot" ? 5 * 6 : 7 * 3;
+  const last = points[points.length - 1];
+  const before = points[points.length - 2];
+  const length = Math.hypot(last.x - before.x, last.y - before.y);
+  const end = { x: last.x - ((last.x - before.x) * head) / length, y: last.y - ((last.y - before.y) * head) / length };
+  const d = [...points.slice(0, -1), end].map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`).join(" ");
+  return <path className={`arrow ${kind}`} fill="none" strokeLinejoin="round" d={d} markerEnd={`url(#mi-arrow-${kind})`} />;
 }
