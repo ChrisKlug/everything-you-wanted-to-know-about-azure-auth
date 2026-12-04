@@ -78,10 +78,10 @@ export function CrossTenantDigestDiagram() {
 
         {/* After "What we need": the digest reads InGen Dino's calendars itself, with its own permission there. */}
         {/* After "What we need": the digest reads KickAssDev's calendars itself too. */}
-        {shown && <g className="mi-in"><Arrow kind="done" from={[digest.x, digest.y - 45]} to={[kickassGraph.x, kickassGraph.y + 50]} /></g>}
+        {shown && <g className="mi-in" style={{ animationDelay: "1.2s" }}><Arrow kind="done" from={[digest.x, digest.y - 45]} to={[kickassGraph.x, kickassGraph.y + 50]} /></g>}
 
         {/* Straight to InGen Dino's calendars, now the API is out of the way. */}
-        {shown && <g className="mi-in"><Arrow kind="hot" from={[digest.x - 122, digest.y - 42]} to={[ingenGraph.x + 122, ingenGraph.y + 35]} /></g>}
+        {shown && <g className="mi-in" style={{ animationDelay: "1.2s" }}><Arrow kind="hot" from={[digest.x - 122, digest.y - 42]} to={[ingenGraph.x + 122, ingenGraph.y + 35]} /></g>}
         {/* Where the permission lives: on the digest's enterprise app, in InGen Dino. A link, not a call. */}
         {shown && (
           <g className="mi-in" style={{ animationDelay: "1.2s" }}>
@@ -100,7 +100,7 @@ export function CrossTenantDigestDiagram() {
 
         {/* After "What we need": the digest's enterprise app in John's tenant, where Dennis grants it. */}
         {shown && (
-          <g className="mi-in" style={{ animationDelay: "1.2s" }}>
+          <g className="mi-in" style={{ animationDelay: "0s" }}>
             {/* The same name as the digest's own box, with "enterprise app" small underneath. A bit taller than a box. */}
             <g className="service hot">
               <rect x={john.x - 120} y={300 - 55} width={240} height={110} rx={4} />
