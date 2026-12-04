@@ -107,7 +107,7 @@ export function CrossTenantDigestDiagram() {
 
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
-            <text className="arrow-label appear step-4" style={{ fontSize: "22px" }} x={john.x + 10} y={200} textAnchor="start">Calendars.Read</text>
+            <text className="arrow-label appear step-4" style={{ fontSize: "22px" }} x={john.x} y={200} textAnchor="middle">Calendars.Read</text>
             <text className="arrow-label appear step-2" x={800} y={425} textAnchor="middle">multi-tenant</text>
           </g>
         )}
