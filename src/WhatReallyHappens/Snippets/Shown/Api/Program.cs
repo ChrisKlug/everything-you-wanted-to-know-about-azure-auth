@@ -1,4 +1,4 @@
-// Not compiled. Shown on chapters 2 and 4's Code tabs as src/Api/Program.cs: how the Calendar API checks a token at this point
+// Not compiled. Shown on chapters 2, 4 and 7's Code tabs as src/Api/Program.cs: how the Calendar API checks a token at this point
 // in the talk, single tenant. The real one already has chapter 6's multi-tenant version, which the demo needs.
 
 #region snippet: Chapter 2: what the API expects
@@ -30,4 +30,18 @@ authorization.AddPolicy(
 // Anyone's day, for the nightly digest. Only apps with the role get in.
 app.MapGet("/users/{id}/calendar", CalendarEndpoints.GetUserCalendarAsync)
     .RequireAuthorization(AuthPolicies.ReadAllCalendars);
+#endregion
+
+#region snippet: Chapter 7: only customers, the API
+// The API checks it too: a valid token from any tenant isn't enough, the tid has to be a customer's.
+authorization.AddPolicy(
+    "Customer",
+    policy => policy.RequireAssertion(context =>
+        customers.Contains(context.User.FindFirst("tid")?.Value) //!
+    )
+);
+
+app.MapGet("/calendar", CalendarEndpoints.GetCalendarAsync)
+    .RequireAuthorization("ReadCalendar")
+    .RequireAuthorization("Customer"); //!
 #endregion

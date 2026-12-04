@@ -3,12 +3,14 @@ import { SnippetView } from "./SnippetViewer";
 
 // One part of a chapter. Only the newest section is open: the ones before it fold up, and the new one scrolls into
 // view. A click on any heading opens or folds it again. With a snippet, the section gets Request and Code tabs.
-export function Section({ title, snippet, snippets, newest, keepOpen, scroll, children }: {
+export function Section({ title, snippet, snippets, mainLabel = "Request", newest, keepOpen, scroll, children }: {
   title: string;
   // One Code tab (snippet), or several, each with its own label (snippets). A tab with panels shows several snippets,
   // each under its own title (before and after).
   snippet?: string;
   snippets?: { label: string; name: string; panels?: { title: string; name: string }[] }[];
+  // The first tab, the section's own content. "Request" unless it's code too (chapter 7).
+  mainLabel?: string;
   newest?: boolean;
   // Open without being the newest: a section that arrives together with the one below it.
   keepOpen?: boolean;
@@ -39,7 +41,7 @@ export function Section({ title, snippet, snippets, newest, keepOpen, scroll, ch
         <span className="step-title">{title}</span>
         {codeTabs.length > 0 && open && (
           <span className="tabs" onClick={(event) => event.stopPropagation()}>
-            <button className={tab === "request" ? "active" : ""} onClick={() => setTab("request")}>Request</button>
+            <button className={tab === "request" ? "active" : ""} onClick={() => setTab("request")}>{mainLabel}</button>
             {codeTabs.map(({ label, name }) => (
               <button key={name} className={tab === name ? "active" : ""} onClick={() => setTab(name)}>{label}</button>
             ))}

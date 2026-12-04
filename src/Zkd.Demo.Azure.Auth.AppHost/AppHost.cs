@@ -96,6 +96,8 @@ builder.AddDotnetProject("web", "../Web")
     .WithReference(calendarApi)
     // Chapter 7: single tenant or /organizations, from the dashboard.
     .WithModes(modes)
+    // Chapter 7: InGen Dino signs up.
+    .WithAddCustomer(modes, customerTenants)
     .WithEnvironment("Digest__ClientId", digestClientId)
     .WithEnvironment("Customers__TenantIds", customerTenants)
     .WithEnvironment("Entra__TenantId", tenantId)

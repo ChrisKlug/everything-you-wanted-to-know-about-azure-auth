@@ -245,3 +245,11 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* Chapter 7: John's tenant grows to make room for the enterprise apps. */
 .azure-frame.grows, .azure-label.grows { transition: y 0.5s ease-out, height 0.5s ease-out, transform 0.5s ease-out; }
+
+/* Chapter 7: InGen Dino, the customer. Big, so it works as a backdrop while John signs in. */
+.customer-backdrop { min-height: 50vh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5rem; }
+.customer-logo { font-size: clamp(4rem, 12vw, 9rem); font-weight: 800; letter-spacing: -0.04em; color: var(--text); line-height: 1; }
+.customer-logo span { color: var(--zure-yellow); }
+.customer-tagline { font-size: 1.6rem; color: var(--text-muted); }
+.step-section:has(.customer-backdrop):has(> .big.next) { display: flex; flex-direction: column; min-height: calc(100vh - 4rem); margin-bottom: 0; }
+.step-section:has(.customer-backdrop) > .big.next { margin-top: auto; align-self: flex-start; }

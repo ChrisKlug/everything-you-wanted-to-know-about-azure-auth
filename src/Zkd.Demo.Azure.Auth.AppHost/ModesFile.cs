@@ -2,7 +2,8 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Zkd.Demo.Azure.Auth.Modes;
 
-// The modes, as the apps read them: { "Modes": { "Api": { "GraphToken": "forward-token" }, ... } }.
+// The modes, as the apps read them: { "Modes": { "Api": { "GraphToken": "forward-token" }, ... } }, and the
+// customer list once chapter 7 has added one: { "Customers": { "TenantIds": "..." } }.
 // Every AppHost start writes the defaults, so a rehearsal doesn't change the next run.
 public sealed class ModesFile
 {
@@ -17,6 +18,30 @@ public sealed class ModesFile
     }
 
     public string Path { get; }
+
+    // Chapter 7: the customer list, once the dashboard's Add customer has changed it. Until then the apps use the
+    // customer-tenants parameter, as set at start.
+    private string? _customers;
+
+    public string? Customers
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _customers;
+            }
+        }
+    }
+
+    public void SetCustomers(string tenantIds)
+    {
+        lock (_lock)
+        {
+            _customers = tenantIds;
+            Save();
+        }
+    }
 
     public string Get(string key)
     {
@@ -47,7 +72,12 @@ public sealed class ModesFile
             var (group, name) = ModeOptions.Split(key);
             ((modes[group] ??= new JsonObject()) as JsonObject)![name] = value;
         }
-        var json = new JsonObject { [ModeCatalog.Section] = modes }.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+        var root = new JsonObject { [ModeCatalog.Section] = modes };
+        if (_customers is not null)
+        {
+            root["Customers"] = new JsonObject { ["TenantIds"] = _customers };
+        }
+        var json = root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
 
         Directory.CreateDirectory(System.IO.Path.GetDirectoryName(Path)!);
         var temporary = Path + ".tmp";

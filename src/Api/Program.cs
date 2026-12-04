@@ -45,6 +45,11 @@ authorization.AddPolicy(
 // An app on its own, nobody signed in: the app role an admin granted it. roles is one claim per role.
 authorization.AddPolicy(AuthPolicies.ReadAllCalendars, policy => policy.RequireClaim("roles", "KickAssCalendar.Read.All"));
 
+// Only customers. In real life the list is the sign-up database. Read on every request: the dashboard's Add customer
+// changes it (chapter 7).
+authorization.AddPolicy(AuthPolicies.Customer, policy => policy.RequireAssertion(context =>
+    builder.Configuration["Customers:TenantIds"]?.Split(',').Contains(context.User.FindFirst("tid")?.Value) == true));
+
 builder.Services.AddHttpClient("graph", client => client.BaseAddress = new Uri("https://graph.microsoft.com/v1.0/"));
 
 var app = builder.Build();
@@ -60,18 +65,15 @@ app.MapGet("/me", (HttpContext context) =>
     )
     .RequireAuthorization(AuthPolicies.ReadCalendar);
 
-// Only customers. In real life the list is the sign-up database.
-var customers = builder.Configuration["Customers:TenantIds"]!.Split(',');
-
 // The user's own day: a user, through an app.
 app.MapGet("/calendar", CalendarEndpoints.GetCalendarAsync)
     .RequireAuthorization(AuthPolicies.ReadCalendar)
-    .RequireAuthorization(policy => policy.RequireClaim("tid", customers));
+    .RequireAuthorization(AuthPolicies.Customer);
 
 // Anyone's day, for the nightly digest. Nobody is signed in, so only apps an admin gave the role get in.
 app.MapGet("/users/{id}/calendar", CalendarEndpoints.GetUserCalendarAsync)
     .RequireAuthorization(AuthPolicies.ReadAllCalendars)
-    .RequireAuthorization(policy => policy.RequireClaim("tid", customers));
+    .RequireAuthorization(AuthPolicies.Customer);
 
 app.MapDefaultEndpoints();
 
