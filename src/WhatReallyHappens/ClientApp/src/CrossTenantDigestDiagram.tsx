@@ -31,8 +31,8 @@ export function CrossTenantDigestDiagram() {
   const shown = state === "shown";
   // On the API's arrow to InGen Dino's calendars, where it crosses into the other tenant (x = 0, between the frames),
   // with its strokes at 45° to the line either way.
-  const blockedFrom = { x: 50, y: 272 };
-  const blockedTo = { x: -55, y: 112 };
+  const blockedFrom = { x: 90, y: 243 };
+  const blockedTo = { x: -57, y: 126 };
   const along = (blockedFrom.x - 0) / (blockedFrom.x - blockedTo.x);
   const cross = { x: 0, y: blockedFrom.y + (blockedTo.y - blockedFrom.y) * along };
   const lineAngle = (Math.atan2(blockedTo.y - blockedFrom.y, blockedTo.x - blockedFrom.x) * 180) / Math.PI;
