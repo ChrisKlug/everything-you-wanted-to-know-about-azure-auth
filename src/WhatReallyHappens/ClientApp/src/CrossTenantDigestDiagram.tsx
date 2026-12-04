@@ -5,8 +5,8 @@ import { Arrow, Service } from "./ManagedIdentityDiagram";
 // Chapter 8's diagram, four steps, one click each:
 //   1. Today: the digest is its managed identity. It calls the API, with the app role the MI holds (dotted). The API
 //      reads KickAssDev's calendars, but not InGen Dino's (the cross).
-//   2. Graph directly, with the MI? The API goes. But the MI only exists in KickAssDev: nobody in InGen Dino can grant
-//      it anything (the cross on its dotted link).
+//   2. Graph directly, with the MI? The API goes. Calendars.Read works in KickAssDev, but the MI only exists there:
+//      the call to InGen Dino fails (the cross).
 //   3. An app registration: multi-tenant, with the MI's token as its credential (federated credential). Its Enterprise
 //      App appears in InGen Dino.
 //   4. Granted: Calendars.Read on the Enterprise App. The digest reads both tenants' calendars.
@@ -33,8 +33,8 @@ export function CrossTenantDigestDiagram() {
 
   // Step 1: the API's arrow to InGen Dino's calendars, with the cross in its middle.
   const apiToIngen = { from: { x: 90, y: 243 }, to: { x: -57, y: 126 } };
-  // Step 2: the MI's (dotted) link to InGen Dino's calendars, crossed where it leaves KickAssDev.
-  const identityToIngen = { from: { x: 760, y: 455 }, to: { x: -55, y: 118 } };
+  // From step 2: the digest straight to InGen Dino's calendars. Crossed in step 2.
+  const digestToIngen = { from: { x: digest.x - 122, y: digest.y - 42 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
 
   return (
     <>
@@ -79,18 +79,18 @@ export function CrossTenantDigestDiagram() {
         {/* From step 2: Graph directly, both tenants. */}
         {stage >= 2 && (
           <g className="mi-in">
-            <Arrow kind={stage === 4 ? "done" : "hot"} from={[digest.x - 122, digest.y - 42]} to={[ingenGraph.x + 122, ingenGraph.y + 35]} />
+            <Arrow kind={stage === 4 ? "done" : "hot"} from={[digestToIngen.from.x, digestToIngen.from.y]} to={[digestToIngen.to.x, digestToIngen.to.y]} />
             <Arrow kind="done" from={[digest.x, digest.y - 45]} to={[kickassGraph.x, kickassGraph.y + 50]} />
           </g>
         )}
 
-        {/* Step 2: in KickAssDev the MI can have Calendars.Read; in InGen Dino it can't be granted anything. */}
+        {/* Step 2: in KickAssDev the MI can have Calendars.Read; in InGen Dino it doesn't exist. */}
         {stage === 2 && (
           <g className="mi-in">
             <line className="permission-link" x1={identity.x} y1={identity.y - 45} x2={kickassGraph.x + 122} y2={kickassGraph.y + 30} />
             <text className="arrow-label note" style={{ fontSize: "20px" }} x={755} y={300} textAnchor="start">Calendars.Read</text>
-            <line className="permission-link" x1={identityToIngen.from.x} y1={identityToIngen.from.y} x2={identityToIngen.to.x} y2={identityToIngen.to.y} />
-            <Cross from={identityToIngen.from} to={identityToIngen.to} at={(identityToIngen.from.x - 0) / (identityToIngen.from.x - identityToIngen.to.x)} />
+            {/* Nothing in InGen Dino for the MI: the digest's call there fails. */}
+            <Cross from={digestToIngen.from} to={digestToIngen.to} at={0.5} />
           </g>
         )}
 
