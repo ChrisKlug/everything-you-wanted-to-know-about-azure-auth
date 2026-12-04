@@ -12,7 +12,7 @@ const api = { x: 170, y: 290 };
 const entra = { x: 830, y: 290 };
 const digest = { x: 500, y: 500 };
 const kickassGraph = { x: 500, y: 85 };
-// Both tenants' calendars at the top, side by side. John at the bottom of his.
+// Both tenants' calendars at the top, side by side. John and Dennis at the bottom of theirs.
 const ingenGraph = { x: -175, y: 85 };
 const john = { x: -175, y: 498 };
 const left = -340;
@@ -86,11 +86,9 @@ export function CrossTenantDigestDiagram() {
         <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={!shown} />
         <Service x={entra.x} y={entra.y} lines={["Entra"]} lit={shown} />
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
-        <g className="person">
-          <circle cx={john.x} cy={john.y - 28} r={17} />
-          <path d={`M ${john.x - 30} ${john.y + 22} a 30 30 0 0 1 60 0 z`} />
-          <text x={john.x} y={john.y + 49} textAnchor="middle">John</text>
-        </g>
+        {/* Both subscribers: John and Dennis. */}
+        <Person x={john.x - 70} y={john.y} name="John" />
+        <Person x={john.x + 70} y={john.y} name="Dennis" />
 
         {/* After "What we need": the digest's enterprise app in John's tenant, where Dennis grants it. */}
         {shown && (
@@ -112,5 +110,16 @@ export function CrossTenantDigestDiagram() {
         </button>
       </div>
     </>
+  );
+}
+
+// A person: a head and shoulders, with the name under.
+function Person({ x, y, name }: { x: number; y: number; name: string }) {
+  return (
+    <g className="person">
+      <circle cx={x} cy={y - 28} r={17} />
+      <path d={`M ${x - 30} ${y + 22} a 30 30 0 0 1 60 0 z`} />
+      <text x={x} y={y + 49} textAnchor="middle">{name}</text>
+    </g>
   );
 }
