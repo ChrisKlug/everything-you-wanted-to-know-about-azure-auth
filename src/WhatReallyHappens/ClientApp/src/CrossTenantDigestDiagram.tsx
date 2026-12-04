@@ -2,43 +2,47 @@ import { useState } from "react";
 import { wideDiagram } from "./Diagram";
 import { Arrow, Service } from "./ManagedIdentityDiagram";
 
-// Chapter 8's diagram: the digest, across tenants. Each tenant has its own calendars behind Graph. The digest gets
-// everyone's day through the API, and the API reads Graph as itself, with an application permission granted in
-// KickAssDev only: KickAssDev's calendars work (white), InGen Dino's don't (blue, with the cross, over the tenant
-// border). "What we need" answers: the digest goes to InGen Dino's calendars itself, with its own Calendars.Read
-// granted there (its enterprise app appears), and its registration goes multi-tenant.
+// Chapter 8's diagram, four steps, one click each:
+//   1. Today: the digest is its managed identity. It calls the API, with the app role the MI holds (dotted). The API
+//      reads KickAssDev's calendars, but not InGen Dino's (the cross).
+//   2. Graph directly, with the MI? The API goes. But the MI only exists in KickAssDev: nobody in InGen Dino can grant
+//      it anything (the cross on its dotted link).
+//   3. An app registration: multi-tenant, with the MI's token as its credential (federated credential). Its Enterprise
+//      App appears in InGen Dino.
+//   4. Granted: Calendars.Read on the Enterprise App. The digest reads both tenants' calendars.
+// Each tenant has its own calendars behind Graph. Entra isn't drawn: every token comes from it anyway.
 
-const api = { x: 170, y: 290 };
-const entra = { x: 830, y: 290 };
-const digest = { x: 500, y: 500 };
+type Stage = 1 | 2 | 3 | 4;
+
 const kickassGraph = { x: 500, y: 85 };
-// Both tenants' calendars at the top, side by side. John and Dennis at the bottom of theirs.
+const api = { x: 170, y: 290 };
+const appRegistration = { x: 170, y: 290 };
+const digest = { x: 500, y: 500 };
+const identity = { x: 830, y: 500 };
 const ingenGraph = { x: -175, y: 85 };
-const john = { x: -175, y: 498 };
+const enterpriseApp = { x: -175, y: 300 };
+const people = { x: -175, y: 498 };
 const left = -340;
 const top = -45;
 
+const labels: Record<Stage, string> = { 1: "Graph directly", 2: "App registration", 3: "Admin consent", 4: "What we have" };
+
 export function CrossTenantDigestDiagram() {
-  const [state, setState] = useState<"hidden" | "shown" | "hiding">("hidden");
-  const toggle = () => {
-    if (state === "shown") {
-      setState("hiding");
-      window.setTimeout(() => setState("hidden"), 500);
-    } else if (state === "hidden") {
-      setState("shown");
-    }
-  };
-  const shown = state === "shown";
-  // In the middle of the API's arrow to InGen Dino's calendars, with its strokes at 45° to the line either way.
-  const blockedFrom = { x: 90, y: 243 };
-  const blockedTo = { x: -57, y: 126 };
-  const cross = { x: (blockedFrom.x + blockedTo.x) / 2, y: (blockedFrom.y + blockedTo.y) / 2 };
-  const lineAngle = (Math.atan2(blockedTo.y - blockedFrom.y, blockedTo.x - blockedFrom.x) * 180) / Math.PI;
+  const [stage, setStage] = useState<Stage>(1);
+  const next = () => setStage(stage === 4 ? 1 : ((stage + 1) as Stage));
+
+  // Step 1: the API's arrow to InGen Dino's calendars, with the cross in its middle.
+  const apiToIngen = { from: { x: 90, y: 243 }, to: { x: -57, y: 126 } };
+  // Step 2: the MI's (dotted) link to InGen Dino's calendars, crossed where it leaves KickAssDev.
+  const identityToIngen = { from: { x: 760, y: 455 }, to: { x: -55, y: 118 } };
 
   return (
     <>
       <svg className="service-diagram wide" viewBox={`${left} ${top} ${1000 - left} ${580 - top}`} style={wideDiagram(1000 - left)} role="img"
-        aria-label="The digest gets everyone's day through the API. The API reads KickAssDev's calendars, but not InGen Dino's">
+        aria-label={stage === 1 ? "The digest, as its managed identity, gets everyone's day through the API, which can't read InGen Dino's calendars"
+          : stage === 2 ? "The digest calls Graph directly, but its managed identity only exists in KickAssDev"
+          : stage === 3 ? "A multi-tenant app registration, with the managed identity as its credential, and its enterprise app in InGen Dino"
+          : "With Calendars.Read granted in InGen Dino, the digest reads both tenants' calendars"}>
         <defs>
           <marker id="mi-arrow-done" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head done" />
@@ -57,73 +61,102 @@ export function CrossTenantDigestDiagram() {
         <rect className="azure-frame" x={left + 15} y={20} width={300} height={540} rx={8} />
         <text className="azure-label" x={left + 35} y={8}>InGen Dino</text>
 
-        {/* The digest asks the API for each subscriber's day. */}
-        {!shown && <Arrow kind="done" from={[420, 455]} to={[292, 342]} />}
-        {/* The digest's token. After "What we need": multi-tenant, in John's tenant too. */}
-        <Arrow kind={shown ? "done" : "dim"} from={[580, 455]} to={[712, 340]} both />
-        {!shown && <Arrow kind="dim" from={[292, 275]} to={[708, 275]} both />}
+        {/* The digest is its managed identity: every step. */}
+        <Arrow kind="done" from={[digest.x + 122, digest.y]} to={[identity.x - 122, identity.y]} both />
 
-        {/* The API reads Graph as itself: KickAssDev's calendars, yes. InGen Dino's, no. */}
-        {/* After "What we need" the API isn't part of it any more: it goes. */}
-        {!shown && <Arrow kind="done" from={[250, 244]} to={[376, 130]} />}
-        {!shown && <Arrow kind="hot" from={[blockedFrom.x, blockedFrom.y]} to={[blockedTo.x, blockedTo.y]} />}
-        {/* Goes with its arrow, at once. */}
-        {!shown && <g className="blocked">
-          {[lineAngle + 45, lineAngle + 135].map((degrees) => {
-            const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
-            const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
-            return <line key={degrees} x1={cross.x - dx} y1={cross.y - dy} x2={cross.x + dx} y2={cross.y + dy} />;
-          })}
-        </g>}
+        {/* Step 1: through the API, with the role the MI holds. */}
+        {stage === 1 && (
+          <>
+            <Arrow kind="done" from={[420, 455]} to={[292, 342]} />
+            <Arrow kind="done" from={[250, 244]} to={[376, 130]} />
+            <Arrow kind="hot" from={[apiToIngen.from.x, apiToIngen.from.y]} to={[apiToIngen.to.x, apiToIngen.to.y]} />
+            <Cross from={apiToIngen.from} to={apiToIngen.to} at={0.5} />
+            <line className="permission-link" x1={identity.x - 60} y1={identity.y - 45} x2={api.x + 122} y2={api.y + 15} />
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={560} y={385} textAnchor="middle">KickAssCalendar.Read.All</text>
+          </>
+        )}
 
-        {/* After "What we need": the digest reads InGen Dino's calendars itself, with its own permission there. */}
-        {/* After "What we need": the digest reads KickAssDev's calendars itself too. */}
-        {shown && <g className="mi-in" style={{ animationDelay: "1.2s" }}><Arrow kind="done" from={[digest.x, digest.y - 45]} to={[kickassGraph.x, kickassGraph.y + 50]} /></g>}
+        {/* From step 2: Graph directly, both tenants. */}
+        {stage >= 2 && (
+          <g className="mi-in">
+            <Arrow kind={stage === 4 ? "done" : "hot"} from={[digest.x - 122, digest.y - 42]} to={[ingenGraph.x + 122, ingenGraph.y + 35]} />
+            <Arrow kind="done" from={[digest.x, digest.y - 45]} to={[kickassGraph.x, kickassGraph.y + 50]} />
+          </g>
+        )}
 
-        {/* Straight to InGen Dino's calendars, now the API is out of the way. */}
-        {shown && <g className="mi-in" style={{ animationDelay: "1.2s" }}><Arrow kind="hot" from={[digest.x - 122, digest.y - 42]} to={[ingenGraph.x + 122, ingenGraph.y + 35]} /></g>}
-        {/* Where the permission lives: on the digest's enterprise app, in InGen Dino. A link, not a call. */}
-        {shown && (
-          <g className="mi-in" style={{ animationDelay: "1.2s" }}>
-            <line className="permission-link" x1={john.x} y1={243} x2={john.x} y2={ingenGraph.y + 47} />
+        {/* Step 2: the MI can't be granted anything in InGen Dino. */}
+        {stage === 2 && (
+          <g className="mi-in">
+            <line className="permission-link" x1={identityToIngen.from.x} y1={identityToIngen.from.y} x2={identityToIngen.to.x} y2={identityToIngen.to.y} />
+            <Cross from={identityToIngen.from} to={identityToIngen.to} at={(identityToIngen.from.x - 0) / (identityToIngen.from.x - identityToIngen.to.x)} />
+          </g>
+        )}
+
+        {/* From step 3: the app registration, with the MI's token as its credential. */}
+        {stage >= 3 && (
+          <g className="mi-in">
+            <Arrow kind="done" from={[identity.x - 70, identity.y - 47]} to={[appRegistration.x + 122, appRegistration.y + 30]} />
+            <text className="arrow-label appear step-1" style={{ fontSize: "22px" }} x={540} y={372} textAnchor="middle">federated credential</text>
+            <text className="arrow-label appear step-2" x={appRegistration.x} y={390} textAnchor="middle">multi-tenant</text>
+          </g>
+        )}
+
+        {/* Step 4: granted in InGen Dino, on the Enterprise App. */}
+        {stage === 4 && (
+          <g className="mi-in">
+            <line className="permission-link" x1={enterpriseApp.x} y1={enterpriseApp.y - 57} x2={ingenGraph.x} y2={ingenGraph.y + 47} />
+            <text className="arrow-label appear step-1" style={{ fontSize: "22px" }} x={enterpriseApp.x} y={200} textAnchor="middle">Calendars.Read</text>
           </g>
         )}
 
         <Service x={kickassGraph.x} y={kickassGraph.y} lines={["Graph API", "Calendars"]} lit />
         <Service x={ingenGraph.x} y={ingenGraph.y} lines={["Graph API", "Calendars"]} lit />
-        {!shown && <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit />}
-        <Service x={entra.x} y={entra.y} lines={["Entra"]} lit={shown} />
+        {stage === 1 && <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit />}
+        {stage >= 3 && (
+          <g className="mi-in"><TwoLineBox x={appRegistration.x} y={appRegistration.y} name={["Kick-Ass", "Calendar Digest"]} note="App Registration" /></g>
+        )}
+        {stage >= 3 && (
+          <g className="mi-in" style={{ animationDelay: "1.2s" }}>
+            <TwoLineBox x={enterpriseApp.x} y={enterpriseApp.y} name={["Kick-Ass", "Calendar Digest"]} note="Enterprise App" />
+          </g>
+        )}
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
-        {/* Both subscribers: John and Dennis. */}
-        <Person x={john.x - 70} y={john.y} name="John" />
-        <Person x={john.x + 70} y={john.y} name="Dennis" />
-
-        {/* After "What we need": the digest's enterprise app in John's tenant, where Dennis grants it. */}
-        {shown && (
-          <g className="mi-in" style={{ animationDelay: "0s" }}>
-            {/* The same name as the digest's own box, with "enterprise app" small underneath. A bit taller than a box. */}
-            <g className="service hot">
-              <rect x={john.x - 120} y={300 - 55} width={240} height={110} rx={4} />
-              <text x={john.x} y={300 - 16} textAnchor="middle">Kick-Ass</text>
-              <text x={john.x} y={300 + 14} textAnchor="middle">Calendar Digest</text>
-              <text className="service-note" x={john.x} y={300 + 42} textAnchor="middle">Enterprise App</text>
-            </g>
-          </g>
-        )}
-
-        {state !== "hidden" && (
-          <g className={state === "hiding" ? "labels hiding" : "labels"}>
-            <text className="arrow-label appear step-2" style={{ fontSize: "22px" }} x={john.x} y={200} textAnchor="middle">Calendars.Read</text>
-            <text className="arrow-label appear step-1" x={800} y={425} textAnchor="middle">multi-tenant</text>
-          </g>
-        )}
+        <Service x={identity.x} y={identity.y} lines={["Managed", "Identity"]} lit />
+        <Person x={people.x - 70} y={people.y} name="John" />
+        <Person x={people.x + 70} y={people.y} name="Dennis" />
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={shown ? "big dark" : "primary big"} onClick={toggle}>
-          {shown ? "What we got" : "What we need"}
-        </button>
+        <button className={stage === 4 ? "big dark" : "primary big"} onClick={next}>{labels[stage]}</button>
       </div>
     </>
+  );
+}
+
+// A box with a two-line name and, small underneath, what kind of thing it is ("App Registration", "Enterprise App").
+function TwoLineBox({ x, y, name, note }: { x: number; y: number; name: [string, string]; note: string }) {
+  return (
+    <g className="service hot">
+      <rect x={x - 120} y={y - 55} width={240} height={110} rx={4} />
+      <text x={x} y={y - 16} textAnchor="middle">{name[0]}</text>
+      <text x={x} y={y + 14} textAnchor="middle">{name[1]}</text>
+      <text className="service-note" x={x} y={y + 42} textAnchor="middle">{note}</text>
+    </g>
+  );
+}
+
+// The red X on a line, at a fraction of the way along it, with its strokes at 45° to the line.
+function Cross({ from, to, at }: { from: { x: number; y: number }; to: { x: number; y: number }; at: number }) {
+  const x = from.x + (to.x - from.x) * at;
+  const y = from.y + (to.y - from.y) * at;
+  const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
+  return (
+    <g className="blocked">
+      {[angle + 45, angle + 135].map((degrees) => {
+        const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
+        const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
+        return <line key={degrees} x1={x - dx} y1={y - dy} x2={x + dx} y2={y + dy} />;
+      })}
+    </g>
   );
 }
 
