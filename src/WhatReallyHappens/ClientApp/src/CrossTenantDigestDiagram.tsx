@@ -8,11 +8,10 @@ import { Arrow, Service } from "./ManagedIdentityDiagram";
 //   2. Graph directly, with the MI? The API goes. Calendars.Read works in KickAssDev, but the MI only exists there:
 //      the call to InGen Dino fails (the cross).
 //   3. An app registration: multi-tenant, with the MI's token as its credential (federated credential). Its Enterprise
-//      App appears in InGen Dino.
-//   4. Granted: Calendars.Read on the Enterprise App. The digest reads both tenants' calendars.
+//      App appears in InGen Dino, with Calendars.Read granted on it. The digest reads both tenants' calendars.
 // Each tenant has its own calendars behind Graph. Entra isn't drawn: every token comes from it anyway.
 
-type Stage = 1 | 2 | 3 | 4;
+type Stage = 1 | 2 | 3;
 
 const kickassGraph = { x: 500, y: 85 };
 // The managed identity left of the digest, under the API. The app registration goes above where the API was, clear of
@@ -28,11 +27,11 @@ const people = { x: -175, y: 498 };
 const left = -340;
 const top = -45;
 
-const labels: Record<Stage, string> = { 1: "Graph directly", 2: "App registration", 3: "Admin consent", 4: "What we have" };
+const labels: Record<Stage, string> = { 1: "Graph directly", 2: "App registration", 3: "What we have" };
 
 export function CrossTenantDigestDiagram() {
   const [stage, setStage] = useState<Stage>(1);
-  const next = () => setStage(stage === 4 ? 1 : ((stage + 1) as Stage));
+  const next = () => setStage(stage === 3 ? 1 : ((stage + 1) as Stage));
 
   // Step 1: the API's arrow to InGen Dino's calendars, with the cross in its middle.
   const apiToIngen = { from: { x: 150, y: 243 }, to: { x: -57, y: 126 } };
@@ -86,7 +85,7 @@ export function CrossTenantDigestDiagram() {
             {/* Straight in step 2; bent over the app registration once it's there. */}
             {stage === 2
               ? <Arrow kind="hot" from={[digestToIngen.from.x, digestToIngen.from.y]} to={[digestToIngen.to.x, digestToIngen.to.y]} />
-              : <BrokenArrow kind={stage === 4 ? "done" : "hot"} points={[digestToIngen.from, digestToIngen.bend, digestToIngen.to]} />}
+              : <BrokenArrow kind="done" points={[digestToIngen.from, digestToIngen.bend, digestToIngen.to]} />}
             <Arrow kind="done" from={[digest.x + 15, digest.y - 45]} to={[digest.x + 15, kickassGraph.y + 50]} />
           </g>
         )}
@@ -110,9 +109,9 @@ export function CrossTenantDigestDiagram() {
           </g>
         )}
 
-        {/* Step 4: granted in InGen Dino, on the Enterprise App. */}
-        {stage === 4 && (
-          <g className="mi-in">
+        {/* Step 3, with the Enterprise App: granted in InGen Dino. */}
+        {stage === 3 && (
+          <g className="mi-in" style={{ animationDelay: "1.2s" }}>
             <line className="permission-link" x1={enterpriseApp.x} y1={enterpriseApp.y - 57} x2={ingenGraph.x} y2={ingenGraph.y + 47} />
             <text className="arrow-label appear step-1" style={{ fontSize: "22px" }} x={enterpriseApp.x} y={200} textAnchor="middle">Calendars.Read</text>
           </g>
@@ -137,7 +136,7 @@ export function CrossTenantDigestDiagram() {
         <Person x={people.x + 70} y={people.y} name="Dennis" />
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={stage === 4 ? "big dark" : "primary big"} onClick={next}>{labels[stage]}</button>
+        <button className={stage === 3 ? "big dark" : "primary big"} onClick={next}>{labels[stage]}</button>
       </div>
     </>
   );
