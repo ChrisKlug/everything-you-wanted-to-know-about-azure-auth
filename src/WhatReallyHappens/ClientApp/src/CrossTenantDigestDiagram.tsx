@@ -18,7 +18,7 @@ const kickassGraph = { x: 500, y: 85 };
 // The managed identity left of the digest, under the API. The app registration goes above where the API was, clear of
 // the digest's long arrow to InGen Dino.
 const api = { x: 230, y: 290 };
-const appRegistration = { x: 230, y: 180 };
+const appRegistration = { x: 230, y: 210 };
 const digest = { x: 560, y: 500 };
 const identity = { x: 230, y: 500 };
 const ingenGraph = { x: -175, y: 85 };
@@ -101,8 +101,8 @@ export function CrossTenantDigestDiagram() {
         {stage >= 3 && (
           <g className="mi-in">
             <Arrow kind="done" from={[identity.x, identity.y - 45]} to={[appRegistration.x, appRegistration.y + 57]} />
-            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={identity.x + 12} y={425} textAnchor="start">federated credential</text>
-            <text className="arrow-label appear step-2" x={appRegistration.x + 128} y={190} textAnchor="start">multi-tenant</text>
+            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={identity.x} y={(identity.y - 45 + appRegistration.y + 57) / 2 + 7} textAnchor="middle">federated credential</text>
+            <text className="arrow-label appear step-2" x={appRegistration.x + 128} y={220} textAnchor="start">multi-tenant</text>
           </g>
         )}
 
