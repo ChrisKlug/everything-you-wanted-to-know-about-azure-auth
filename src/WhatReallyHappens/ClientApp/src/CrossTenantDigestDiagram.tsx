@@ -103,7 +103,6 @@ export function CrossTenantDigestDiagram() {
           <g className="mi-in">
             <Arrow kind="done" from={[identity.x, identity.y - 45]} to={[appRegistration.x, appRegistration.y + 57]} />
             <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={identity.x} y={(identity.y - 45 + appRegistration.y + 57) / 2 + 7} textAnchor="middle">federated credential</text>
-            <text className="arrow-label appear step-2" x={appRegistration.x + 128} y={appRegistration.y + 10} textAnchor="start">multi-tenant</text>
           </g>
         )}
 
