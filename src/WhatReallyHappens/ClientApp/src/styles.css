@@ -256,3 +256,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* Chapter 8: a permission, not a call. Thin and dotted. */
 .permission-link { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 6; stroke-linecap: round; }
+
+/* A small second line in a box: what kind of thing it is ("enterprise app"). */
+.service text.service-note { font-size: 18px; font-weight: 500; fill: var(--text-muted); }

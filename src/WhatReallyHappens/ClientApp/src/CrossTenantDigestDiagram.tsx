@@ -85,7 +85,7 @@ export function CrossTenantDigestDiagram() {
         {/* Where the permission lives: on the digest's enterprise app, in InGen Dino. A link, not a call. */}
         {shown && (
           <g className="mi-in" style={{ animationDelay: "1s" }}>
-            <line className="permission-link" x1={john.x} y1={255} x2={john.x} y2={ingenGraph.y + 47} />
+            <line className="permission-link" x1={john.x} y1={243} x2={john.x} y2={ingenGraph.y + 47} />
           </g>
         )}
 
@@ -101,7 +101,13 @@ export function CrossTenantDigestDiagram() {
         {/* After "What we need": the digest's enterprise app in John's tenant, where Dennis grants it. */}
         {shown && (
           <g className="mi-in" style={{ animationDelay: "1s" }}>
-            <g className="enterprise-app"><Service x={john.x} y={300} lines={["Kick-Ass Calendar Digest", "enterprise app"]} lit /></g>
+            {/* The same name as the digest's own box, with "enterprise app" small underneath. A bit taller than a box. */}
+            <g className="service hot">
+              <rect x={john.x - 120} y={300 - 55} width={240} height={110} rx={4} />
+              <text x={john.x} y={300 - 16} textAnchor="middle">Kick-Ass</text>
+              <text x={john.x} y={300 + 14} textAnchor="middle">Calendar Digest</text>
+              <text className="service-note" x={john.x} y={300 + 42} textAnchor="middle">enterprise app</text>
+            </g>
           </g>
         )}
 
