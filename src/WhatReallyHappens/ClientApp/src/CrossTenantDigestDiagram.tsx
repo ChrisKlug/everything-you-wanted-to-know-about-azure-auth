@@ -76,8 +76,8 @@ export function CrossTenantDigestDiagram() {
             <Cross from={apiToIngen.from} to={apiToIngen.to} at={0.5} />
             {/* The API's own Calendars.Read: fine in KickAssDev, removed by Dennis in InGen Dino (chapter 7). */}
             <text className="arrow-label note" style={{ fontSize: "20px" }} x={370} y={195} textAnchor="middle">Calendars.Read</text>
-            <text className="arrow-label note" style={{ fontSize: "20px" }} x={apiToIngen.from.x + (apiToIngen.to.x - apiToIngen.from.x) * 0.78}
-              y={apiToIngen.from.y + (apiToIngen.to.y - apiToIngen.from.y) * 0.78 + 7} textAnchor="middle">Calendars.Read</text>
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={(apiToIngen.from.x + apiToIngen.to.x) / 2}
+              y={(apiToIngen.from.y + apiToIngen.to.y) / 2 + 48} textAnchor="middle">Calendars.Read</text>
             <line className="permission-link" x1={identity.x} y1={identity.y - 45} x2={api.x} y2={api.y + 47} />
             <text className="arrow-label note" style={{ fontSize: "20px" }} x={identity.x} y={402} textAnchor="middle">KickAssCalendar.Read.All</text>
           </>
