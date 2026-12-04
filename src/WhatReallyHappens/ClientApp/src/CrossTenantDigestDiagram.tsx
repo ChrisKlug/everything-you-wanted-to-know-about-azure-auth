@@ -96,7 +96,7 @@ export function CrossTenantDigestDiagram() {
             {/* Straight in step 2; bent over the app registration once it's there. */}
             {stage === 2
               ? <Arrow kind="hot" from={[digestToIngen.from.x, digestToIngen.from.y]} to={[digestToIngen.to.x, digestToIngen.to.y]} />
-              : <BrokenArrow kind="done" points={[digestToIngen.from, digestToIngen.bend, digestToIngen.to]} />}
+              : <BrokenArrow kind="hot" points={[digestToIngen.from, digestToIngen.bend, digestToIngen.to]} />}
             <Arrow kind="done" from={[digest.x + 15, digest.y - 45]} to={[digest.x + 15, kickassGraph.y + 50]} />
           </g>
         )}
