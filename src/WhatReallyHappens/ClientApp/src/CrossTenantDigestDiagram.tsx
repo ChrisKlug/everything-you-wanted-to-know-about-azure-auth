@@ -84,7 +84,7 @@ export function CrossTenantDigestDiagram() {
         {shown && <g className="mi-in"><Arrow kind="hot" from={[digest.x - 122, digest.y - 42]} to={[ingenGraph.x + 122, ingenGraph.y + 35]} /></g>}
         {/* Where the permission lives: on the digest's enterprise app, in InGen Dino. A link, not a call. */}
         {shown && (
-          <g className="mi-in" style={{ animationDelay: "1s" }}>
+          <g className="mi-in" style={{ animationDelay: "1.2s" }}>
             <line className="permission-link" x1={john.x} y1={243} x2={john.x} y2={ingenGraph.y + 47} />
           </g>
         )}
@@ -100,7 +100,7 @@ export function CrossTenantDigestDiagram() {
 
         {/* After "What we need": the digest's enterprise app in John's tenant, where Dennis grants it. */}
         {shown && (
-          <g className="mi-in" style={{ animationDelay: "1s" }}>
+          <g className="mi-in" style={{ animationDelay: "1.2s" }}>
             {/* The same name as the digest's own box, with "enterprise app" small underneath. A bit taller than a box. */}
             <g className="service hot">
               <rect x={john.x - 120} y={300 - 55} width={240} height={110} rx={4} />
@@ -113,8 +113,8 @@ export function CrossTenantDigestDiagram() {
 
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
-            <text className="arrow-label appear step-4" style={{ fontSize: "22px" }} x={john.x} y={200} textAnchor="middle">Calendars.Read</text>
-            <text className="arrow-label appear step-2" x={800} y={425} textAnchor="middle">multi-tenant</text>
+            <text className="arrow-label appear step-2" style={{ fontSize: "22px" }} x={john.x} y={200} textAnchor="middle">Calendars.Read</text>
+            <text className="arrow-label appear step-1" x={800} y={425} textAnchor="middle">multi-tenant</text>
           </g>
         )}
       </svg>
