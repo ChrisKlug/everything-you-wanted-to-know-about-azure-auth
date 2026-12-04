@@ -7,8 +7,8 @@ import { Arrow, Service } from "./ManagedIdentityDiagram";
 //      reads KickAssDev's calendars, but not InGen Dino's (the cross).
 //   2. Graph directly, with the MI? The API goes. Calendars.Read works in KickAssDev, but the MI only exists there:
 //      the call to InGen Dino fails (the cross).
-//   3. An app registration: multi-tenant, with the MI's token as its credential (federated credential). The digest's
-//      calls to Graph go as the app registration. Its Enterprise App appears in InGen Dino.
+//   3. An app registration: multi-tenant, with the MI's token as its credential (federated credential). Its Enterprise
+//      App appears in InGen Dino.
 //   4. Granted: Calendars.Read on the Enterprise App. The digest reads both tenants' calendars.
 // Each tenant has its own calendars behind Graph. Entra isn't drawn: every token comes from it anyway.
 
@@ -18,7 +18,7 @@ const kickassGraph = { x: 500, y: 85 };
 // The managed identity left of the digest, under the API. The app registration goes above where the API was, clear of
 // the digest's long arrow to InGen Dino.
 const api = { x: 230, y: 290 };
-const appRegistration = { x: 230, y: 245 };
+const appRegistration = { x: 230, y: 180 };
 const digest = { x: 560, y: 500 };
 const identity = { x: 230, y: 500 };
 const ingenGraph = { x: -175, y: 85 };
@@ -78,10 +78,10 @@ export function CrossTenantDigestDiagram() {
           </>
         )}
 
-        {/* Step 2: Graph directly, both tenants, as the managed identity. */}
-        {stage === 2 && (
+        {/* From step 2: Graph directly, both tenants. */}
+        {stage >= 2 && (
           <g className="mi-in">
-            <Arrow kind="hot" from={[digestToIngen.from.x, digestToIngen.from.y]} to={[digestToIngen.to.x, digestToIngen.to.y]} />
+            <Arrow kind={stage === 4 ? "done" : "hot"} from={[digestToIngen.from.x, digestToIngen.from.y]} to={[digestToIngen.to.x, digestToIngen.to.y]} />
             <Arrow kind="done" from={[digest.x + 15, digest.y - 45]} to={[digest.x + 15, kickassGraph.y + 50]} />
           </g>
         )}
@@ -97,15 +97,12 @@ export function CrossTenantDigestDiagram() {
           </g>
         )}
 
-        {/* From step 3: the digest is the app registration, with the MI's token as its credential. The calls to Graph
-            go as the app registration. */}
+        {/* From step 3: the app registration, with the MI's token as its credential. */}
         {stage >= 3 && (
           <g className="mi-in">
             <Arrow kind="done" from={[identity.x, identity.y - 45]} to={[appRegistration.x, appRegistration.y + 57]} />
-            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={identity.x + 14} y={392} textAnchor="start">federated credential</text>
-            <text className="arrow-label appear step-2" x={appRegistration.x + 132} y={262} textAnchor="start">multi-tenant</text>
-            <Arrow kind={stage === 4 ? "done" : "hot"} from={[appRegistration.x - 122, appRegistration.y - 20]} to={[ingenGraph.x + 122, ingenGraph.y + 30]} />
-            <Arrow kind="done" from={[appRegistration.x + 70, appRegistration.y - 57]} to={[kickassGraph.x - 60, kickassGraph.y + 50]} />
+            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={identity.x + 12} y={425} textAnchor="start">federated credential</text>
+            <text className="arrow-label appear step-2" x={appRegistration.x + 128} y={190} textAnchor="start">multi-tenant</text>
           </g>
         )}
 
