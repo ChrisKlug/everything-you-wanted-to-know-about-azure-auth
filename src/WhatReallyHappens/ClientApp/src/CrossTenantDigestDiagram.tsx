@@ -83,7 +83,10 @@ export function CrossTenantDigestDiagram() {
         {/* From step 2: Graph directly, both tenants. */}
         {stage >= 2 && (
           <g className="mi-in">
-            <BrokenArrow kind={stage === 4 ? "done" : "hot"} points={[digestToIngen.from, digestToIngen.bend, digestToIngen.to]} />
+            {/* Straight in step 2; bent over the app registration once it's there. */}
+            {stage === 2
+              ? <Arrow kind="hot" from={[digestToIngen.from.x, digestToIngen.from.y]} to={[digestToIngen.to.x, digestToIngen.to.y]} />
+              : <BrokenArrow kind={stage === 4 ? "done" : "hot"} points={[digestToIngen.from, digestToIngen.bend, digestToIngen.to]} />}
             <Arrow kind="done" from={[digest.x + 15, digest.y - 45]} to={[digest.x + 15, kickassGraph.y + 50]} />
           </g>
         )}
@@ -95,7 +98,7 @@ export function CrossTenantDigestDiagram() {
             <text className="arrow-label note" style={{ fontSize: "20px" }} x={identity.x + 60 + (kickassGraph.x - 120 - identity.x) * 0.77}
               y={identity.y - 45 + (kickassGraph.y + 90 - identity.y) * 0.77 + 7} textAnchor="middle">Calendars.Read</text>
             {/* Nothing in InGen Dino for the MI: the digest's call there fails. */}
-            <Cross from={digestToIngen.bend} to={digestToIngen.to} at={0.5} />
+            <Cross from={digestToIngen.from} to={digestToIngen.to} at={0.5} />
           </g>
         )}
 
