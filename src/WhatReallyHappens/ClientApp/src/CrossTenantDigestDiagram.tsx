@@ -58,14 +58,15 @@ export function CrossTenantDigestDiagram() {
         <text className="azure-label" x={left + 35} y={8}>InGen Dino</text>
 
         {/* The digest asks the API for each subscriber's day. */}
-        <Arrow kind={shown ? "dim" : "done"} from={[420, 455]} to={[292, 342]} />
+        {!shown && <Arrow kind="done" from={[420, 455]} to={[292, 342]} />}
         {/* The digest's token. After "What we need": multi-tenant, in John's tenant too. */}
         <Arrow kind={shown ? "done" : "dim"} from={[580, 455]} to={[712, 340]} both />
-        <Arrow kind="dim" from={[292, 275]} to={[708, 275]} both />
+        {!shown && <Arrow kind="dim" from={[292, 275]} to={[708, 275]} both />}
 
         {/* The API reads Graph as itself: KickAssDev's calendars, yes. InGen Dino's, no. */}
-        <Arrow kind={shown ? "dim" : "done"} from={[250, 244]} to={[376, 130]} />
-        <Arrow kind={shown ? "dim" : "hot"} from={[blockedFrom.x, blockedFrom.y]} to={[blockedTo.x, blockedTo.y]} />
+        {/* After "What we need" the API isn't part of it any more: it goes. */}
+        {!shown && <Arrow kind="done" from={[250, 244]} to={[376, 130]} />}
+        {!shown && <Arrow kind="hot" from={[blockedFrom.x, blockedFrom.y]} to={[blockedTo.x, blockedTo.y]} />}
         <g className={shown ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}
           style={shown ? { animationDelay: "0.5s" } : undefined}>
           {[lineAngle + 45, lineAngle + 135].map((degrees) => {
@@ -79,17 +80,18 @@ export function CrossTenantDigestDiagram() {
         {/* After "What we need": the digest reads KickAssDev's calendars itself too. */}
         {shown && <g className="mi-in"><Arrow kind="done" from={[digest.x, digest.y - 45]} to={[kickassGraph.x, kickassGraph.y + 50]} /></g>}
 
-        {/* Round the API: along the bottom, up the gap between the tenants, into InGen Dino's calendars. */}
+        {/* Straight to InGen Dino's calendars, now the API is out of the way. */}
+        {shown && <g className="mi-in"><Arrow kind="hot" from={[digest.x - 122, digest.y - 42]} to={[ingenGraph.x + 122, ingenGraph.y + 35]} /></g>}
+        {/* Where the permission lives: on the digest's enterprise app, in InGen Dino. A link, not a call. */}
         {shown && (
-          <g className="mi-in">
-            <path className="arrow hot" fill="none" d={`M ${digest.x - 122} 520 H 0 V ${ingenGraph.y} H ${ingenGraph.x + 120 + 30}`}
-              markerEnd="url(#mi-arrow-hot)" />
+          <g className="mi-in" style={{ animationDelay: "1s" }}>
+            <line className="permission-link" x1={john.x} y1={255} x2={john.x} y2={ingenGraph.y + 47} />
           </g>
         )}
 
         <Service x={kickassGraph.x} y={kickassGraph.y} lines={["Graph API", "Calendars"]} lit />
         <Service x={ingenGraph.x} y={ingenGraph.y} lines={["Graph API", "Calendars"]} lit />
-        <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit={!shown} />
+        {!shown && <Service x={api.x} y={api.y} lines={["Kick-Ass", "Calendar API"]} lit />}
         <Service x={entra.x} y={entra.y} lines={["Entra"]} lit={shown} />
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
         {/* Both subscribers: John and Dennis. */}
@@ -105,7 +107,7 @@ export function CrossTenantDigestDiagram() {
 
         {state !== "hidden" && (
           <g className={state === "hiding" ? "labels hiding" : "labels"}>
-            <text className="arrow-label appear step-1" x={190} y={555} textAnchor="middle">Calendars.Read</text>
+            <text className="arrow-label appear step-4" style={{ fontSize: "22px" }} x={john.x + 10} y={200} textAnchor="start">Calendars.Read</text>
             <text className="arrow-label appear step-2" x={800} y={425} textAnchor="middle">multi-tenant</text>
           </g>
         )}

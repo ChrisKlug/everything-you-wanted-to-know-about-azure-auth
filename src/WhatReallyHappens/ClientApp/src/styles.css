@@ -253,3 +253,6 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .customer-tagline { font-size: 1.6rem; color: var(--text-muted); }
 .step-section:has(.customer-backdrop):has(> .big.next) { display: flex; flex-direction: column; min-height: calc(100vh - 4rem); margin-bottom: 0; }
 .step-section:has(.customer-backdrop) > .big.next { margin-top: auto; align-self: flex-start; }
+
+/* Chapter 8: a permission, not a call. Thin and dotted. */
+.permission-link { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 3 6; stroke-linecap: round; }
