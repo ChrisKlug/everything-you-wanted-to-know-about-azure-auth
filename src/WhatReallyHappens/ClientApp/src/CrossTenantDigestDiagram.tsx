@@ -24,7 +24,7 @@ const identity = { x: 230, y: 500 };
 const ingenGraph = { x: -175, y: 85 };
 const enterpriseApp = { x: -175, y: 300 };
 // The app registration has an enterprise app in its own tenant too: far right, level with the others.
-const homeEnterpriseApp = { x: 850, y: 300 };
+const homeEnterpriseApp = { x: 780, y: 300 };
 const people = { x: -175, y: 498 };
 const left = -340;
 const top = -45;
