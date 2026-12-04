@@ -141,21 +141,11 @@ Split out of chapter 5 on 2026-12-02. Not built yet. Draft in Runsheet.md. The t
 
 **Renumbered 2026-12-02:** the cross-tenant chapters below are now 7 (web app) and 8 (digest). Older notes in this file and in code comments may still say 6 and 7.
 
-## Chapter 6: Cross-tenant, the web app
+## Chapter 7: Cross-tenant, the web app (was 6)
 
-**Point:** going multi-tenant is one switch in the portal and several things you must then do in code.
+**Point:** going multi-tenant is one switch in the portal and several things you must then do in code. And the customer's admin is always in charge.
 
-Steps:
-1. John signs in to the calendar app, in his browser profile. **AADSTS50020**.
-2. Portal: Damon switches the web app **and the API** to multi-tenant, like in the current demo.
-3. Demo app (Damon) screen "Stuff you need to do when you go multi-tenant":
-   - The authorize URL: `/organizations` instead of the tenant ID (old and new snippet side by side).
-   - Issuer validation plus the `tid` allow-list (C#).
-   - `/magic-word` for tenants that aren't customers.
-   - Mention: tenant lockdown in the portal.
-4. A small "demo" button in a corner of the calendar app shows John's decoded token: `tid`, `iss`. **Open:** keep this button now that John uses the real app?
-5. Portal: the Enterprise application now shows up in InGenDino.
-6. Dennis, in his browser profile, adds the app to his organization from the calendar app, and removes the API's `Calendars.Read` application permission. John's own calendar still works.
+Built 2026-12-04. The step-by-step is in Runsheet.md: the InGen Dino backdrop while John gets AADSTS50020; the diagram (the enterprise apps appear in his tenant); both registrations multi-tenant; still 50020; the code (authority, issuer, only customers); the calendar app's Authority mode to /organizations; John needs admin approval; Dennis consents for the organization, lands on /magic-word, removes a permission; Add customer in the dashboard; John signs in with no consent screen.
 
 ## Chapter 7: Cross-tenant, the digest
 
