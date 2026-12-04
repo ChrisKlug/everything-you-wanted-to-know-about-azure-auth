@@ -67,14 +67,14 @@ export function CrossTenantDigestDiagram() {
         {/* After "What we need" the API isn't part of it any more: it goes. */}
         {!shown && <Arrow kind="done" from={[250, 244]} to={[376, 130]} />}
         {!shown && <Arrow kind="hot" from={[blockedFrom.x, blockedFrom.y]} to={[blockedTo.x, blockedTo.y]} />}
-        <g className={shown ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}
-          style={shown ? { animationDelay: "0.5s" } : undefined}>
+        {/* Goes with its arrow, at once. */}
+        {!shown && <g className="blocked">
           {[lineAngle + 45, lineAngle + 135].map((degrees) => {
             const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
             const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
             return <line key={degrees} x1={cross.x - dx} y1={cross.y - dy} x2={cross.x + dx} y2={cross.y + dy} />;
           })}
-        </g>
+        </g>}
 
         {/* After "What we need": the digest reads InGen Dino's calendars itself, with its own permission there. */}
         {/* After "What we need": the digest reads KickAssDev's calendars itself too. */}
