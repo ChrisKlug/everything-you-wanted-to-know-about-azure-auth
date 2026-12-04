@@ -84,9 +84,11 @@ export function CrossTenantDigestDiagram() {
           </g>
         )}
 
-        {/* Step 2: the MI can't be granted anything in InGen Dino. */}
+        {/* Step 2: in KickAssDev the MI can have Calendars.Read; in InGen Dino it can't be granted anything. */}
         {stage === 2 && (
           <g className="mi-in">
+            <line className="permission-link" x1={identity.x} y1={identity.y - 45} x2={kickassGraph.x + 122} y2={kickassGraph.y + 30} />
+            <text className="arrow-label note" style={{ fontSize: "20px" }} x={755} y={300} textAnchor="start">Calendars.Read</text>
             <line className="permission-link" x1={identityToIngen.from.x} y1={identityToIngen.from.y} x2={identityToIngen.to.x} y2={identityToIngen.to.y} />
             <Cross from={identityToIngen.from} to={identityToIngen.to} at={(identityToIngen.from.x - 0) / (identityToIngen.from.x - identityToIngen.to.x)} />
           </g>
