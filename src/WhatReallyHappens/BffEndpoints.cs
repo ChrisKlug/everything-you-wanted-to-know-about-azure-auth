@@ -92,6 +92,11 @@ public static class BffEndpoints
                     }
                 }
             }
+            // The token service, from where the platform's endpoint is (chapter 9 calls it), in case there's no reference.
+            if (Uri.TryCreate(configuration["IDENTITY_ENDPOINT"], UriKind.Absolute, out var identityEndpoint))
+            {
+                names.TryAdd(identityEndpoint.GetLeftPart(UriPartial.Authority), "Token Service");
+            }
             return names;
         });
 
