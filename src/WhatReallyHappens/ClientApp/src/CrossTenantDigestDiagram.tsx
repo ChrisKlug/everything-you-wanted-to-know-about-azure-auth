@@ -45,7 +45,7 @@ export function CrossTenantDigestDiagram() {
   // From step 3: the digest to the app registration, from its top left to the app registration's bottom.
   const fedCred = { from: { x: digest.x - 100, y: digest.y - 45 }, to: { x: appRegistration.x + 70, y: appRegistration.y + 57 } };
   // Broken over the app registration: up to the bend, then to InGen Dino's calendars.
-  const digestToIngen = { from: { x: digest.x - 30, y: digest.y - 45 }, bend: { x: 400, y: 205 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
+  const digestToIngen = { from: { x: digest.x - 12, y: digest.y - 45 }, bend: { x: 400, y: 205 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
 
   return (
     <>
