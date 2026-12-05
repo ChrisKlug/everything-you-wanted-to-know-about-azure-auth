@@ -83,8 +83,9 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
             {identity ? "Get it again" : "Get the token"}
           </button>
           {problem && newest === "identity" && <div className="alert">{problem}</div>}
-          {identity && <Answer key={identity.id} entry={identity} />}
+          {/* What the token service did, between the call and its answer, like the other chapters' inside calls. */}
           {tokenService && <DigestRequest key={tokenService.id} entry={tokenService} folded />}
+          {identity && <Answer key={identity.id} entry={identity} />}
           {newest === "identity" && identity && (
             <button className="big next" onClick={() => setStep("assertion")}>Next: The digest's token</button>
           )}
