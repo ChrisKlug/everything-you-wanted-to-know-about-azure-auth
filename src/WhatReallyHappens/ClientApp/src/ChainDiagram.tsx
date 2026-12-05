@@ -17,12 +17,17 @@ const left = -170;
 const width = 1240;
 
 // A label on an arrow: level, centred on its middle, sitting on the line (the page-coloured outline cuts it).
-function OnArrow({ from, to, className, children }: {
-  from: [number, number]; to: [number, number]; className: string; children: React.ReactNode;
+// note: a smaller line under it, such as "(Google ID)".
+function OnArrow({ from, to, className, note, children }: {
+  from: [number, number]; to: [number, number]; className: string; note?: string; children: React.ReactNode;
 }) {
+  const x = (from[0] + to[0]) / 2;
+  const y = (from[1] + to[1]) / 2 + 8;
   return (
-    <text className={className} style={{ fontSize: "24px" }} x={(from[0] + to[0]) / 2} y={(from[1] + to[1]) / 2 + 8}
-      textAnchor="middle">{children}</text>
+    <>
+      <text className={className} style={{ fontSize: "24px" }} x={x} y={y} textAnchor="middle">{children}</text>
+      {note && <text className={className} style={{ fontSize: "20px" }} x={x} y={y + 28} textAnchor="middle">{note}</text>}
+    </>
   );
 }
 
@@ -66,14 +71,16 @@ export function ChainDiagram() {
         {/* The token service to Entra, with the Google id_token. Not needed in step 3. */}
         <Arrow kind={stage === 3 ? "dim" : stage === 1 ? "hot" : "done"} from={tokenServiceToEntra.from} to={tokenServiceToEntra.to} both />
         <g style={stage === 3 ? { opacity: 0.35 } : undefined}>
-          <OnArrow className="arrow-label note" from={tokenServiceToEntra.to} to={tokenServiceToEntra.from}>client_assertion: id_token</OnArrow>
+          <OnArrow className="arrow-label note" from={tokenServiceToEntra.to} to={tokenServiceToEntra.from}
+            note="(Google ID)">client_assertion: id_token</OnArrow>
         </g>
 
         {/* Step 2 on: the digest to Entra, as its own registration, with a client_assertion. */}
         {stage !== 1 && (
           <g className="mi-in">
             <Arrow kind={stage === 2 ? "hot" : "done"} from={digestToEntra.from} to={digestToEntra.to} both />
-            <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to}>
+            <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to}
+              note={stage === 3 ? "(Google ID)" : undefined}>
               client_assertion: {stage === 2 ? "access_token" : "id_token"}
             </OnArrow>
           </g>
