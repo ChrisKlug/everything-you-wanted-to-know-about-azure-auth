@@ -18,11 +18,12 @@ const width = 1240;
 
 // A label on an arrow: level, centred on its middle, sitting on the line (the page-coloured outline cuts it).
 // note: a smaller line under it, such as "(Google ID)".
-function OnArrow({ from, to, className, note, children }: {
-  from: [number, number]; to: [number, number]; className: string; note?: string; children: React.ReactNode;
+// at: how far along the arrow, from its start.
+function OnArrow({ from, to, className, note, at = 0.5, children }: {
+  from: [number, number]; to: [number, number]; className: string; note?: string; at?: number; children: React.ReactNode;
 }) {
-  const x = (from[0] + to[0]) / 2;
-  const y = (from[1] + to[1]) / 2 + 8;
+  const x = from[0] + (to[0] - from[0]) * at;
+  const y = from[1] + (to[1] - from[1]) * at + 8;
   return (
     <>
       <text className={className} style={{ fontSize: "24px" }} x={x} y={y} textAnchor="middle">{children}</text>
@@ -41,8 +42,8 @@ export function ChainDiagram() {
   const digestToEntra = { from: [digest.x + 60, digest.y - 47] as [number, number], to: [entra.x - 60, entra.y + 52] as [number, number] };
   const tokenServiceToEntra = { from: [tokenService.x - 60, tokenService.y - 47] as [number, number], to: [entra.x + 60, entra.y + 52] as [number, number] };
   // Between the label and Entra, its strokes at 45° to the line (like the other chapters' crosses).
-  const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.75,
-    y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.75 };
+  const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.66,
+    y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.66 };
   const crossAngle = (Math.atan2(digestToEntra.to[1] - digestToEntra.from[1], digestToEntra.to[0] - digestToEntra.from[0]) * 180) / Math.PI;
 
   return (
@@ -80,7 +81,7 @@ export function ChainDiagram() {
         {stage !== 1 && (
           <g className="mi-in">
             <Arrow kind={stage === 2 ? "hot" : "done"} from={digestToEntra.from} to={digestToEntra.to} both />
-            <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to}
+            <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to} at={0.4}
               note={stage === 3 ? "(Google ID)" : undefined}>
               client_assertion: {stage === 2 ? "access_token" : "id_token"}
             </OnArrow>
