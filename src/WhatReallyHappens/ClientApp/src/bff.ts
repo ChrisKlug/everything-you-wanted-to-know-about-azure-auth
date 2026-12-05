@@ -87,6 +87,7 @@ export const bff = {
   managedIdentityToken: () => post<{ status: number }>("/bff/ch9/mi-token"),
   assertionPreview: () => getOrNull<PendingRequest>("/bff/ch9/assertion-preview"),
   sendAssertion: () => post<{ status: number }>("/bff/ch9/assertion"),
+  laptopToken: () => post<{ status: number }>("/bff/ch9/laptop-token"),
   snippetNames: () => get<string[]>("/bff/snippets"),
   snippet: (name: string) => get<Snippet>(`/bff/snippets/${encodeURIComponent(name)}`),
   // A full page navigation: the browser itself goes to Entra.

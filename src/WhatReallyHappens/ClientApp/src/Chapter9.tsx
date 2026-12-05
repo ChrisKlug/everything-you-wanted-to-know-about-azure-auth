@@ -6,9 +6,10 @@ import { Tokens } from "./Tokens";
 import { ChainDiagram, ChainLegend } from "./ChainDiagram";
 import { DigestRequest, Fold } from "./DigestRun";
 
-type Step = "problem" | "try";
+type Step = "problem" | "try" | "laptop";
 
 const identityTitle = "The digest asks the token service for the managed identity's token";
+const laptopTitle = "The digest asks the token service for a token to use as a credential, on the laptop";
 const assertionTitle = "The digest asks Entra for a Graph token, with the managed identity's token as its client_assertion";
 
 // Chapter 9: federated credentials don't chain. The diagram, then the two calls by hand: the managed identity's real
@@ -37,6 +38,8 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
   const tokenService = identity ? all.slice(identityIndex + 1).find((entry) => entry.title.startsWith("The token service")) : undefined;
   const assertions = all.filter((entry) => entry.title === assertionTitle && (!identity || entry.id > identity.id));
   const assertion = assertions[assertions.length - 1];
+  const laptops = all.filter((entry) => entry.title === laptopTitle);
+  const laptop = laptops[laptops.length - 1];
 
   useEffect(() => {
     if (assertion) onDone();
@@ -44,7 +47,8 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
   }, [entries]);
 
   const steps: Step[] = ["problem"];
-  if (step === "try" || identity) steps.push("try");
+  if (step !== "problem" || identity) steps.push("try");
+  if (step === "laptop" || laptop) steps.push("laptop");
   const newest = steps[steps.length - 1];
 
   const run = async (call: () => Promise<unknown>) => {
@@ -97,7 +101,21 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
               {assertion && <Answer key={assertion.id} entry={assertion} />}
             </>
           )}
-          {problem && <div className="alert">{problem}</div>}
+          {problem && newest === "try" && <div className="alert">{problem}</div>}
+          {newest === "try" && assertion && <button className="big next" onClick={() => setStep("laptop")}>Next: On the laptop</button>}
+        </Section>
+      )}
+
+      {steps.includes("laptop") && (
+        <Section title="On the laptop" newest={newest === "laptop"}>
+          {/* The same request, as chapter 8's digest sends it: the token service hands back the Google ID token itself. */}
+          <PanelTitle>{laptopTitle}</PanelTitle>
+          {identityUrl && <UrlPanel method="GET" url={identityUrl} important={["resource"]} />}
+          <button className="primary big" onClick={() => run(bff.laptopToken)} disabled={busy}>
+            {laptop ? "Ask again" : "Ask"}
+          </button>
+          {problem && newest === "laptop" && <div className="alert">{problem}</div>}
+          {laptop && <Answer key={laptop.id} entry={laptop} startOpen />}
         </Section>
       )}
     </div>
@@ -105,7 +123,7 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
 }
 
 // The answer to the request shown above it: its status, its body, and the token in it, decoded.
-function Answer({ entry }: { entry: TraceEntry }) {
+function Answer({ entry, startOpen = false }: { entry: TraceEntry; startOpen?: boolean }) {
   let issued: string | null = null;
   try {
     const token = JSON.parse(entry.responseBody ?? "{}").access_token;
@@ -119,7 +137,7 @@ function Answer({ entry }: { entry: TraceEntry }) {
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={10} important={["access_token", "error", "error_description"]} />}
       {issued && (
-        <Fold title="access_token">
+        <Fold title="access_token" startOpen={startOpen}>
           <Tokens tokens={[{ name: "access_token", raw: issued }]} decoded untitled />
         </Fold>
       )}

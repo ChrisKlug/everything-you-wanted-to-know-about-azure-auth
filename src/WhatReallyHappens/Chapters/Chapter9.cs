@@ -15,6 +15,7 @@ public static class Chapter9
 {
     private const string DemoTraceHeader = "X-Demo-Trace";
     public const string ManagedIdentityTitle = "The digest asks the token service for the managed identity's token";
+    public const string LaptopTitle = "The digest asks the token service for a token to use as a credential, on the laptop";
     public const string AssertionTitle = "The digest asks Entra for a Graph token, with the managed identity's token as its client_assertion";
 
     // The managed identity's token from step 1, for step 2. One presenter, one screen.
@@ -43,6 +44,19 @@ public static class Chapter9
             s_managedIdentityToken = response.IsSuccessStatusCode
                 ? JsonDocument.Parse(body).RootElement.GetProperty("access_token").GetString()
                 : null;
+            return Results.Ok(new { Status = (int)response.StatusCode });
+        });
+
+        // On the laptop: the same request, without X-Demo-Chain. The token service hands back the Google ID token.
+        changes.MapPost("/ch9/laptop-token", async (IConfiguration configuration, IHttpClientFactory httpClientFactory, HttpTrace trace) =>
+        {
+            var url = ManagedIdentityUrl(configuration);
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            request.Headers.Add("X-IDENTITY-HEADER", configuration["IDENTITY_HEADER"]);
+            using var response = await httpClientFactory.CreateClient().SendAsync(request);
+            var body = await response.Content.ReadAsStringAsync();
+            trace.Add(TraceKinds.Chain, LaptopTitle, "GET", url,
+                new Dictionary<string, string> { ["X-IDENTITY-HEADER"] = "…(hidden)" }, status: (int)response.StatusCode, responseBody: body);
             return Results.Ok(new { Status = (int)response.StatusCode });
         });
 
