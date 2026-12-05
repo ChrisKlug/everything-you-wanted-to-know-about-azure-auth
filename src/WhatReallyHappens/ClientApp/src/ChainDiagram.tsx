@@ -77,8 +77,18 @@ export function ChainDiagram() {
         {/* The digest gets the managed identity's access token from the token service. */}
         {/* Step 3: for api://AzureADTokenExchange, the Google ID token itself. */}
         <Arrow kind={stage === 3 ? "hot" : "done"} from={[digest.x + 122, digest.y]} to={[tokenService.x - 122, tokenService.y]} both />
-        <text key={stage === 3 ? "google" : "access"} className={stage === 3 ? "arrow-label appear step-1" : "arrow-label note"} style={{ fontSize: "24px" }}
-          x={(digest.x + tokenService.x) / 2} y={digest.y - 16} textAnchor="middle">{stage === 3 ? "Google Id Token" : <>access_token{star}</>}</text>
+        {stage === 3 ? (
+          <>
+            {/* What the digest asks for, above; what it gets, under. */}
+            <text key="resource" className="arrow-label appear step-1" style={{ fontSize: "24px" }}
+              x={(digest.x + tokenService.x) / 2} y={digest.y - 16} textAnchor="middle">api://AzureADTokenExchange</text>
+            <text key="google" className="arrow-label appear step-1" style={{ fontSize: "24px" }}
+              x={(digest.x + tokenService.x) / 2} y={digest.y + 36} textAnchor="middle">Google Id Token</text>
+          </>
+        ) : (
+          <text key="access" className="arrow-label note" style={{ fontSize: "24px" }}
+            x={(digest.x + tokenService.x) / 2} y={digest.y - 16} textAnchor="middle">access_token{star}</text>
+        )}
 
         {/* The token service signs in as the managed identity, with the Google id_token. */}
         {/* Not used in step 3. */}
