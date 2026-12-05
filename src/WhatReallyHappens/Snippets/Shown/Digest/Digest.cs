@@ -107,8 +107,8 @@ var managedIdentity = new ManagedIdentityCredential(
 var credential = new **ClientAssertionCredential**(
     tenantId: configuration["Entra:TenantId"],
     clientId: configuration["Entra:ClientId"], //!
-    assertionCallback: async ct => (await managedIdentity.GetTokenAsync( //!
-        new(["api://AzureADTokenExchange/.default"]), ct)).Token, //!
+    assertionCallback: async ct => //!
+        (await managedIdentity.GetTokenAsync(new(["api://AzureADTokenExchange/.default"]), ct)).Token, //!
     options: new() { AdditionallyAllowedTenants = { "*" } } //!
 );
 #endregion
