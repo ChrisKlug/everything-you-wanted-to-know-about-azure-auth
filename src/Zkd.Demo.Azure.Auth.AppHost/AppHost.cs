@@ -147,7 +147,8 @@ var whatReallyHappens = builder.AddDotnetProject("what-really-happens", "../What
     .WithEnvironment("CalendarApi__ClientId", calendarApiClientId)
     .WithEnvironment("Digest__ClientId", digestClientId)
     .WithEnvironment("Digest__ManagedIdentityClientId", digestIdentityClientId)
-    // Chapter 9: the managed identity's token, as the digest would get it.
+    // Chapter 9: the managed identity's token, as the digest would get it. The reference also names it on screen.
+    .WithReference(tokenService)
     .WithEnvironment("IDENTITY_ENDPOINT", identityEndpoint)
     .WithEnvironment("IDENTITY_HEADER", identityHeader)
     .WithUrls(context =>

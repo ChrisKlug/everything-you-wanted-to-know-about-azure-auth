@@ -80,7 +80,7 @@ public static class BffEndpoints
         bff.MapGet("/local-names", (HttpContext context, IConfiguration configuration) =>
         {
             var names = new Dictionary<string, string> { [$"{context.Request.Scheme}://{context.Request.Host}"] = "Demo app" };
-            foreach (var (service, name) in new[] { ("calendar-api", "Calendar API"), ("web", "Calendar app"), ("token-service", "Token service"), ("digest", "Digest") })
+            foreach (var (service, name) in new[] { ("calendar-api", "Calendar API"), ("web", "Calendar app"), ("token-service", "Token Service"), ("digest", "Digest") })
             {
                 foreach (var scheme in new[] { "https", "http" })
                 {
