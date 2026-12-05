@@ -25,11 +25,11 @@ function OnArrow({ from, to, className, note, at = 0.5, children }: {
 }) {
   const x = from[0] + (to[0] - from[0]) * at;
   // Two lines: centred on the point together.
-  const y = from[1] + (to[1] - from[1]) * at + 8 - (note ? 15 : 0);
+  const y = from[1] + (to[1] - from[1]) * at + 8 - (note ? 19 : 0);
   return (
     <>
       <text className={className} style={{ fontSize: "24px" }} x={x} y={y} textAnchor="middle">{children}</text>
-      {note && <text className={className} style={{ fontSize: "24px" }} x={x} y={y + 30} textAnchor="middle">{note}</text>}
+      {note && <text className={className} style={{ fontSize: "24px" }} x={x} y={y + 38} textAnchor="middle">{note}</text>}
     </>
   );
 }
