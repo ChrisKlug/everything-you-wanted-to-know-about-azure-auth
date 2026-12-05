@@ -6,7 +6,7 @@ import { Tokens } from "./Tokens";
 import { ChainDiagram, ChainLegend } from "./ChainDiagram";
 import { DigestRequest, Fold } from "./DigestRun";
 
-type Step = "problem" | "identity" | "assertion";
+type Step = "problem" | "try";
 
 const identityTitle = "The digest asks the token service for the managed identity's token";
 const assertionTitle = "The digest asks Entra for a Graph token, with the managed identity's token as its client_assertion";
@@ -44,8 +44,7 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
   }, [entries]);
 
   const steps: Step[] = ["problem"];
-  if (step !== "problem" || identity) steps.push("identity");
-  if (step === "assertion" || assertion) steps.push("assertion");
+  if (step === "try" || identity) steps.push("try");
   const newest = steps[steps.length - 1];
 
   const run = async (call: () => Promise<unknown>) => {
@@ -70,42 +69,35 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
         <ChainDiagram />
         {/* The Next button on the left, the asterisk's legend on the right, level with it. */}
         <div className="legend-row">
-          {newest === "problem" && <button className="big next" onClick={() => setStep("identity")}>Next: The managed identity's token</button>}
+          {newest === "problem" && <button className="big next" onClick={() => setStep("try")}>Next: The double hop</button>}
           <ChainLegend />
         </div>
       </Section>
 
-      {steps.includes("identity") && (
-        <Section title="The managed identity's token" newest={newest === "identity"}>
+      {steps.includes("try") && (
+        <Section title="The double hop" newest={newest === "try"}>
           <PanelTitle>{identityTitle}</PanelTitle>
           {identityUrl && <UrlPanel method="GET" url={identityUrl} important={["resource", "client_id"]} />}
           <button className="primary big" onClick={() => run(bff.managedIdentityToken)} disabled={busy}>
             {identity ? "Get it again" : "Get the token"}
           </button>
-          {problem && newest === "identity" && <div className="alert">{problem}</div>}
           {/* What the token service did, between the call and its answer, like the other chapters' inside calls. */}
           {tokenService && <DigestRequest key={tokenService.id} entry={tokenService} folded />}
           {identity && <Answer key={identity.id} entry={identity} />}
-          {newest === "identity" && identity && (
-            <button className="big next" onClick={() => setStep("assertion")}>Next: The digest's token</button>
-          )}
-        </Section>
-      )}
 
-      {steps.includes("assertion") && (
-        <Section title="The digest's token" newest={newest === "assertion"}>
-          <PanelTitle>The digest asks Entra for a Graph token, as its app registration</PanelTitle>
-          {preview && (
+          {/* Then, by hand: that token as the digest registration's client_assertion. Shown before it's sent. */}
+          {identity && preview && (
             <>
+              <PanelTitle>The digest asks Entra for a Graph token, with the managed identity's token</PanelTitle>
               <UrlPanel method="POST" url={preview.url} />
               <FormPanel body={preview.body} important={["client_id", "client_assertion", "scope"]} />
+              <button className="primary big" onClick={() => run(bff.sendAssertion)} disabled={busy}>
+                {assertion ? "Send it again" : "Send it"}
+              </button>
+              {assertion && <Answer key={assertion.id} entry={assertion} />}
             </>
           )}
-          <button className="primary big" onClick={() => run(bff.sendAssertion)} disabled={busy || !preview}>
-            {assertion ? "Send it again" : "Send it"}
-          </button>
-          {problem && newest === "assertion" && <div className="alert">{problem}</div>}
-          {assertion && <Answer key={assertion.id} entry={assertion} />}
+          {problem && <div className="alert">{problem}</div>}
         </Section>
       )}
     </div>
