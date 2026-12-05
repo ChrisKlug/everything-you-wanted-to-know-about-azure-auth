@@ -72,6 +72,8 @@ public static class BffEndpoints
             Add(configuration["CalendarApi:ClientId"], "Kick-Ass Calendar API");
             Add(configuration["Digest:ClientId"], "Kick-Ass Calendar Digest");
             Add(configuration["Digest:ManagedIdentityClientId"], "Managed Identity");
+            // Microsoft's token exchange app: api://AzureADTokenExchange, as the aud of a token meant to be a credential.
+            Add("fb60f99c-7a34-4190-8149-302f77469936", "AzureADTokenExchange");
             Add(configuration["CalendarApi:AppIdUri"] ?? "api://kickassdev.se/calendar", "Kick-Ass Calendar API");
             return names;
         });
