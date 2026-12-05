@@ -100,15 +100,14 @@ var credential = new ManagedIdentityCredential(
 #region snippet: Chapter 8: credential, after
 // The digest's own app registration, multi-tenant. Its credential is the managed identity's token: the
 // registration's federated credential trusts it. No secret anywhere.
-var managedIdentity = new ManagedIdentityCredential(
+var mic = new ManagedIdentityCredential(
     ManagedIdentityId.FromUserAssignedClientId(configuration["Entra:ManagedIdentityClientId"])
 );
 
 var credential = new **ClientAssertionCredential**(
     tenantId: configuration["Entra:TenantId"],
     clientId: configuration["Entra:ClientId"], //!
-    assertionCallback: async ct => //!
-        (await managedIdentity.GetTokenAsync(new(["api://AzureADTokenExchange/.default"]), ct)).Token, //!
+    assertionCallback: async ct => (await mic.GetTokenAsync(new(["api://AzureADTokenExchange/.default"]), ct)).Token, //!
     options: new() { AdditionallyAllowedTenants = { "*" } } //!
 );
 #endregion
