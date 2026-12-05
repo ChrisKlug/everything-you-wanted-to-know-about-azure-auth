@@ -285,3 +285,13 @@ button.start-over:hover:not(:disabled) { background: none; color: var(--text); o
 .legend-row .diagram-legend sup { font-size: 0.75em; }
 .step-section:has(.service-diagram):has(> .legend-row .big.next) { display: flex; flex-direction: column; min-height: calc(100vh - 4rem); margin-bottom: 0; }
 .step-section:has(.service-diagram) > .legend-row { margin-top: auto; }
+
+/* A full-screen diagram step: the diagram's own step button sits on the bottom row, centred, level with Next. */
+.step-section:has(.service-diagram):has(> .big.next),
+.step-section:has(.service-diagram):has(> .legend-row .big.next) { position: relative; }
+.step-section:has(> .big.next) > .diagram-buttons,
+.step-section:has(> .legend-row .big.next) > .diagram-buttons { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; pointer-events: none; }
+.step-section:has(> .big.next) > .diagram-buttons button,
+.step-section:has(> .legend-row .big.next) > .diagram-buttons button { pointer-events: auto; }
+.legend-row .big.next { margin-top: 0; }
+.step-section:has(.service-diagram) > .legend-row { padding-top: 1.5rem; }
