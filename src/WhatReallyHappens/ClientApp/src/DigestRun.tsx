@@ -77,7 +77,7 @@ export function RunColumns({ run }: { run: DigestRun }) {
     <ScrollHere>
       {common.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
       <div className={open ? "run-columns one-open" : "run-columns"}>
-        {columns.map((column) => {
+        {[...columns].sort((a, b) => columnOrder(a.user) - columnOrder(b.user)).map((column) => {
           const failed = column.entries.some((entry) => (entry.status ?? 0) >= 400);
           const isOpen = open === column.user;
           return (
@@ -165,4 +165,10 @@ function ScrollHere({ children }: { children: ReactNode }) {
 function tokenFor(token: string): string {
   const aud = decode(token)?.payload.aud;
   return aud === "00000003-0000-0000-c000-000000000000" || aud === "https://graph.microsoft.com" ? "for Graph" : "for the API";
+}
+
+// The order the talk tells it in: Damon, then John, then Dennis. Anyone else after them.
+function columnOrder(user: string): number {
+  const position = ["damon", "john", "dennis"].findIndex((name) => user.toLowerCase().startsWith(name));
+  return position < 0 ? 99 : position;
 }
