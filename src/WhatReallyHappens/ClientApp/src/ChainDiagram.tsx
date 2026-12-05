@@ -1,20 +1,24 @@
 import { useState } from "react";
 import { wideDiagram } from "./Diagram";
 import { Arrow, Service } from "./ManagedIdentityDiagram";
+import { TwoLineBox } from "./CrossTenantDigestDiagram";
 
-// Chapter 9's diagram: the calls, in three steps, one click each.
+// Chapter 9's diagram: the calls, in three steps, one click each. Each sign-in is to the identity it's for, with that
+// identity's own federated credential: the token service signs in as the managed identity, the digest as its app
+// registration.
 //   1. Chapter 6, on the laptop: the digest asks the token service for the managed identity's access token. The token
-//      service gets it from Entra with a federated credential: the Google id_token as its client_assertion.
-//   2. Chapter 8: the digest sends that access token to Entra as its own client_assertion, for the digest's
-//      registration. Not allowed: a token you got with a federated credential can't be one.
-//   3. What works on the laptop: the token service hands over the Google id_token itself, and the digest's
-//      registration trusts Google directly. The token service doesn't call Entra.
+//      service gets it as the managed identity, with the Google id_token as its client_assertion.
+//   2. Chapter 8: the digest signs in as its app registration with that access token as its client_assertion. Not
+//      allowed: a token you got with a federated credential can't be one.
+//   3. What works on the laptop: the token service hands over the Google id_token itself, and the app registration
+//      trusts Google directly. The token service doesn't sign in at all.
 
-const digest = { x: -40, y: 500 };
-const tokenService = { x: 940, y: 500 };
-const entra = { x: 450, y: 100 };
-const left = -170;
-const width = 1240;
+const digest = { x: 0, y: 480 };
+const tokenService = { x: 900, y: 480 };
+const registration = { x: 0, y: 130 };
+const identity = { x: 900, y: 130 };
+const left = -260;
+const width = 1420;
 
 // A label on an arrow: level, centred on its middle, sitting on the line (the page-coloured outline cuts it).
 // note: a smaller line under it, such as "(Google ID)".
@@ -38,9 +42,9 @@ export function ChainDiagram() {
   const [stage, setStage] = useState<Stage>(1);
   const next = () => setStage(stage === 3 ? 1 : ((stage + 1) as Stage));
   const label = stage === 1 ? "The digest's credential" : stage === 2 ? "What works" : "Start over";
-  // The digest's arrow to Entra, and its middle (for the cross).
-  const digestToEntra = { from: [digest.x + 60, digest.y - 47] as [number, number], to: [entra.x - 60, entra.y + 52] as [number, number] };
-  const tokenServiceToEntra = { from: [tokenService.x - 60, tokenService.y - 47] as [number, number], to: [entra.x + 60, entra.y + 52] as [number, number] };
+  // Straight up: the digest to its app registration, the token service to the managed identity.
+  const digestToEntra = { from: [digest.x, digest.y - 47] as [number, number], to: [registration.x, registration.y + 57] as [number, number] };
+  const tokenServiceToEntra = { from: [tokenService.x, tokenService.y - 47] as [number, number], to: [identity.x, identity.y + 47] as [number, number] };
   // In the middle, on top of the label, its strokes at 45° to the line (like the other chapters' crosses).
   const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.5,
     y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.5 };
@@ -48,10 +52,10 @@ export function ChainDiagram() {
 
   return (
     <>
-      <svg className="service-diagram wide" viewBox={`${left} 40 ${width} 520`} style={wideDiagram(width)} role="img"
-        aria-label={stage === 1 ? "The digest asks the token service for the managed identity's access token; the token service gets it from Entra with the Google id_token"
-          : stage === 2 ? "The digest sends the managed identity's access token to Entra as its own client_assertion. Not allowed"
-          : "The token service hands over the Google id_token, and the digest sends that to Entra as its client_assertion"}>
+      <svg className="service-diagram wide" viewBox={`${left} 60 ${width} 490`} style={wideDiagram(width)} role="img"
+        aria-label={stage === 1 ? "The digest asks the token service for the managed identity's access token; the token service signs in as the managed identity with the Google id_token"
+          : stage === 2 ? "The digest signs in as its app registration with the managed identity's access token as its client_assertion. Not allowed"
+          : "The token service hands over the Google id_token, and the digest signs in as its app registration with that"}>
         <defs>
           <marker id="mi-arrow-done" viewBox="0 0 10 10" refX="0" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
             <path d="M 0 0 L 10 5 L 0 10 z" className="arrow-head done" />
@@ -73,14 +77,14 @@ export function ChainDiagram() {
         <text key={stage === 3 ? "id-note" : "access-note"} className="arrow-label appear step-1" style={{ fontSize: "20px" }}
           x={(digest.x + tokenService.x) / 2} y={digest.y + 30} textAnchor="middle">{stage === 3 ? "(Google ID)" : "(fed.cred.)"}</text>
 
-        {/* The token service to Entra, with the Google id_token. Not needed in step 3. */}
+        {/* The token service signs in as the managed identity, with the Google id_token. Not needed in step 3. */}
         <Arrow kind={stage === 3 ? "dim" : stage === 1 ? "hot" : "done"} from={tokenServiceToEntra.from} to={tokenServiceToEntra.to} both />
         <g style={stage === 3 ? { opacity: 0.35 } : undefined}>
           <OnArrow className="arrow-label note" from={tokenServiceToEntra.to} to={tokenServiceToEntra.from}
             note="(Google ID)">client_assertion: id_token</OnArrow>
         </g>
 
-        {/* Step 2 on: the digest to Entra, as its own registration, with a client_assertion. */}
+        {/* Step 2 on: the digest signs in as its app registration, with a client_assertion. */}
         {stage !== 1 && (
           <g className="mi-in">
             <Arrow kind={stage === 2 ? "hot" : "done"} from={digestToEntra.from} to={digestToEntra.to} both />
@@ -100,7 +104,11 @@ export function ChainDiagram() {
           </g>
         )}
 
-        <Service x={entra.x} y={entra.y} lines={["Entra"]} lit />
+        {/* In Entra: who each one signs in as. */}
+        <g className={stage === 1 ? "dimmed-box" : undefined} style={stage === 1 ? { opacity: 0.35 } : undefined}>
+          <TwoLineBox x={registration.x} y={registration.y} name={["Kick-Ass", "Calendar Digest"]} note="App Registration" />
+        </g>
+        <Service x={identity.x} y={identity.y} lines={["Managed", "Identity"]} lit={stage !== 3} />
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
         <g className="token-service"><Service x={tokenService.x} y={tokenService.y} lines={["Token", "Service"]} lit /></g>
       </svg>
