@@ -82,9 +82,11 @@ export function ChainDiagram() {
 
         {/* Step 1: with the token, the digest talks to Entra. Step 2: not that way any more. */}
         <Arrow kind={stage === 1 ? "hot" : "dim"} from={digestToEntra.from} to={digestToEntra.to} />
-        <g style={stage === 2 ? { opacity: 0.35 } : undefined}>
+        {stage === 1 && (
+          <g>
           <OnArrow className="arrow-label note" from={digestToEntra.from} to={digestToEntra.to} at={0.6}>access_token{star}</OnArrow>
-        </g>
+          </g>
+        )}
 
         {/* Step 2: the digest signs in as its app registration, with the access token as its client_assertion. */}
         {stage === 2 && (
