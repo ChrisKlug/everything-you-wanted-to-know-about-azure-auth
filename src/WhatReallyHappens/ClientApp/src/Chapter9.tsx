@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
-import { ChainDiagram } from "./ChainDiagram";
+import { ChainDiagram, ChainLegend } from "./ChainDiagram";
 import { DigestRequest } from "./DigestRun";
 
 type Step = "problem" | "try";
@@ -57,7 +57,11 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
     <div className="chapter">
       <Section title="What we need to solve" newest={newest === "problem"}>
         <ChainDiagram />
-        {newest === "problem" && <button className="big next" onClick={() => setStep("try")}>Next: Trying it</button>}
+        {/* The Next button on the left, the asterisk's legend on the right, level with it. */}
+        <div className="legend-row">
+          {newest === "problem" && <button className="big next" onClick={() => setStep("try")}>Next: Trying it</button>}
+          <ChainLegend />
+        </div>
       </Section>
 
       {steps.includes("try") && (

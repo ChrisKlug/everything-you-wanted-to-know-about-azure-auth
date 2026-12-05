@@ -38,6 +38,11 @@ const star = <tspan baselineShift="super" fontSize="0.75em">*</tspan>;
 
 type Stage = 1 | 2;
 
+// The legend for the asterisk. Chapter 9 puts it at the bottom right, level with its Next button.
+export function ChainLegend() {
+  return <span className="diagram-legend"><sup>*</sup> retrieved using a federated credential</span>;
+}
+
 export function ChainDiagram() {
   const [stage, setStage] = useState<Stage>(1);
   // Straight up: the digest to its app registration, the token service to the managed identity. And the digest to Entra.
@@ -106,12 +111,10 @@ export function ChainDiagram() {
         <g className="token-service"><Service x={tokenService.x} y={tokenService.y} lines={["Token", "Service"]} lit /></g>
 
       </svg>
-      <div className="button-row diagram-buttons with-legend">
+      <div className="button-row diagram-buttons">
         <button className={stage === 2 ? "big start-over" : "primary big"} onClick={() => setStage(stage === 1 ? 2 : 1)}>
           {stage === 1 ? "The digest's credential" : "Start over"}
         </button>
-        {/* The legend for the asterisk: bottom right, level with the button. */}
-        <span className="diagram-legend"><sup>*</sup> retrieved using a federated credential</span>
       </div>
     </>
   );
