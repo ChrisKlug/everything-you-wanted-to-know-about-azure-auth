@@ -7,7 +7,7 @@ import { Arrow, Service } from "./ManagedIdentityDiagram";
 //      reads KickAssDev's calendars, but not InGen Dino's (the cross).
 //   2. Graph directly, with the MI? The API goes. Calendars.Read works in KickAssDev, but the MI only exists there:
 //      the call to InGen Dino fails (the cross).
-//   3. An app registration: multi-tenant, with the MI's token as its credential (federated credential). Its Enterprise
+//   3. An app registration: multi-tenant, the digest signs in as it with the MI's token as credential (federated credential). Its Enterprise
 //      App appears in InGen Dino, with Calendars.Read granted on it. The digest reads both tenants' calendars.
 // Each tenant has its own calendars behind Graph. Entra isn't drawn: every token comes from it anyway.
 
@@ -42,6 +42,8 @@ export function CrossTenantDigestDiagram() {
   const miFrom = { x: identity.x - 80, y: identity.y - 45 };
   const miToward = { x: ingenGraph.x + 122, y: ingenGraph.y + 35 };
   const mi2border = { from: miFrom, to: { x: 34, y: miFrom.y + ((miToward.y - miFrom.y) * (34 - miFrom.x)) / (miToward.x - miFrom.x) } };
+  // From step 3: the digest to the app registration, from its top left to the app registration's bottom.
+  const fedCred = { from: { x: digest.x - 100, y: digest.y - 45 }, to: { x: appRegistration.x + 70, y: appRegistration.y + 57 } };
   // Broken over the app registration: up to the bend, then to InGen Dino's calendars.
   const digestToIngen = { from: { x: digest.x - 30, y: digest.y - 45 }, bend: { x: 400, y: 205 }, to: { x: ingenGraph.x + 122, y: ingenGraph.y + 35 } };
 
@@ -120,8 +122,10 @@ export function CrossTenantDigestDiagram() {
         {/* From step 3: the app registration, with the MI's token as its credential. */}
         {stage >= 3 && (
           <g className="mi-in">
-            <Arrow kind="done" from={[identity.x, identity.y - 45]} to={[appRegistration.x, appRegistration.y + 57]} />
-            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={identity.x} y={(identity.y - 45 + appRegistration.y + 57) / 2 + 7} textAnchor="middle">federated credential</text>
+            {/* The digest signs in as the app registration, with the MI's token as its credential. */}
+            <Arrow kind="done" from={[fedCred.from.x, fedCred.from.y]} to={[fedCred.to.x, fedCred.to.y]} />
+            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={fedCred.from.x + (fedCred.to.x - fedCred.from.x) * 0.62}
+              y={fedCred.from.y + (fedCred.to.y - fedCred.from.y) * 0.62 + 7} textAnchor="middle">federated credential</text>
           </g>
         )}
 
