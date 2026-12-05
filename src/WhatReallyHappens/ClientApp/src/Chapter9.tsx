@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { bff, type PendingRequest, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
-import { FormPanel, UrlPanel } from "./Panels";
+import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
+import { Tokens } from "./Tokens";
 import { ChainDiagram, ChainLegend } from "./ChainDiagram";
-import { DigestRequest } from "./DigestRun";
+import { DigestRequest, Fold } from "./DigestRun";
 
 type Step = "problem" | "identity" | "assertion";
 
@@ -76,13 +77,13 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
 
       {steps.includes("identity") && (
         <Section title="The managed identity's token" newest={newest === "identity"}>
-          <PanelTitle>The digest asks the token service</PanelTitle>
+          <PanelTitle>{identityTitle}</PanelTitle>
           {identityUrl && <UrlPanel method="GET" url={identityUrl} important={["resource", "client_id"]} />}
           <button className="primary big" onClick={() => run(bff.managedIdentityToken)} disabled={busy}>
             {identity ? "Get it again" : "Get the token"}
           </button>
           {problem && newest === "identity" && <div className="alert">{problem}</div>}
-          {identity && <DigestRequest key={identity.id} entry={identity} folded={false} />}
+          {identity && <Answer key={identity.id} entry={identity} />}
           {tokenService && <DigestRequest key={tokenService.id} entry={tokenService} folded />}
           {newest === "identity" && identity && (
             <button className="big next" onClick={() => setStep("assertion")}>Next: The digest's token</button>
@@ -103,9 +104,31 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
             {assertion ? "Send it again" : "Send it"}
           </button>
           {problem && newest === "assertion" && <div className="alert">{problem}</div>}
-          {assertion && <DigestRequest key={assertion.id} entry={assertion} folded={false} />}
+          {assertion && <Answer key={assertion.id} entry={assertion} />}
         </Section>
       )}
     </div>
+  );
+}
+
+// The answer to the request shown above it: its status, its body, and the token in it, decoded.
+function Answer({ entry }: { entry: TraceEntry }) {
+  let issued: string | null = null;
+  try {
+    const token = JSON.parse(entry.responseBody ?? "{}").access_token;
+    if (typeof token === "string") issued = token;
+  } catch {
+    // Not JSON: nothing issued.
+  }
+  return (
+    <>
+      <Status code={entry.status ?? 0} />
+      {entry.responseBody && <BodyPanel text={entry.responseBody} rows={10} important={["access_token", "error", "error_description"]} />}
+      {issued && (
+        <Fold title="access_token">
+          <Tokens tokens={[{ name: "access_token", raw: issued }]} decoded untitled />
+        </Fold>
+      )}
+    </>
   );
 }

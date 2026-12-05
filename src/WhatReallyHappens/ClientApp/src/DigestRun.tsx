@@ -153,7 +153,7 @@ export function DigestRequest({ entry, folded, hideAssertion = false }: { entry:
 }
 
 // A heading that opens and folds what's under it. Folded to start with, unless startOpen.
-function Fold({ title, status, startOpen = false, children }: { title: string; status?: number | null; startOpen?: boolean; children: ReactNode }) {
+export function Fold({ title, status, startOpen = false, children }: { title: string; status?: number | null; startOpen?: boolean; children: ReactNode }) {
   const [open, setOpen] = useState(startOpen);
   return (
     <div className="fold-block">
