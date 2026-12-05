@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { wideDiagram } from "./Diagram";
-import { Arrow, Cross, Service } from "./ManagedIdentityDiagram";
+import { Arrow, Service } from "./ManagedIdentityDiagram";
 
 // Chapter 9's diagram: the calls, in three steps, one click each.
 //   1. Chapter 6, on the laptop: the digest asks the token service for the managed identity's access token. The token
@@ -40,9 +40,10 @@ export function ChainDiagram() {
   // The digest's arrow to Entra, and its middle (for the cross).
   const digestToEntra = { from: [digest.x + 60, digest.y - 47] as [number, number], to: [entra.x - 60, entra.y + 52] as [number, number] };
   const tokenServiceToEntra = { from: [tokenService.x - 60, tokenService.y - 47] as [number, number], to: [entra.x + 60, entra.y + 52] as [number, number] };
-  // A quarter of the way up from the digest: clear of the label in the middle.
-  const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.27,
-    y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.27 };
+  // Between the label and Entra, its strokes at 45° to the line (like the other chapters' crosses).
+  const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.75,
+    y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.75 };
+  const crossAngle = (Math.atan2(digestToEntra.to[1] - digestToEntra.from[1], digestToEntra.to[0] - digestToEntra.from[0]) * 180) / Math.PI;
 
   return (
     <>
@@ -85,7 +86,15 @@ export function ChainDiagram() {
             </OnArrow>
           </g>
         )}
-        {stage === 2 && <Cross x={crossAt.x} y={crossAt.y} />}
+        {stage === 2 && (
+          <g className="blocked mi-in">
+            {[crossAngle + 45, crossAngle + 135].map((degrees) => {
+              const dx = Math.cos((degrees * Math.PI) / 180) * 25.5;
+              const dy = Math.sin((degrees * Math.PI) / 180) * 25.5;
+              return <line key={degrees} x1={crossAt.x - dx} y1={crossAt.y - dy} x2={crossAt.x + dx} y2={crossAt.y + dy} />;
+            })}
+          </g>
+        )}
 
         <Service x={entra.x} y={entra.y} lines={["Entra"]} lit />
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
