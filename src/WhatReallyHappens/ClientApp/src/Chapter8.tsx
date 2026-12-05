@@ -3,7 +3,7 @@ import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { UrlPanel } from "./Panels";
 import { CrossTenantDigestDiagram } from "./CrossTenantDigestDiagram";
-import { digestRuns, RunResult, type DigestRun } from "./DigestRun";
+import { digestRuns, isTokenServiceRequest, RunResult, type DigestRun } from "./DigestRun";
 
 type Step = "run" | "problem" | "again";
 
@@ -33,7 +33,9 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
     load();
   }, []);
 
-  const runs = since === null ? [] : digestRuns(entries ?? []).filter((run) => run.end.id > since);
+  // The token service's own requests are the laptop's stand-in for Azure (chapter 6): not shown here.
+  const runs = since === null ? [] : digestRuns(entries ?? []).filter((run) => run.end.id > since)
+    .map((run) => ({ ...run, inside: run.inside.filter((entry) => !isTokenServiceRequest(entry)) }));
   const first = runs[0];
   const latest = runs[runs.length - 1];
 
