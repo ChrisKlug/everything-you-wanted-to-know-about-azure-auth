@@ -33,6 +33,9 @@ function OnArrow({ from, to, className, note, at = 0.5, children }: {
   );
 }
 
+// The asterisk: a token retrieved using a federated credential. Raised, like <sup>.
+const star = <tspan baselineShift="super" fontSize="0.75em">*</tspan>;
+
 type Stage = 1 | 2;
 
 export function ChainDiagram() {
@@ -46,7 +49,7 @@ export function ChainDiagram() {
 
   return (
     <>
-      <svg className="service-diagram wide" viewBox={`${left} 60 ${width} 535`} style={wideDiagram(width)} role="img"
+      <svg className="service-diagram wide" viewBox={`${left} 60 ${width} 485`} style={wideDiagram(width)} role="img"
         aria-label={stage === 1
           ? "The digest gets the managed identity's access token from the token service, which signs in with the Google id_token, and uses it to talk to Entra"
           : "The digest uses the managed identity's access token as the client_assertion for its app registration. Not allowed: it was retrieved using a federated credential"}>
@@ -65,7 +68,7 @@ export function ChainDiagram() {
         {/* The digest gets the managed identity's access token from the token service. */}
         <Arrow kind="done" from={[digest.x + 122, digest.y]} to={[tokenService.x - 122, tokenService.y]} both />
         <text className="arrow-label note" style={{ fontSize: "24px" }} x={(digest.x + tokenService.x) / 2} y={digest.y - 16}
-          textAnchor="middle">access_token*</text>
+          textAnchor="middle">access_token{star}</text>
 
         {/* The token service signs in as the managed identity, with the Google id_token. */}
         <Arrow kind="done" from={tokenServiceToIdentity.from} to={tokenServiceToIdentity.to} both />
@@ -75,7 +78,7 @@ export function ChainDiagram() {
         {/* Step 1: with the token, the digest talks to Entra. Step 2: not that way any more. */}
         <Arrow kind={stage === 1 ? "hot" : "dim"} from={digestToEntra.from} to={digestToEntra.to} />
         <g style={stage === 2 ? { opacity: 0.35 } : undefined}>
-          <OnArrow className="arrow-label note" from={digestToEntra.from} to={digestToEntra.to} at={0.6}>access_token*</OnArrow>
+          <OnArrow className="arrow-label note" from={digestToEntra.from} to={digestToEntra.to} at={0.6}>access_token{star}</OnArrow>
         </g>
 
         {/* Step 2: the digest signs in as its app registration, with the access token as its client_assertion. */}
@@ -83,7 +86,7 @@ export function ChainDiagram() {
           <g className="mi-in">
             <Arrow kind="hot" from={digestToRegistration.from} to={digestToRegistration.to} both />
             <OnArrow className="arrow-label appear step-1" from={digestToRegistration.from} to={digestToRegistration.to}>
-              client_assertion: access_token*
+              client_assertion: access_token{star}
             </OnArrow>
           </g>
         )}
@@ -102,15 +105,13 @@ export function ChainDiagram() {
         <Service x={digest.x} y={digest.y} lines={["Kick-Ass", "Calendar Digest"]} lit />
         <g className="token-service"><Service x={tokenService.x} y={tokenService.y} lines={["Token", "Service"]} lit /></g>
 
-        {/* The legend for the asterisk. */}
-        <text className="arrow-label note" style={{ fontSize: "20px" }} x={left + width - 20} y={585} textAnchor="end">
-          * retrieved using a federated credential
-        </text>
       </svg>
-      <div className="button-row diagram-buttons">
+      <div className="button-row diagram-buttons with-legend">
         <button className={stage === 2 ? "big start-over" : "primary big"} onClick={() => setStage(stage === 1 ? 2 : 1)}>
           {stage === 1 ? "The digest's credential" : "Start over"}
         </button>
+        {/* The legend for the asterisk: bottom right, level with the button. */}
+        <span className="diagram-legend"><sup>*</sup> retrieved using a federated credential</span>
       </div>
     </>
   );
