@@ -50,6 +50,48 @@ export function RunResult({ run }: { run: DigestRun }) {
   );
 }
 
+// The same run, one column per subscriber (chapter 8): each column has the digest's call for that person and what
+// happened behind it. Requests before the first call (the digest's own token) stay above the columns, for everyone.
+export function RunColumns({ run }: { run: DigestRun }) {
+  const common: TraceEntry[] = [];
+  const columns: { user: string; entries: TraceEntry[] }[] = [];
+  let pending: TraceEntry[] = [];
+  for (const entry of run.inside) {
+    const user = /\/users\/([^/?]+)/.exec(new URL(entry.url, "https://x").pathname)?.[1];
+    if (entry.title.startsWith("The digest calls") && user) {
+      columns.push({ user: decodeURIComponent(user), entries: [...pending, entry] });
+      pending = [];
+    } else if (columns.length === 0) {
+      common.push(entry);
+    } else if (entry.title.startsWith("The digest asks")) {
+      // A token for the next subscriber's tenant: it belongs with their call.
+      pending.push(entry);
+    } else {
+      columns[columns.length - 1].entries.push(entry);
+    }
+  }
+
+  return (
+    <ScrollHere>
+      {common.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
+      <div className="run-columns">
+        {columns.map((column) => {
+          const failed = column.entries.some((entry) => (entry.status ?? 0) >= 400);
+          return (
+            <div key={column.user} className="run-column">
+              <div className="run-column-title">
+                {column.user.split("@")[0].split(".").map((part) => part.replace(/^\w/, (letter) => letter.toUpperCase())).join(" ")}
+                <span className={failed ? "fold-status bad" : "fold-status ok"}>{failed ? "fails" : "works"}</span>
+              </div>
+              {column.entries.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
+            </div>
+          );
+        })}
+      </div>
+    </ScrollHere>
+  );
+}
+
 // hideAssertion: the client_assertion was already decoded on its own (chapter 6).
 export function DigestRequest({ entry, folded, hideAssertion = false }: { entry: TraceEntry; folded: boolean; hideAssertion?: boolean }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");

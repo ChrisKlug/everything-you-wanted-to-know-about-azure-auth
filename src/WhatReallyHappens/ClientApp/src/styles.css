@@ -262,3 +262,8 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 
 /* Chapter 8: where a managed identity's reach ends, on its tenant's border. */
 .tenant-wall { stroke: var(--zure-red); stroke-width: 5; stroke-linecap: round; }
+
+/* Chapter 8: a digest run, one column per subscriber. */
+.run-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); gap: 1.5rem; margin-top: 1rem; }
+.run-column { min-width: 0; border-top: 2px solid var(--line-dark); padding-top: 0.6rem; }
+.run-column-title { display: flex; align-items: center; gap: 0.4rem; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; }

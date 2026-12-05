@@ -3,7 +3,7 @@ import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { UrlPanel } from "./Panels";
 import { CrossTenantDigestDiagram } from "./CrossTenantDigestDiagram";
-import { digestRuns, isTokenServiceRequest, RunResult, type DigestRun } from "./DigestRun";
+import { digestRuns, isTokenServiceRequest, RunColumns, type DigestRun } from "./DigestRun";
 
 type Step = "run" | "problem" | "again";
 
@@ -80,7 +80,7 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
       <UrlPanel method="POST" url="https://<Digest>/send" />
       <button className="primary big" onClick={runDigest} disabled={busy}>{again ? "Run it again" : "Run the digest"}</button>
       {problem && <div className="alert">{problem}</div>}
-      {run && <RunResult key={run.end.id} run={run} />}
+      {run && <RunColumns key={run.end.id} run={run} />}
     </>
   );
 
