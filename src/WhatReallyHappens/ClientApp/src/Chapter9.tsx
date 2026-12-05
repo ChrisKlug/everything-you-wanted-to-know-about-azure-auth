@@ -86,7 +86,7 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
             {identity ? "Get it again" : "Get the token"}
           </button>
           {/* What the token service did, between the call and its answer, like the other chapters' inside calls. */}
-          {tokenService && <DigestRequest key={tokenService.id} entry={tokenService} folded />}
+          {tokenService && <DigestRequest key={tokenService.id} entry={tokenService} folded hideIssued />}
           {identity && <Answer key={identity.id} entry={identity} />}
 
           {/* Then, by hand: that token as the digest registration's client_assertion. Shown before it's sent. */}

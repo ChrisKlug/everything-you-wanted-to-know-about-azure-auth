@@ -110,7 +110,8 @@ export function RunColumns({ run, openFirst }: { run: DigestRun; openFirst?: str
 }
 
 // hideAssertion: the client_assertion was already decoded on its own (chapter 6).
-export function DigestRequest({ entry, folded, hideAssertion = false }: { entry: TraceEntry; folded: boolean; hideAssertion?: boolean }) {
+// hideIssued: the token it got is shown elsewhere (chapter 9: in the answer right after it).
+export function DigestRequest({ entry, folded, hideAssertion = false, hideIssued = false }: { entry: TraceEntry; folded: boolean; hideAssertion?: boolean; hideIssued?: boolean }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
   let issued: string | null = null;
   try {
@@ -143,7 +144,7 @@ export function DigestRequest({ entry, folded, hideAssertion = false }: { entry:
           <Tokens tokens={[{ name: "client_assertion", raw: assertion }]} decoded untitled />
         </Fold>
       )}
-      {issued && name && (
+      {issued && name && !hideIssued && (
         <Fold title={name}>
           <Tokens tokens={[{ name, raw: issued }]} decoded untitled />
         </Fold>
