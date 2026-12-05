@@ -52,9 +52,9 @@ export function RunResult({ run }: { run: DigestRun }) {
 
 // The same run, one column per subscriber (chapter 8): each column has the digest's call for that person and what
 // happened behind it. Requests before the first call (the digest's own token) stay above the columns, for everyone.
-export function RunColumns({ run, openFirst = false }: { run: DigestRun; openFirst?: boolean }) {
+export function RunColumns({ run, openFirst }: { run: DigestRun; openFirst?: string }) {
   // One column open at a time. Open, it takes the room; the others shrink to their title.
-  // openFirst: the first column (Damon's) starts open, until someone clicks.
+  // openFirst: the column whose user starts with this ("damon") starts open, until someone clicks.
   const [chosen, setOpen] = useState<string | null | undefined>(undefined);
   const common: TraceEntry[] = [];
   const columns: { user: string; entries: TraceEntry[] }[] = [];
@@ -83,7 +83,8 @@ export function RunColumns({ run, openFirst = false }: { run: DigestRun; openFir
   }
 
   const sorted = [...columns].sort((a, b) => columnOrder(a.user) - columnOrder(b.user));
-  const open = chosen !== undefined ? chosen : openFirst ? sorted[0]?.user ?? null : null;
+  const open = chosen !== undefined ? chosen
+    : openFirst ? sorted.find((column) => column.user.toLowerCase().startsWith(openFirst))?.user ?? null : null;
 
   return (
     <ScrollHere>
