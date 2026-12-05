@@ -13,8 +13,8 @@ import { Arrow, Cross, Service } from "./ManagedIdentityDiagram";
 const digest = { x: 130, y: 420 };
 const tokenService = { x: 770, y: 420 };
 const entra = { x: 450, y: 140 };
-const left = -90;
-const width = 1090;
+const left = -300;
+const width = 1430;
 
 type Stage = 1 | 2 | 3;
 
@@ -54,16 +54,14 @@ export function ChainDiagram() {
         <Arrow kind={stage === 3 ? "dim" : stage === 1 ? "hot" : "done"} from={[tokenService.x - 60, tokenService.y - 47]}
           to={[entra.x + 60, entra.y + 52]} both />
         <g style={stage === 3 ? { opacity: 0.35 } : undefined}>
-          <text className="arrow-label note" x={662} y={262} textAnchor="start">client_assertion:</text>
-          <text className="arrow-label note" x={662} y={298} textAnchor="start">id_token</text>
+          <text className="arrow-label note" x={662} y={282} textAnchor="start">client_assertion: id_token</text>
         </g>
 
         {/* Step 2 on: the digest to Entra, as its own registration, with a client_assertion. */}
         {stage !== 1 && (
           <g className="mi-in">
             <Arrow kind={stage === 2 ? "hot" : "done"} from={digestToEntra.from} to={digestToEntra.to} both />
-            <text className="arrow-label appear step-1" x={238} y={262} textAnchor="end">client_assertion:</text>
-            <text key={stage} className="arrow-label appear step-1" x={238} y={298} textAnchor="end">{stage === 2 ? "access_token" : "id_token"}</text>
+            <text key={stage} className="arrow-label appear step-1" x={238} y={282} textAnchor="end">client_assertion: {stage === 2 ? "access_token" : "id_token"}</text>
           </g>
         )}
         {stage === 2 && <Cross x={crossAt.x} y={crossAt.y} />}
