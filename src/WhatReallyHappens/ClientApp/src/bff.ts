@@ -83,7 +83,10 @@ export const bff = {
   calendarUrl: () => get<{ url: string }>("/bff/ch3/calendar-url"),
   calendar: () => get<{ status: number; body: string }>("/bff/ch3/calendar"),
   runDigest: () => post<{ status: number; body: string }>("/bff/ch4/digest"),
-  tryChain: () => post<{ status: number; body: string }>("/bff/ch9/chain"),
+  managedIdentityUrl: () => get<{ url: string }>("/bff/ch9/mi-url"),
+  managedIdentityToken: () => post<{ status: number }>("/bff/ch9/mi-token"),
+  assertionPreview: () => getOrNull<PendingRequest>("/bff/ch9/assertion-preview"),
+  sendAssertion: () => post<{ status: number }>("/bff/ch9/assertion"),
   snippetNames: () => get<string[]>("/bff/snippets"),
   snippet: (name: string) => get<Snippet>(`/bff/snippets/${encodeURIComponent(name)}`),
   // A full page navigation: the browser itself goes to Entra.
