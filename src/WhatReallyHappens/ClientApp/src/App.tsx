@@ -7,6 +7,7 @@ import { Chapter5 } from "./Chapter5";
 import { Chapter6 } from "./Chapter6";
 import { Chapter7 } from "./Chapter7";
 import { Chapter8 } from "./Chapter8";
+import { Chapter9 } from "./Chapter9";
 import { bff } from "./bff";
 
 // onDone: the chapter calls it when its last step has worked, and the ">" to the next chapter shows.
@@ -24,6 +25,7 @@ const chapters: { path: string; title: string; page: ChapterPage }[] = [
   { path: "/chapter-6", title: "Chapter 6: How managed identities work", page: Chapter6 },
   { path: "/chapter-7", title: "Chapter 7: Cross-tenant, the web app", page: Chapter7 },
   { path: "/chapter-8", title: "Chapter 8: Cross-tenant, the digest", page: Chapter8 },
+  { path: "/chapter-9", title: "Chapter 9: Federated credentials don't chain", page: Chapter9 },
 ];
 
 // The small ↻ in the top right: forget the requests, sign out of this app (not Entra), forget the toggles, and load the

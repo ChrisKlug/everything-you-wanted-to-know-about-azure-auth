@@ -45,7 +45,8 @@ app.MapGet("/msi/token", async (string resource, string? client_id, string? mi_r
     // Only on my laptop. Federated credentials don't chain: a managed identity token I got with my Google
     // login can't be another app's credential (AADSTS700231). In Azure the platform issues it, so it can. So when an app
     // asks for a token to use as a credential, it gets my Google login itself, and the app registration trusts Google too.
-    if (resource.TrimEnd('/') == "api://AzureADTokenExchange")
+    // Chapter 9 asks for the real thing (X-Demo-Chain), to show Entra refusing it.
+    if (resource.TrimEnd('/') == "api://AzureADTokenExchange" && !request.Headers.ContainsKey("X-Demo-Chain"))
     {
         logger.LogInformation("Token for {Resource}: my Google login, {Token}", resource, googleIdToken);
         return Results.Json(new Dictionary<string, string?>

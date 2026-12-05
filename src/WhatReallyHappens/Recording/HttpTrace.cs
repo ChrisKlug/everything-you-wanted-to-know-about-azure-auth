@@ -25,6 +25,8 @@ public static class TraceKinds
     public const string InsideApi = "inside-api";  // what an API did while answering (sent back in X-Demo-Trace)
     public const string InsideDigest = "inside-digest"; // what the digest did during a run (sent back in X-Demo-Trace)
     public const string DigestRun = "digest-run";  // the end of a digest run, with its status
+    public const string Chain = "chain";           // chapter 9: the managed identity's token, used as a credential
+    public const string ChainRun = "chain-run";    // the end of a chapter 9 try, with its status
 }
 
 // Everything recorded since the last Clear. One presenter, one screen, so one list for the whole app.

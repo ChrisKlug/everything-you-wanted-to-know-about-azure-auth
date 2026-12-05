@@ -5,7 +5,7 @@ export type User = { isAuthenticated: false } | { isAuthenticated: true; name: s
 export type TraceEntry = {
   id: number;
   time: string;
-  kind: "browser" | "backchannel" | "api" | "inside-api" | "inside-digest" | "digest-run";
+  kind: "browser" | "backchannel" | "api" | "inside-api" | "inside-digest" | "digest-run" | "chain" | "chain-run";
   title: string;
   method: string;
   url: string;
@@ -83,6 +83,7 @@ export const bff = {
   calendarUrl: () => get<{ url: string }>("/bff/ch3/calendar-url"),
   calendar: () => get<{ status: number; body: string }>("/bff/ch3/calendar"),
   runDigest: () => post<{ status: number; body: string }>("/bff/ch4/digest"),
+  tryChain: () => post<{ status: number; body: string }>("/bff/ch9/chain"),
   snippetNames: () => get<string[]>("/bff/snippets"),
   snippet: (name: string) => get<Snippet>(`/bff/snippets/${encodeURIComponent(name)}`),
   // A full page navigation: the browser itself goes to Entra.

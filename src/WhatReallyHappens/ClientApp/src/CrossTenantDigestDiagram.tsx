@@ -169,7 +169,7 @@ export function CrossTenantDigestDiagram() {
 }
 
 // A box with a two-line name and, small underneath, what kind of thing it is ("App Registration", "Enterprise App").
-function TwoLineBox({ x, y, name, note }: { x: number; y: number; name: [string, string]; note: string }) {
+export function TwoLineBox({ x, y, name, note }: { x: number; y: number; name: [string, string]; note: string }) {
   return (
     <g className="service hot">
       <rect x={x - 120} y={y - 55} width={240} height={110} rx={4} />

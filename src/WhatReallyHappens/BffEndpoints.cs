@@ -23,6 +23,7 @@ public static class BffEndpoints
         bff.MapChapter2(changes);
         bff.MapChapter3();
         bff.MapChapter4(changes);
+        bff.MapChapter9(changes);
 
         // Only this app's cookie. Signing out of Entra too would show its account picker on stage.
         changes.MapPost("/logout", async (HttpContext context) =>
