@@ -12,8 +12,12 @@ public static partial class DemoTrace
     public const string Header = "X-Demo-Trace";
     private const string ItemsKey = "demo.trace";
 
+    // Subscriber: whose day the digest was getting when it made the request, so the demo app can group them.
     public record Entry(string Title, string Method, string Url, string? Authorization, string? RequestBody,
-        int Status, string? ResponseBody);
+        int Status, string? ResponseBody, string? Subscriber = null);
+
+    // Set by the digest's loop: the subscriber it's working on right now.
+    public static readonly AsyncLocal<string?> CurrentSubscriber = new();
 
     public static IServiceCollection AddDemoTrace(this IServiceCollection services)
     {
@@ -74,12 +78,14 @@ public static partial class DemoTrace
                     : $"The digest calls {request.RequestUri.Host}";
                 lock (entries)
                 {
+                    var subscriber = CurrentSubscriber.Value;
                     entries.Add(new Entry(title, request.Method.Method, request.RequestUri.ToString(),
-                        request.Headers.Authorization?.ToString(), Mask(requestBody), (int)response.StatusCode, responseBody));
+                        request.Headers.Authorization?.ToString(), Mask(requestBody), (int)response.StatusCode, responseBody, subscriber));
                     if (callsTheApi && response.Headers.TryGetValues(Header, out var values))
                     {
-                        entries.AddRange(JsonSerializer.Deserialize<List<Entry>>(
-                            Encoding.UTF8.GetString(Convert.FromBase64String(values.First())), JsonSerializerOptions.Web) ?? []);
+                        entries.AddRange((JsonSerializer.Deserialize<List<Entry>>(
+                            Encoding.UTF8.GetString(Convert.FromBase64String(values.First())), JsonSerializerOptions.Web) ?? [])
+                            .Select(entry => entry with { Subscriber = subscriber }));
                     }
                 }
             }

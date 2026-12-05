@@ -59,6 +59,14 @@ export function RunColumns({ run }: { run: DigestRun }) {
   const columns: { user: string; entries: TraceEntry[] }[] = [];
   let pending: TraceEntry[] = [];
   for (const entry of run.inside) {
+    // Tagged by the digest with whose day it was getting. Older runs aren't: worked out from the calls instead.
+    const tagged = entry.requestHeaders.Subscriber;
+    if (tagged) {
+      const column = columns.find((existing) => existing.user === tagged);
+      if (column) column.entries.push(entry);
+      else columns.push({ user: tagged, entries: [entry] });
+      continue;
+    }
     const user = /\/users\/([^/?]+)/.exec(new URL(entry.url, "https://x").pathname)?.[1];
     if (entry.title.startsWith("The digest calls") && user) {
       columns.push({ user: decodeURIComponent(user), entries: [...pending, entry] });

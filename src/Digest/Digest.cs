@@ -20,6 +20,8 @@ public static class Digest
         string? reason = null;
         foreach (var subscriber in subscribers)
         {
+            // Demo plumbing: tags the requests below with whose day they're for.
+            DemoTrace.CurrentSubscriber.Value = subscriber.UserPrincipalName;
             DigestMail.CalendarDay? day;
             try
             {

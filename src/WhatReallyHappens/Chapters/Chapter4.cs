@@ -28,7 +28,7 @@ public static class Chapter4
     }
 
     private record DigestTraceEntry(string Title, string Method, string Url, string? Authorization, string? RequestBody,
-        int Status, string? ResponseBody);
+        int Status, string? ResponseBody, string? Subscriber);
 
     private static void RecordWhatTheDigestDid(HttpResponseMessage response, HttpTrace trace)
     {
@@ -43,6 +43,11 @@ public static class Chapter4
             var headers = entry.Authorization is null
                 ? new Dictionary<string, string>()
                 : new Dictionary<string, string> { ["Authorization"] = entry.Authorization };
+            // Whose day it was for: chapter 8 groups the requests by it. Not a real header, never shown.
+            if (entry.Subscriber is not null)
+            {
+                headers["Subscriber"] = entry.Subscriber;
+            }
             trace.Add(TraceKinds.InsideDigest, entry.Title, entry.Method, entry.Url, headers, entry.RequestBody,
                 entry.Status, responseBody: entry.ResponseBody);
         }
