@@ -11,6 +11,9 @@ namespace Zkd.Demo.Azure.Auth.Web.Pages;
 public class DigestModel(IConfiguration configuration) : PageModel
 {
     public string ConsentUrl { get; private set; } = "";
+
+    // Easier to read on screen: the path, then each query parameter on its own line, pushed in.
+    public string ConsentUrlLines => ConsentUrl.Replace("?", "\n   ?").Replace("&", "\n   &");
     public string? Tenant { get; private set; }
     public bool TurnedOn { get; private set; }
     public string? Error { get; private set; }
