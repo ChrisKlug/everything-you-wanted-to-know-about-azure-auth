@@ -10,11 +10,21 @@ import { Arrow, Cross, Service } from "./ManagedIdentityDiagram";
 //   3. What works on the laptop: the token service hands over the Google id_token itself, and the digest's
 //      registration trusts Google directly. The token service doesn't call Entra.
 
-const digest = { x: 130, y: 420 };
-const tokenService = { x: 770, y: 420 };
-const entra = { x: 450, y: 140 };
-const left = -300;
-const width = 1430;
+const digest = { x: -40, y: 500 };
+const tokenService = { x: 940, y: 500 };
+const entra = { x: 450, y: 100 };
+const left = -170;
+const width = 1240;
+
+// A label on an arrow: level, centred on its middle, sitting on the line (the page-coloured outline cuts it).
+function OnArrow({ from, to, className, children }: {
+  from: [number, number]; to: [number, number]; className: string; children: React.ReactNode;
+}) {
+  return (
+    <text className={className} style={{ fontSize: "24px" }} x={(from[0] + to[0]) / 2} y={(from[1] + to[1]) / 2 + 8}
+      textAnchor="middle">{children}</text>
+  );
+}
 
 type Stage = 1 | 2 | 3;
 
@@ -24,11 +34,14 @@ export function ChainDiagram() {
   const label = stage === 1 ? "The digest's credential" : stage === 2 ? "What works" : "Start over";
   // The digest's arrow to Entra, and its middle (for the cross).
   const digestToEntra = { from: [digest.x + 60, digest.y - 47] as [number, number], to: [entra.x - 60, entra.y + 52] as [number, number] };
-  const crossAt = { x: (digestToEntra.from[0] + digestToEntra.to[0]) / 2, y: (digestToEntra.from[1] + digestToEntra.to[1]) / 2 };
+  const tokenServiceToEntra = { from: [tokenService.x - 60, tokenService.y - 47] as [number, number], to: [entra.x + 60, entra.y + 52] as [number, number] };
+  // A quarter of the way up from the digest: clear of the label in the middle.
+  const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.27,
+    y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.27 };
 
   return (
     <>
-      <svg className="service-diagram wide" viewBox={`${left} 60 ${width} 450`} style={wideDiagram(width)} role="img"
+      <svg className="service-diagram wide" viewBox={`${left} 40 ${width} 520`} style={wideDiagram(width)} role="img"
         aria-label={stage === 1 ? "The digest asks the token service for the managed identity's access token; the token service gets it from Entra with the Google id_token"
           : stage === 2 ? "The digest sends the managed identity's access token to Entra as its own client_assertion. Not allowed"
           : "The token service hands over the Google id_token, and the digest sends that to Entra as its client_assertion"}>
@@ -47,21 +60,22 @@ export function ChainDiagram() {
         {/* The digest asks the token service for the managed identity's token. What comes back: an access token, then
             (step 3) the Google id_token itself. */}
         <Arrow kind={stage === 1 ? "hot" : "done"} from={[digest.x + 122, digest.y]} to={[tokenService.x - 122, tokenService.y]} both />
-        <text key={stage === 3 ? "id" : "access"} className="arrow-label appear step-1" x={(digest.x + tokenService.x) / 2} y={digest.y - 16}
+        <text key={stage === 3 ? "id" : "access"} className="arrow-label appear step-1" style={{ fontSize: "24px" }} x={(digest.x + tokenService.x) / 2} y={digest.y - 16}
           textAnchor="middle">{stage === 3 ? "id_token" : "access_token"}</text>
 
         {/* The token service to Entra, with the Google id_token. Not needed in step 3. */}
-        <Arrow kind={stage === 3 ? "dim" : stage === 1 ? "hot" : "done"} from={[tokenService.x - 60, tokenService.y - 47]}
-          to={[entra.x + 60, entra.y + 52]} both />
+        <Arrow kind={stage === 3 ? "dim" : stage === 1 ? "hot" : "done"} from={tokenServiceToEntra.from} to={tokenServiceToEntra.to} both />
         <g style={stage === 3 ? { opacity: 0.35 } : undefined}>
-          <text className="arrow-label note" x={662} y={282} textAnchor="start">client_assertion: id_token</text>
+          <OnArrow className="arrow-label note" from={tokenServiceToEntra.to} to={tokenServiceToEntra.from}>client_assertion: id_token</OnArrow>
         </g>
 
         {/* Step 2 on: the digest to Entra, as its own registration, with a client_assertion. */}
         {stage !== 1 && (
           <g className="mi-in">
             <Arrow kind={stage === 2 ? "hot" : "done"} from={digestToEntra.from} to={digestToEntra.to} both />
-            <text key={stage} className="arrow-label appear step-1" x={238} y={282} textAnchor="end">client_assertion: {stage === 2 ? "access_token" : "id_token"}</text>
+            <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to}>
+              client_assertion: {stage === 2 ? "access_token" : "id_token"}
+            </OnArrow>
           </g>
         )}
         {stage === 2 && <Cross x={crossAt.x} y={crossAt.y} />}
