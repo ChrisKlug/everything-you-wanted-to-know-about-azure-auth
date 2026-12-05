@@ -124,8 +124,8 @@ export function CrossTenantDigestDiagram() {
           <g className="mi-in">
             {/* The digest signs in as the app registration, with the MI's token as its credential. */}
             <Arrow kind="done" from={[fedCred.from.x, fedCred.from.y]} to={[fedCred.to.x, fedCred.to.y]} />
-            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={fedCred.from.x + (fedCred.to.x - fedCred.from.x) * 0.62}
-              y={fedCred.from.y + (fedCred.to.y - fedCred.from.y) * 0.62 + 7} textAnchor="middle">federated credential</text>
+            <text className="arrow-label appear step-1" style={{ fontSize: "20px" }} x={fedCred.from.x + (fedCred.to.x - fedCred.from.x) * 0.55}
+              y={fedCred.from.y + (fedCred.to.y - fedCred.from.y) * 0.55 + 7} textAnchor="middle">federated credential</text>
           </g>
         )}
 
