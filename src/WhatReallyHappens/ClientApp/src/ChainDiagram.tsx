@@ -82,7 +82,7 @@ export function ChainDiagram() {
           <g className="mi-in">
             <Arrow kind={stage === 2 ? "hot" : "done"} from={digestToEntra.from} to={digestToEntra.to} both />
             <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to}
-              note={stage === 3 ? "(Google ID)" : undefined}>
+              note={stage === 3 ? "(Google ID)" : "(fed.cred.)"}>
               client_assertion: {stage === 2 ? "access_token" : "id_token"}
             </OnArrow>
           </g>
