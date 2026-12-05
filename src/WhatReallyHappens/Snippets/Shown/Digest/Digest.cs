@@ -87,3 +87,47 @@ var credential = new **ManagedIdentityCredential**(
 
 var apiToken = await credential.GetTokenAsync(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
 #endregion
+
+#region snippet: Chapter 8: credential, before
+// The managed identity: only ever a token in KickAssDev.
+var credential = new ManagedIdentityCredential(
+    ManagedIdentityId.FromUserAssignedClientId(
+        configuration["Entra:ManagedIdentityClientId"]
+    )
+);
+#endregion
+
+#region snippet: Chapter 8: credential, after
+// The digest's own app registration, multi-tenant. Its credential is the managed identity's token: the
+// registration's federated credential trusts it. No secret anywhere.
+var managedIdentity = new ManagedIdentityCredential(
+    ManagedIdentityId.FromUserAssignedClientId(configuration["Entra:ManagedIdentityClientId"])
+);
+
+var credential = new **ClientAssertionCredential**(
+    configuration["Entra:TenantId"],
+    configuration["Entra:ClientId"], //!
+    async cancellationToken => (await managedIdentity.GetTokenAsync( //!
+        new(["api://AzureADTokenExchange/.default"]), cancellationToken)).Token, //!
+    new() { AdditionallyAllowedTenants = { "*" } } //!
+);
+#endregion
+
+#region snippet: Chapter 8: the day, before
+// Through the Calendar API, which reads Graph as itself: KickAssDev's calendars only.
+var apiToken = await credential.GetTokenAsync(new(["api://kickassdev.se/calendar/.default"]), cancellationToken);
+
+using var request = new HttpRequestMessage(HttpMethod.Get, $"https://<Calendar API>/users/{subscriber}/calendar");
+request.Headers.Authorization = new("Bearer", apiToken.Token);
+#endregion
+
+#region snippet: Chapter 8: the day, after
+// Graph directly, with a token from the subscriber's own tenant, where their admin granted Calendars.Read.
+var graphToken = await credential.GetTokenAsync(
+    new(["https://graph.microsoft.com/.default"], tenantId: subscriber.TenantId), //!
+    cancellationToken);
+
+using var request = new HttpRequestMessage(HttpMethod.Get,
+    $"https://graph.microsoft.com/v1.0/users/{subscriber.Upn}/calendarView?..."); //!
+request.Headers.Authorization = new("Bearer", graphToken.Token);
+#endregion

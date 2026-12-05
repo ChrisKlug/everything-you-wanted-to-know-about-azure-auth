@@ -3,9 +3,10 @@ import { bff, type TraceEntry } from "./bff";
 import { PanelTitle, Section } from "./Section";
 import { UrlPanel } from "./Panels";
 import { CrossTenantDigestDiagram } from "./CrossTenantDigestDiagram";
+import { SnippetView } from "./SnippetViewer";
 import { digestRuns, isTokenServiceRequest, RunColumns, type DigestRun } from "./DigestRun";
 
-type Step = "run" | "problem" | "again";
+type Step = "run" | "problem" | "code" | "again";
 
 // Remembered per chapter, so a reload keeps this chapter's runs apart from earlier chapters'. The reset icon forgets it.
 const sinceKey = "what-really-happens.chapter-8.since";
@@ -47,6 +48,7 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
 
   const steps: Step[] = ["run"];
   if (step !== "run") steps.push("problem");
+  if (step === "code" || step === "again" || runs.length > 1) steps.push("code");
   if (step === "again" || runs.length > 1) steps.push("again");
   const newest = steps[steps.length - 1];
 
@@ -94,7 +96,21 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
       {steps.includes("problem") && (
         <Section title="What we need to solve" newest={newest === "problem"}>
           <CrossTenantDigestDiagram />
-          {newest === "problem" && <button className="big next" onClick={() => setStep("again")}>Next: Running the digest, again</button>}
+          {newest === "problem" && <button className="big next" onClick={() => setStep("code")}>Next: The code</button>}
+        </Section>
+      )}
+
+      {steps.includes("code") && (
+        <Section title="The code" mainLabel="Credential" newest={newest === "code"}
+          snippets={[{ label: "The day", name: "chapter-8-day", panels: [
+            { title: "Before", name: "Chapter 8: the day, before" },
+            { title: "After", name: "Chapter 8: the day, after" },
+          ] }]}>
+          <PanelTitle>Before</PanelTitle>
+          <SnippetView name="Chapter 8: credential, before" />
+          <PanelTitle>After</PanelTitle>
+          <SnippetView name="Chapter 8: credential, after" />
+          {newest === "code" && <button className="big next" onClick={() => setStep("again")}>Next: Running the digest, again</button>}
         </Section>
       )}
 
