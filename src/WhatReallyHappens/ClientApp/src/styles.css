@@ -277,4 +277,4 @@ button.start-over { background: none; border-color: var(--line-dark); color: var
 button.start-over:hover:not(:disabled) { background: none; color: var(--text); opacity: 1; }
 
 /* Diagram steps: a > after the next step's name. Start over has none. */
-.diagram-buttons button.primary::after { content: "›"; margin-left: 0.5em; font-weight: 600; }
+.diagram-buttons button.primary::after { content: ""; display: inline-block; width: 0.5em; height: 0.5em; margin-left: 0.6em; border-top: 0.16em solid currentColor; border-right: 0.16em solid currentColor; transform: rotate(45deg); vertical-align: 0.05em; }
