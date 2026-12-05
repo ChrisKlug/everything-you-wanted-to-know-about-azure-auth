@@ -41,9 +41,9 @@ export function ChainDiagram() {
   // The digest's arrow to Entra, and its middle (for the cross).
   const digestToEntra = { from: [digest.x + 60, digest.y - 47] as [number, number], to: [entra.x - 60, entra.y + 52] as [number, number] };
   const tokenServiceToEntra = { from: [tokenService.x - 60, tokenService.y - 47] as [number, number], to: [entra.x + 60, entra.y + 52] as [number, number] };
-  // Between the label and Entra, its strokes at 45° to the line (like the other chapters' crosses).
-  const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.66,
-    y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.66 };
+  // In the middle, on top of the label, its strokes at 45° to the line (like the other chapters' crosses).
+  const crossAt = { x: digestToEntra.from[0] + (digestToEntra.to[0] - digestToEntra.from[0]) * 0.5,
+    y: digestToEntra.from[1] + (digestToEntra.to[1] - digestToEntra.from[1]) * 0.5 };
   const crossAngle = (Math.atan2(digestToEntra.to[1] - digestToEntra.from[1], digestToEntra.to[0] - digestToEntra.from[0]) * 180) / Math.PI;
 
   return (
@@ -81,7 +81,7 @@ export function ChainDiagram() {
         {stage !== 1 && (
           <g className="mi-in">
             <Arrow kind={stage === 2 ? "hot" : "done"} from={digestToEntra.from} to={digestToEntra.to} both />
-            <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to} at={0.4}
+            <OnArrow key={stage} className="arrow-label appear step-1" from={digestToEntra.from} to={digestToEntra.to}
               note={stage === 3 ? "(Google ID)" : undefined}>
               client_assertion: {stage === 2 ? "access_token" : "id_token"}
             </OnArrow>
