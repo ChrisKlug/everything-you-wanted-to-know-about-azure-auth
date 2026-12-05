@@ -52,9 +52,10 @@ export function RunResult({ run }: { run: DigestRun }) {
 
 // The same run, one column per subscriber (chapter 8): each column has the digest's call for that person and what
 // happened behind it. Requests before the first call (the digest's own token) stay above the columns, for everyone.
-export function RunColumns({ run }: { run: DigestRun }) {
+export function RunColumns({ run, openFirst = false }: { run: DigestRun; openFirst?: boolean }) {
   // One column open at a time. Open, it takes the room; the others shrink to their title.
-  const [open, setOpen] = useState<string | null>(null);
+  // openFirst: the first column (Damon's) starts open, until someone clicks.
+  const [chosen, setOpen] = useState<string | null | undefined>(undefined);
   const common: TraceEntry[] = [];
   const columns: { user: string; entries: TraceEntry[] }[] = [];
   let pending: TraceEntry[] = [];
@@ -81,11 +82,14 @@ export function RunColumns({ run }: { run: DigestRun }) {
     }
   }
 
+  const sorted = [...columns].sort((a, b) => columnOrder(a.user) - columnOrder(b.user));
+  const open = chosen !== undefined ? chosen : openFirst ? sorted[0]?.user ?? null : null;
+
   return (
     <ScrollHere>
       {common.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
       <div className={open ? "run-columns one-open" : "run-columns"}>
-        {[...columns].sort((a, b) => columnOrder(a.user) - columnOrder(b.user)).map((column) => {
+        {sorted.map((column) => {
           const failed = column.entries.some((entry) => (entry.status ?? 0) >= 400);
           const isOpen = open === column.user;
           return (
