@@ -10,6 +10,7 @@ type Step = "problem" | "try" | "laptop";
 
 const identityTitle = "The digest asks the token service for the managed identity's token";
 const laptopTitle = "The digest asks the token service for a token to use as a credential, on the laptop";
+const laptopAssertionTitle = "The digest asks Entra for a Graph token, with the Google ID token";
 const assertionTitle = "The digest asks Entra for a Graph token, with the managed identity's token as its client_assertion";
 
 // Chapter 9: federated credentials don't chain. The diagram, then the two calls by hand: the managed identity's real
@@ -22,9 +23,13 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
   const [problem, setProblem] = useState<string | null>(null);
   const [identityUrl, setIdentityUrl] = useState<string | null>(null);
   const [preview, setPreview] = useState<PendingRequest | null>(null);
+  const [laptopPreview, setLaptopPreview] = useState<PendingRequest | null>(null);
 
   const load = () => bff.trace(0).then(setEntries).catch(() => setEntries([]));
-  const loadPreview = () => bff.assertionPreview().then(setPreview).catch(() => setPreview(null));
+  const loadPreview = () => Promise.all([
+    bff.assertionPreview().then(setPreview).catch(() => setPreview(null)),
+    bff.laptopAssertionPreview().then(setLaptopPreview).catch(() => setLaptopPreview(null)),
+  ]);
   useEffect(() => {
     load();
     loadPreview();
@@ -40,6 +45,8 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
   const assertion = assertions[assertions.length - 1];
   const laptops = all.filter((entry) => entry.title === laptopTitle);
   const laptop = laptops[laptops.length - 1];
+  const laptopAssertions = all.filter((entry) => entry.title === laptopAssertionTitle && (!laptop || entry.id > laptop.id));
+  const laptopAssertion = laptopAssertions[laptopAssertions.length - 1];
 
   useEffect(() => {
     if (assertion) onDone();
@@ -116,6 +123,19 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
           </button>
           {problem && newest === "laptop" && <div className="alert">{problem}</div>}
           {laptop && <Answer key={laptop.id} entry={laptop} startOpen />}
+
+          {/* Then that Google ID token as the digest registration's client_assertion: it has a federated credential for Google. */}
+          {laptop && laptopPreview && (
+            <>
+              <PanelTitle>{laptopAssertionTitle}</PanelTitle>
+              <UrlPanel method="POST" url={laptopPreview.url} />
+              <FormPanel body={laptopPreview.body} important={["client_id", "client_assertion", "scope"]} />
+              <button className="primary big" onClick={() => run(bff.sendLaptopAssertion)} disabled={busy}>
+                {laptopAssertion ? "Send it again" : "Send it"}
+              </button>
+              {laptopAssertion && <Answer key={laptopAssertion.id} entry={laptopAssertion} />}
+            </>
+          )}
         </Section>
       )}
     </div>

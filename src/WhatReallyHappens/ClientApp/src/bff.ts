@@ -88,6 +88,8 @@ export const bff = {
   assertionPreview: () => getOrNull<PendingRequest>("/bff/ch9/assertion-preview"),
   sendAssertion: () => post<{ status: number }>("/bff/ch9/assertion"),
   laptopToken: () => post<{ status: number }>("/bff/ch9/laptop-token"),
+  laptopAssertionPreview: () => getOrNull<PendingRequest>("/bff/ch9/laptop-assertion-preview"),
+  sendLaptopAssertion: () => post<{ status: number }>("/bff/ch9/laptop-assertion"),
   snippetNames: () => get<string[]>("/bff/snippets"),
   snippet: (name: string) => get<Snippet>(`/bff/snippets/${encodeURIComponent(name)}`),
   // A full page navigation: the browser itself goes to Entra.

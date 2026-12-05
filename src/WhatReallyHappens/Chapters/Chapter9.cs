@@ -16,10 +16,13 @@ public static class Chapter9
     private const string DemoTraceHeader = "X-Demo-Trace";
     public const string ManagedIdentityTitle = "The digest asks the token service for the managed identity's token";
     public const string LaptopTitle = "The digest asks the token service for a token to use as a credential, on the laptop";
+    public const string LaptopAssertionTitle = "The digest asks Entra for a Graph token, with the Google ID token";
     public const string AssertionTitle = "The digest asks Entra for a Graph token, with the managed identity's token as its client_assertion";
 
     // The managed identity's token from step 1, for step 2. One presenter, one screen.
     private static string? s_managedIdentityToken;
+    // The Google ID token from "On the laptop", for its Graph token request.
+    private static string? s_laptopToken;
 
     public static void MapChapter9(this RouteGroupBuilder bff, RouteGroupBuilder changes)
     {
@@ -57,6 +60,29 @@ public static class Chapter9
             var body = await response.Content.ReadAsStringAsync();
             trace.Add(TraceKinds.Chain, LaptopTitle, "GET", url,
                 new Dictionary<string, string> { ["X-IDENTITY-HEADER"] = "…(hidden)" }, status: (int)response.StatusCode, responseBody: body);
+            s_laptopToken = response.IsSuccessStatusCode
+                ? JsonDocument.Parse(body).RootElement.GetProperty("access_token").GetString()
+                : null;
+            return Results.Ok(new { Status = (int)response.StatusCode });
+        });
+
+        // On the laptop, then: the Google ID token as the digest registration's client_assertion. It trusts Google.
+        bff.MapGet("/ch9/laptop-assertion-preview", (IConfiguration configuration) =>
+            s_laptopToken is null
+                ? Results.NoContent()
+                : Results.Ok(new { Url = TokenEndpoint(configuration), Body = FormBody(AssertionRequest(configuration, s_laptopToken)) }));
+
+        changes.MapPost("/ch9/laptop-assertion", async (IConfiguration configuration, IHttpClientFactory httpClientFactory, HttpTrace trace) =>
+        {
+            if (s_laptopToken is null)
+            {
+                return Results.BadRequest("No Google ID token yet. Ask the token service first.");
+            }
+            var form = AssertionRequest(configuration, s_laptopToken);
+            using var response = await httpClientFactory.CreateClient().PostAsync(TokenEndpoint(configuration), new FormUrlEncodedContent(form));
+            var body = await response.Content.ReadAsStringAsync();
+            trace.Add(TraceKinds.Chain, LaptopAssertionTitle, "POST", TokenEndpoint(configuration), requestBody: FormBody(form),
+                status: (int)response.StatusCode, responseBody: body);
             return Results.Ok(new { Status = (int)response.StatusCode });
         });
 
