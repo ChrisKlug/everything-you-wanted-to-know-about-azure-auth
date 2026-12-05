@@ -97,8 +97,8 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
         )}
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={answered ? "big dark" : "primary big"} onClick={toggle}>
-          {answered ? "What we got" : "What we need"}
+        <button className={answered ? "big start-over" : "primary big"} onClick={toggle}>
+          {answered ? "Start over" : "What we need"}
         </button>
       </div>
     </>

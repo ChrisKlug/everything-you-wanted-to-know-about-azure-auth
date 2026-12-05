@@ -22,7 +22,7 @@ export const left = -305;
 export function ManagedIdentityDiagram() {
   const [stage, setStage] = useState<Stage>(1);
   const next = () => setStage(stage === 3 ? 1 : ((stage + 1) as Stage));
-  const label = stage === 1 ? "What we want" : stage === 2 ? "Managed identity" : "What we have";
+  const label = stage === 1 ? "What we want" : stage === 2 ? "Managed identity" : "Start over";
 
   return (
     <>
@@ -96,7 +96,7 @@ export function ManagedIdentityDiagram() {
         {stage === 2 && <Cross x={digest.x + 94} y={digest.y - 28} size={12} />}
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={stage === 3 ? "big dark" : "primary big"} onClick={next}>{label}</button>
+        <button className={stage === 3 ? "big start-over" : "primary big"} onClick={next}>{label}</button>
       </div>
     </>
   );

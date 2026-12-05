@@ -102,8 +102,8 @@ export function CrossTenantDiagram() {
         )}
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={state === "shown" ? "big dark" : "primary big"} onClick={toggle}>
-          {state === "shown" ? "What we got" : "What we need"}
+        <button className={state === "shown" ? "big start-over" : "primary big"} onClick={toggle}>
+          {state === "shown" ? "Start over" : "What we need"}
         </button>
       </div>
     </>

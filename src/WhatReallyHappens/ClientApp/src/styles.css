@@ -271,3 +271,7 @@ button.link:hover:not(:disabled) { background: none; color: var(--text); }
 .run-columns.one-open .run-column.open { flex: 1 1 0; }
 .run-column-title { display: flex; align-items: center; gap: 0.4rem; font-size: 1.2rem; font-weight: 700; margin-bottom: 0.4rem; background: none; border: none; padding: 0; color: var(--text); cursor: pointer; font-family: inherit; white-space: nowrap; }
 .run-column-title:hover:not(:disabled) { background: none; color: var(--text); }
+
+/* A diagram's last step: its button only starts it over, so it stays out of the way. */
+button.start-over { background: none; border-color: var(--line-dark); color: var(--text-muted); opacity: 0.6; }
+button.start-over:hover:not(:disabled) { background: none; color: var(--text); opacity: 1; }

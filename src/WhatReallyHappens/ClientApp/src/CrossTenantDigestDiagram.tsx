@@ -29,7 +29,7 @@ const people = { x: -175, y: 498 };
 const left = -340;
 const top = -45;
 
-const labels: Record<Stage, string> = { 1: "Graph directly", 2: "App registration", 3: "What we have" };
+const labels: Record<Stage, string> = { 1: "Graph directly", 2: "App registration", 3: "Start over" };
 
 export function CrossTenantDigestDiagram() {
   const [stage, setStage] = useState<Stage>(1);
@@ -162,7 +162,7 @@ export function CrossTenantDigestDiagram() {
         <Person x={people.x + 70} y={people.y} name="Dennis" />
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={stage === 3 ? "big dark" : "primary big"} onClick={next}>{labels[stage]}</button>
+        <button className={stage === 3 ? "big start-over" : "primary big"} onClick={next}>{labels[stage]}</button>
       </div>
     </>
   );

@@ -80,8 +80,8 @@ export function PlatformDiagram() {
             : <g key="token-service" className="token-service mi-in"><Service x={identity.x} y={identity.y} lines={["Token", "Service"]} lit /></g>}
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={stage === 4 ? "big dark" : "primary big"} onClick={() => setStage(stage === 4 ? 1 : ((stage + 1) as 2 | 3 | 4))}>
-          {stage === 1 ? "How it works" : stage === 2 ? "Locally" : stage === 3 ? "Federated credential" : "What we have"}
+        <button className={stage === 4 ? "big start-over" : "primary big"} onClick={() => setStage(stage === 4 ? 1 : ((stage + 1) as 2 | 3 | 4))}>
+          {stage === 1 ? "How it works" : stage === 2 ? "Locally" : stage === 3 ? "Federated credential" : "Start over"}
         </button>
       </div>
     </>
