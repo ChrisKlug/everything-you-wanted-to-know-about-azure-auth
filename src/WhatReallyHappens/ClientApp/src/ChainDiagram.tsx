@@ -69,6 +69,9 @@ export function ChainDiagram() {
         <Arrow kind={stage === 1 ? "hot" : "done"} from={[digest.x + 122, digest.y]} to={[tokenService.x - 122, tokenService.y]} both />
         <text key={stage === 3 ? "id" : "access"} className="arrow-label appear step-1" style={{ fontSize: "24px" }} x={(digest.x + tokenService.x) / 2} y={digest.y - 16}
           textAnchor="middle">{stage === 3 ? "id_token" : "access_token"}</text>
+        {/* Under the line: where that token came from. */}
+        <text key={stage === 3 ? "id-note" : "access-note"} className="arrow-label appear step-1" style={{ fontSize: "20px" }}
+          x={(digest.x + tokenService.x) / 2} y={digest.y + 30} textAnchor="middle">{stage === 3 ? "(Google ID)" : "(fed.cred.)"}</text>
 
         {/* The token service to Entra, with the Google id_token. Not needed in step 3. */}
         <Arrow kind={stage === 3 ? "dim" : stage === 1 ? "hot" : "done"} from={tokenServiceToEntra.from} to={tokenServiceToEntra.to} both />
