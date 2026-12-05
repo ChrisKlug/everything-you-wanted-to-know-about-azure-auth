@@ -82,7 +82,7 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
       <UrlPanel method="POST" url="https://<Digest>/send" />
       <button className="primary big" onClick={runDigest} disabled={busy}>{again ? "Run it again" : "Run the digest"}</button>
       {problem && <div className="alert">{problem}</div>}
-      {run && <RunColumns key={run.end.id} run={run} openFirst={again ? "john" : "damon"} />}
+      {run && <RunColumns key={run.end.id} run={run} openFirst={!again ? "damon" : run.end.status === 200 ? undefined : "john"} />}
     </>
   );
 
