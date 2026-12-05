@@ -121,7 +121,8 @@ function Answer({ entry }: { entry: TraceEntry }) {
     // Not JSON: nothing issued.
   }
   return (
-    <>
+    <div className="chain-answer">
+      <PanelTitle>The response</PanelTitle>
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={10} important={["access_token", "error", "error_description"]} />}
       {issued && (
@@ -129,6 +130,6 @@ function Answer({ entry }: { entry: TraceEntry }) {
           <Tokens tokens={[{ name: "access_token", raw: issued }]} decoded untitled />
         </Fold>
       )}
-    </>
+    </div>
   );
 }
