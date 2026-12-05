@@ -54,6 +54,7 @@ export function RunResult({ run }: { run: DigestRun }) {
 // happened behind it. Requests before the first call (the digest's own token) stay above the columns, for everyone.
 export function RunColumns({ run, openFirst }: { run: DigestRun; openFirst?: string }) {
   // One column open at a time. Open, it takes the room; the others shrink to their title.
+  // Locally the assertion is the Google login (chapter 6), which would only confuse here: not decoded.
   // openFirst: the column whose user starts with this ("damon") starts open, until someone clicks.
   const [chosen, setOpen] = useState<string | null | undefined>(undefined);
   const common: TraceEntry[] = [];
@@ -88,7 +89,7 @@ export function RunColumns({ run, openFirst }: { run: DigestRun; openFirst?: str
 
   return (
     <ScrollHere>
-      {common.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
+      {common.map((entry) => <DigestRequest key={entry.id} entry={entry} folded hideAssertion />)}
       <div className={open ? "run-columns one-open" : "run-columns"}>
         {sorted.map((column) => {
           const failed = column.entries.some((entry) => (entry.status ?? 0) >= 400);
@@ -99,7 +100,7 @@ export function RunColumns({ run, openFirst }: { run: DigestRun; openFirst?: str
                 {column.user.split("@")[0].split(".").map((part) => part.replace(/^\w/, (letter) => letter.toUpperCase())).join(" ")}
                 <span className={failed ? "fold-status bad" : "fold-status ok"}>{failed ? "fails" : "works"}</span>
               </button>
-              {isOpen && column.entries.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
+              {isOpen && column.entries.map((entry) => <DigestRequest key={entry.id} entry={entry} folded hideAssertion />)}
             </div>
           );
         })}
