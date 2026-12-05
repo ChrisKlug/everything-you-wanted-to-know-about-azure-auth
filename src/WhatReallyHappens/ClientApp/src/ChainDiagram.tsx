@@ -19,16 +19,17 @@ const left = -260;
 const width = 1420;
 
 // A label on an arrow: level, centred on a point along it, sitting on the line (the page-coloured outline cuts it).
-// note: a smaller line under it, such as "(Google ID)". at: how far along the arrow, from its start.
+// note: a second line under it, such as "Google Id Token". at: how far along the arrow, from its start.
 function OnArrow({ from, to, className, note, at = 0.5, children }: {
-  from: [number, number]; to: [number, number]; className: string; note?: string; at?: number; children: React.ReactNode;
+  from: [number, number]; to: [number, number]; className: string; note?: React.ReactNode; at?: number; children: React.ReactNode;
 }) {
   const x = from[0] + (to[0] - from[0]) * at;
-  const y = from[1] + (to[1] - from[1]) * at + 8;
+  // Two lines: centred on the point together.
+  const y = from[1] + (to[1] - from[1]) * at + 8 - (note ? 15 : 0);
   return (
     <>
       <text className={className} style={{ fontSize: "24px" }} x={x} y={y} textAnchor="middle">{children}</text>
-      {note && <text className={className} style={{ fontSize: "20px" }} x={x} y={y + 28} textAnchor="middle">{note}</text>}
+      {note && <text className={className} style={{ fontSize: "24px" }} x={x} y={y + 30} textAnchor="middle">{note}</text>}
     </>
   );
 }
@@ -78,7 +79,7 @@ export function ChainDiagram() {
         {/* The token service signs in as the managed identity, with the Google id_token. */}
         <Arrow kind="done" from={tokenServiceToIdentity.from} to={tokenServiceToIdentity.to} both />
         <OnArrow className="arrow-label note" from={tokenServiceToIdentity.from} to={tokenServiceToIdentity.to}
-          note="(Google ID)">client_assertion: id_token</OnArrow>
+          note="Google Id Token">client_assertion</OnArrow>
 
         {/* Step 1: with the token, the digest talks to Entra. Step 2: not that way any more. */}
         <Arrow kind={stage === 1 ? "hot" : "dim"} from={digestToEntra.from} to={digestToEntra.to} />
@@ -92,8 +93,9 @@ export function ChainDiagram() {
         {stage === 2 && (
           <g className="mi-in">
             <Arrow kind="hot" from={digestToRegistration.from} to={digestToRegistration.to} both />
-            <OnArrow className="arrow-label appear step-1" from={digestToRegistration.from} to={digestToRegistration.to}>
-              client_assertion: access_token{star}
+            <OnArrow className="arrow-label appear step-1" from={digestToRegistration.from} to={digestToRegistration.to}
+              note={<>access_token{star}</>}>
+              client_assertion
             </OnArrow>
           </g>
         )}
