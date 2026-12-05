@@ -53,6 +53,8 @@ export function RunResult({ run }: { run: DigestRun }) {
 // The same run, one column per subscriber (chapter 8): each column has the digest's call for that person and what
 // happened behind it. Requests before the first call (the digest's own token) stay above the columns, for everyone.
 export function RunColumns({ run }: { run: DigestRun }) {
+  // One column open at a time. Open, it takes the room; the others shrink to their title.
+  const [open, setOpen] = useState<string | null>(null);
   const common: TraceEntry[] = [];
   const columns: { user: string; entries: TraceEntry[] }[] = [];
   let pending: TraceEntry[] = [];
@@ -74,16 +76,17 @@ export function RunColumns({ run }: { run: DigestRun }) {
   return (
     <ScrollHere>
       {common.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
-      <div className="run-columns">
+      <div className={open ? "run-columns one-open" : "run-columns"}>
         {columns.map((column) => {
           const failed = column.entries.some((entry) => (entry.status ?? 0) >= 400);
+          const isOpen = open === column.user;
           return (
-            <div key={column.user} className="run-column">
-              <div className="run-column-title">
+            <div key={column.user} className={isOpen ? "run-column open" : "run-column"}>
+              <button className="run-column-title" onClick={() => setOpen(isOpen ? null : column.user)} aria-expanded={isOpen}>
                 {column.user.split("@")[0].split(".").map((part) => part.replace(/^\w/, (letter) => letter.toUpperCase())).join(" ")}
                 <span className={failed ? "fold-status bad" : "fold-status ok"}>{failed ? "fails" : "works"}</span>
-              </div>
-              {column.entries.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
+              </button>
+              {isOpen && column.entries.map((entry) => <DigestRequest key={entry.id} entry={entry} folded />)}
             </div>
           );
         })}
