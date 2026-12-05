@@ -280,7 +280,7 @@ button.start-over:hover:not(:disabled) { background: none; color: var(--text); o
 .diagram-buttons button.primary::after { content: ""; display: inline-block; width: 0.42em; height: 0.42em; margin-left: 0.55em; margin-right: -0.3em; border-top: 0.17em solid currentColor; border-right: 0.17em solid currentColor; transform: rotate(45deg); vertical-align: 0.05em; }
 
 /* A diagram's legend, at the bottom right, level with the section's Next button. */
-.legend-row { display: flex; align-items: center; }
+.legend-row { display: flex; align-items: flex-end; }
 .legend-row .diagram-legend { margin-left: auto; font-family: var(--mono); font-size: 0.85rem; color: var(--accent); }
 .legend-row .diagram-legend sup { font-size: 0.75em; }
 .step-section:has(.service-diagram):has(> .legend-row .big.next) { display: flex; flex-direction: column; min-height: calc(100vh - 4rem); margin-bottom: 0; }
