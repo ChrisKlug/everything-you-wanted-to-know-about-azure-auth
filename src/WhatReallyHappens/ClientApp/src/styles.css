@@ -302,3 +302,6 @@ button.start-over:hover:not(:disabled) { background: none; color: var(--text); o
 .token-history li.current { color: inherit; font-weight: 600; }
 .token-history .token-from { min-width: 7rem; }
 .token-history .token-current { color: var(--accent); }
+
+/* Chapter 3: the token sent to Graph, with room before the response's status. */
+.sent-tokens { margin-bottom: 1.5rem; }

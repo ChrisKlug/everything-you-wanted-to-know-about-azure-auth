@@ -264,7 +264,7 @@ function InsideRequest({ entry }: { entry: TraceEntry }) {
       <UrlPanel method={entry.method} url={entry.url}
         extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">{tokenLabel(bearer)}</span></span>} />
       {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "assertion", "requested_token_use", "scope"]} />}
-      {sent.length > 0 && <Tokens tokens={sent} decoded />}
+      {sent.length > 0 && <div className="sent-tokens"><Tokens tokens={sent} decoded /></div>}
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description"]} />}
       {tokens.length > 0 && <Tokens tokens={tokens} decoded />}
