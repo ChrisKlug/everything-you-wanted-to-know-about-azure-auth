@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.Validators;
 using Zkd.Demo.Azure.Auth.Modes;
+using Zkd.Demo.Azure.Auth.Web.Pages;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -37,6 +38,15 @@ builder.Services.AddAuthentication(options =>
             {
                 context.ProtocolMessage.IssuerAddress = context.ProtocolMessage.IssuerAddress
                     .Replace("/organizations/", $"/{builder.Configuration["Entra:TenantId"]}/");
+            }
+            // Not part of the talk: /consent-lab picks the scopes and the prompt itself.
+            if (context.Properties.Items.TryGetValue(ConsentLab.ScopeItem, out var labScope) && labScope is not null)
+            {
+                context.ProtocolMessage.Scope = labScope;
+            }
+            if (context.Properties.Items.TryGetValue(ConsentLab.PromptItem, out var labPrompt) && !string.IsNullOrEmpty(labPrompt))
+            {
+                context.ProtocolMessage.Prompt = labPrompt;
             }
             return Task.CompletedTask;
         };
