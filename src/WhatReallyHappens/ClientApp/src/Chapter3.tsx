@@ -244,10 +244,12 @@ function CallResult({ result }: { result: CalendarCall }) {
 
 function InsideRequest({ entry }: { entry: TraceEntry }) {
   const bearer = entry.requestHeaders.Authorization?.replace(/^Bearer\s+/i, "");
+  // What went with the request, and what came back: each next to its own half.
+  const sent: { name: string; raw: string }[] = [];
   const tokens: { name: string; raw: string }[] = [];
   // The forwarded token is the point of the 401 (its aud is the API). After On-Behalf-Of, the token sent to Graph is the
   // one the API just got, already decoded above it.
-  if (bearer && tokenLabel(bearer) === "access_token for the API") tokens.push({ name: "the token sent to Graph", raw: bearer });
+  if (bearer && tokenLabel(bearer) === "access_token for the API") sent.push({ name: "the token sent to Graph", raw: bearer });
   // The assertion is the caller's token, already seen in chapter 2: only the new one is decoded.
   try {
     const issued = JSON.parse(entry.responseBody ?? "{}").access_token;
@@ -262,6 +264,7 @@ function InsideRequest({ entry }: { entry: TraceEntry }) {
       <UrlPanel method={entry.method} url={entry.url}
         extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">{tokenLabel(bearer)}</span></span>} />
       {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "assertion", "requested_token_use", "scope"]} />}
+      {sent.length > 0 && <Tokens tokens={sent} decoded />}
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description"]} />}
       {tokens.length > 0 && <Tokens tokens={tokens} decoded />}
