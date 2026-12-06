@@ -10,7 +10,7 @@ namespace Zkd.Demo.Azure.Auth.WhatReallyHappens.Chapters;
 // Chapter 2: one token, one audience. Login gets a refresh token, and the refresh token gets a token for our own API.
 public static class Chapter2
 {
-    // The API's scope, as Damon creates it live: App ID URI plus the scope's name.
+    // The API's scope, as Dave creates it live: App ID URI plus the scope's name.
     public static string ApiScope(IConfiguration configuration) => $"{AppIdUri(configuration)}/KickAssCalendar.Read";
 
     public static string AppIdUri(IConfiguration configuration) =>

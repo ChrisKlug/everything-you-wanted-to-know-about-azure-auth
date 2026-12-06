@@ -1,6 +1,6 @@
 using Zkd.Demo.Azure.Auth.Modes;
 
-// The new 60-minute talk: Damon's "What really happens" demo app, and the calendar app John and Dennis use.
+// The new 60-minute talk: Dave's "What really happens" demo app, and the calendar app John and Dennis use.
 // Setup (setup.sh in the talk's OneDrive folder) fills in the parameters, except the web registration, which is created live.
 var builder = DistributedApplication.CreateBuilder(args);
 
@@ -122,7 +122,7 @@ builder.AddDotnetProject("web", "../Web")
         }
     });
 
-// Damon's screen, part one: the React front end, as a Vite dev server, so changes show up without a restart.
+// Dave's screen, part one: the React front end, as a Vite dev server, so changes show up without a restart.
 // Nobody opens it directly: the backend below proxies it, so the browser sees one origin.
 var whatReallyHappensUi = builder.AddViteApp("what-really-happens-ui", "../WhatReallyHappens/ClientApp")
     .WithUrls(context =>
@@ -133,7 +133,7 @@ var whatReallyHappensUi = builder.AddViteApp("what-really-happens-ui", "../WhatR
         }
     });
 
-// Damon's screen, part two: the backend. Signs in with the same web registration as the calendar app.
+// Dave's screen, part two: the backend. Signs in with the same web registration as the calendar app.
 var whatReallyHappens = builder.AddDotnetProject("what-really-happens", "../WhatReallyHappens")
     .WithReference(whatReallyHappensUi)
     .WaitFor(whatReallyHappensUi)

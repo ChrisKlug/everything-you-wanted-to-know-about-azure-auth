@@ -55,7 +55,7 @@ export function RunResult({ run }: { run: DigestRun }) {
 export function RunColumns({ run, openFirst }: { run: DigestRun; openFirst?: string }) {
   // One column open at a time. Open, it takes the room; the others shrink to their title.
   // Locally the assertion is the Google login (chapter 6), which would only confuse here: not decoded.
-  // openFirst: the column whose user starts with this ("damon") starts open, until someone clicks.
+  // openFirst: the column whose user starts with this ("dave") starts open, until someone clicks.
   const [chosen, setOpen] = useState<string | null | undefined>(undefined);
   const common: TraceEntry[] = [];
   const columns: { user: string; entries: TraceEntry[] }[] = [];
@@ -182,8 +182,8 @@ function tokenFor(token: string): string {
   return aud === "00000003-0000-0000-c000-000000000000" || aud === "https://graph.microsoft.com" ? "for Graph" : "for the API";
 }
 
-// The order the talk tells it in: Damon, then John, then Dennis. Anyone else after them.
+// The order the talk tells it in: Dave, then John, then Dennis. Anyone else after them.
 function columnOrder(user: string): number {
-  const position = ["damon", "john", "dennis"].findIndex((name) => user.toLowerCase().startsWith(name));
+  const position = ["dave", "john", "dennis"].findIndex((name) => user.toLowerCase().startsWith(name));
   return position < 0 ? 99 : position;
 }

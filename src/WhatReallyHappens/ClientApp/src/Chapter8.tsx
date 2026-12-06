@@ -19,7 +19,7 @@ function loadSince(): number | null {
   }
 }
 
-// Chapter 8: cross-tenant, the digest. John and Dennis have signed up in the calendar app. Run the digest: Damon's
+// Chapter 8: cross-tenant, the digest. John and Dennis have signed up in the calendar app. Run the digest: Dave's
 // mail works, theirs don't. The diagram. Then (after the portal, the modes and Dennis's consent) run it again.
 export function Chapter8({ onDone }: { onDone: () => void }) {
   const [entries, setEntries] = useState<TraceEntry[] | null>(null);
@@ -82,7 +82,7 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
       <UrlPanel method="POST" url="https://<Digest>/send" />
       <button className="primary big" onClick={runDigest} disabled={busy}>{again ? "Run it again" : "Run the digest"}</button>
       {problem && <div className="alert">{problem}</div>}
-      {run && <RunColumns key={run.end.id} run={run} openFirst={!again ? "damon" : run.end.status === 200 ? undefined : "john"} />}
+      {run && <RunColumns key={run.end.id} run={run} openFirst={!again ? "dave" : run.end.status === 200 ? undefined : "john"} />}
     </>
   );
 

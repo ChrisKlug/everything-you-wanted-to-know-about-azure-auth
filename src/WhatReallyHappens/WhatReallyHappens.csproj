@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
 
-  <!-- "What really happens": Damon's side of the talk, full screen. A BFF: ASP.NET Core signs in and holds the tokens.
+  <!-- "What really happens": Dave's side of the talk, full screen. A BFF: ASP.NET Core signs in and holds the tokens.
        The React front end in ClientApp runs as its own Aspire resource (a Vite dev server, so changes show up
        straight away), and this backend proxies the page to it, so the browser sees one origin. Never deployed. -->
   <PropertyGroup>

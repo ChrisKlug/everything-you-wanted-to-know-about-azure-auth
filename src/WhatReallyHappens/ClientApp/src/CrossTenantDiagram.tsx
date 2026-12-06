@@ -2,7 +2,7 @@ import { useState } from "react";
 import { wideDiagram } from "./Diagram";
 import { Arrow, Service } from "./ManagedIdentityDiagram";
 
-// Chapter 7's diagram: the same picture as chapters 1 to 3, inside Damon's tenant (KickAssDev). John, in another
+// Chapter 7's diagram: the same picture as chapters 1 to 3, inside Dave's tenant (KickAssDev). John, in another
 // tenant (InGenDino), opens the calendar app, and Entra won't sign him in: the blue arrow, with the cross. "What we need" answers:
 // multi-tenant. The how (/organizations, the tid check) comes later, in code.
 
@@ -51,7 +51,7 @@ export function CrossTenantDiagram() {
           style={{ y: `${tenantTop}px`, height: `${560 - tenantTop}px` }} />
         <text className="azure-label grows" x={left + 35} y={213} style={{ transform: `translateY(${tenantTop - 225}px)` }}>InGen Dino</text>
 
-        {/* Chapters 1 to 3, working for Damon: dimmed. */}
+        {/* Chapters 1 to 3, working for Dave: dimmed. */}
         <Arrow kind="dim" from={[500, 455]} to={[500, 125]} />
         {/* After "What we need": the calendar app calls its API for John too. */}
         <Arrow kind={state === "shown" ? "done" : "dim"} from={[420, 455]} to={[292, 342]} />
