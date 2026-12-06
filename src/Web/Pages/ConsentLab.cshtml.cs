@@ -48,11 +48,12 @@ public class ConsentLabModel : PageModel
     }
 
     // Signs out of the app first, so the sign-in really goes to Entra with these scopes.
-    public async Task<IActionResult> OnPostAsync(string[] scopes, string? prompt)
+    // scope: the whole string, in the order it's sent (the first resource is the token's).
+    public async Task<IActionResult> OnPostAsync(string scope, string? prompt)
     {
         await HttpContext.SignOutAsync("Cookies");
         var properties = new AuthenticationProperties { RedirectUri = "/consent-lab" };
-        properties.Items[ConsentLab.ScopeItem] = string.Join(" ", new[] { "openid", "profile" }.Concat(scopes));
+        properties.Items[ConsentLab.ScopeItem] = string.Join(" ", scope.Split(' ', StringSplitOptions.RemoveEmptyEntries));
         properties.Items[ConsentLab.PromptItem] = prompt ?? "";
         return Challenge(properties, "OpenIdConnect");
     }

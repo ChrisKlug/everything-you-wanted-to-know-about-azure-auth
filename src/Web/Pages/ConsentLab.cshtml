@@ -6,17 +6,21 @@
 
 <section class="hero">
     <h1>Consent lab</h1>
-    <p class="lead">Pick the scopes, sign in, and see what the access token says. openid and profile are always there.</p>
+    <p class="lead">Tick the scopes in the order you want them, or edit the string. The first resource in it is the one the access token is for.</p>
 
     <form method="post" class="mb-4">
         @foreach (var (value, label) in ConsentLabModel.Scopes)
         {
             <div class="form-check">
-                <input class="form-check-input" type="checkbox" name="scopes" value="@value" id="@value"
+                <input class="form-check-input lab-scope" type="checkbox" value="@value" id="@value"
                        checked="@(Model.LastScope?.Split(' ').Contains(value) == true)" />
                 <label class="form-check-label mono" for="@value">@label <span class="text-secondary">@value</span></label>
             </div>
         }
+        <div class="mt-3">
+            <label class="form-label" for="scope">scope, as it's sent</label>
+            <input class="form-control mono" name="scope" id="scope" value="@(Model.LastScope ?? "openid profile")" />
+        </div>
         <div class="mt-3">
             <label class="form-label">prompt</label>
             <select class="form-select w-auto" name="prompt">
@@ -42,3 +46,15 @@
         </table>
     }
 </section>
+
+<script>
+    // A tick adds the scope at the end of the string, an untick takes it out: the string keeps the order you clicked in.
+    const field = document.getElementById("scope");
+    for (const box of document.querySelectorAll(".lab-scope")) {
+        box.addEventListener("change", () => {
+            const parts = field.value.split(" ").filter((part) => part && part !== box.value);
+            if (box.checked) parts.push(box.value);
+            field.value = parts.join(" ");
+        });
+    }
+</script>
