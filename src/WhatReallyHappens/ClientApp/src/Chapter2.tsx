@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { bff, type AuthorizePreview, type LoginChoice, type PendingRequest, type TraceEntry, type User } from "./bff";
 import { PanelTitle, Section } from "./Section";
-import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
+import { BodyPanel, FormPanel, Status, UrlPanel, Value } from "./Panels";
 import { Tokens } from "./Tokens";
 import { askedScopes, scopeComment } from "./scopes";
 import { decode } from "./jwt";
@@ -86,6 +86,10 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
   const codeExchange = run.find((entry) => isTokenRequest(entry, "authorization_code"));
   const refreshes = run.filter((entry) => isTokenRequest(entry, "refresh_token"));
   const lastRefresh = refreshes[refreshes.length - 1];
+  // The refresh token from the sign-in, then the one from each exchange.
+  const refreshTokens = [codeExchange, ...refreshes].flatMap((entry, index) =>
+    tokensIn(entry?.responseBody, ["refresh_token"]).map((token) => ({
+      from: index === 0 ? "Sign-in" : `Exchange ${index}`, raw: token.raw })));
   const gotRefreshToken = tokensIn(codeExchange?.responseBody, ["refresh_token"]).length > 0;
   const signedIn = user.isAuthenticated;
 
@@ -254,6 +258,17 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
                   comments={scopeComment(askedScopes(lastRefresh.requestBody), lastRefresh.responseBody)} />
               )}
               <Tokens tokens={tokensIn(lastRefresh.responseBody, ["access_token"])} decoded />
+              {/* Every refresh token so far, newest last: each exchange brings a new one. */}
+              <PanelTitle>The refresh tokens</PanelTitle>
+              <ol className="mono-panel token-history">
+                {refreshTokens.map((token, index) => (
+                  <li key={token.from} className={index === refreshTokens.length - 1 ? "current" : undefined}>
+                    <span className="token-from">{token.from}</span>
+                    <Value text={token.raw} />
+                    {index === refreshTokens.length - 1 && <span className="token-current">current</span>}
+                  </li>
+                ))}
+              </ol>
             </ScrollHere>
           )}
         </Section>

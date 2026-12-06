@@ -295,3 +295,10 @@ button.start-over:hover:not(:disabled) { background: none; color: var(--text); o
 .step-section:has(> .legend-row .big.next) > .diagram-buttons button { pointer-events: auto; }
 .legend-row .big.next { margin-top: 0; }
 .step-section:has(.service-diagram) > .legend-row { padding-top: 1.5rem; }
+
+/* Chapter 2: every refresh token so far, newest last. */
+.token-history { list-style: none; }
+.token-history li { display: flex; gap: 1rem; align-items: baseline; padding: 0.2rem 0; color: var(--text-muted); }
+.token-history li.current { color: inherit; font-weight: 600; }
+.token-history .token-from { min-width: 7rem; }
+.token-history .token-current { color: var(--accent); }
