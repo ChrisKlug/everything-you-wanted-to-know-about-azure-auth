@@ -16,7 +16,6 @@ public class ConsentLabModel : PageModel
         ("https://graph.microsoft.com/User.Read", "Graph User.Read (full form)"),
         ("api://kickassdev.se/calendar/KickAssCalendar.Read", "KickAssCalendar KickAssCalendar.Read"),
         ("api://kickassdev.se/calendar/.default", "KickAssCalendar .default"),
-        ("offline_access", "offline_access"),
     ];
 
     public string? LastScope { get; private set; }
