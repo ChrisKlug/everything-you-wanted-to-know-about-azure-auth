@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { displayLocal, useLocalNames } from "./localNames";
 
-// Long values (tokens, state, nonce, code) are cut short. Click to see all of it, click again to cut it short again.
+// Long values (tokens, state, nonce, code) are cut short: the start and the end, so a new token looks new (an Entra
+// refresh token's first part is the same every time). Click to see all of it, click again to cut it short again.
 const cutAt = 60;
+const keepStart = 32;
+const keepEnd = 24;
 
 export function Value({ text: raw, className, whole }: { text: string; className?: string; whole?: boolean }) {
   const [open, setOpen] = useState(false);
@@ -12,7 +15,7 @@ export function Value({ text: raw, className, whole }: { text: string; className
   return (
     <span className={`${className ?? ""} expandable`} title={open ? "Click to shorten" : "Click to see all of it"}
       onClick={() => setOpen(!open)}>
-      {open ? text : `${text.slice(0, cutAt)}…`}
+      {open ? text : `${text.slice(0, keepStart)}…${text.slice(-keepEnd)}`}
     </span>
   );
 }
