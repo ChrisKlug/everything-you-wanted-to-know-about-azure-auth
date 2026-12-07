@@ -235,10 +235,11 @@ function CallResult({ result }: { result: CalendarCall }) {
   const { call, inside } = result;
   return (
     <ScrollHere>
+      {/* What the API did while answering, then its answer: in the order it happened. */}
+      {inside.map((entry) => <InsideRequest key={entry.id} entry={entry} />)}
       <PanelTitle>The response</PanelTitle>
       <Status code={call.status ?? 0} />
       {call.responseBody && <BodyPanel text={call.responseBody} rows={14} />}
-      {inside.map((entry) => <InsideRequest key={entry.id} entry={entry} />)}
     </ScrollHere>
   );
 }
