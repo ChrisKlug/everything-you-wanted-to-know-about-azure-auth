@@ -31,7 +31,6 @@ function saveChoice(choice: LoginChoice) {
 }
 
 const calendarSnippets = [
-  { label: "Forward", name: "Chapter 3: forwarding the token" },
   { label: "On-Behalf-Of", name: "Chapter 3: On-Behalf-Of" },
   { label: "IdentityModel", name: "Chapter 3: On-Behalf-Of, IdentityModel" },
   { label: "Microsoft.Identity.Web", name: "Chapter 3: On-Behalf-Of, Microsoft.Identity.Web" },
@@ -51,11 +50,23 @@ function calendarCalls(entries: TraceEntry[]): CalendarCall[] {
 
 const isOnBehalfOf = (entry: TraceEntry) => entry.url.endsWith("/oauth2/v2.0/token");
 
-type Step = "problem" | "call" | "signin" | "again";
+type Step = "problem" | "signin" | "call";
 
-// Chapter 3: On-Behalf-Of. The demo app asks the API for the calendar, and the API needs Graph for it: first by
-// forwarding the token it got (401), then On-Behalf-Of (AADSTS65001 until the user has consented to what the API
-// needs), Login with the API's .default, and then it works. Each call shows what the API did.
+// Where this chapter starts in the trace, so chapter 2's sign-ins and calls aren't this chapter's. Kept over the
+// sign-in's full page navigation; the reset icon forgets it.
+const sinceKey = "what-really-happens.chapter-3.since";
+function loadSince(): number | null {
+  try {
+    const value = window.localStorage.getItem(sinceKey);
+    return value === null ? null : Number(value);
+  } catch {
+    return null;
+  }
+}
+
+// Chapter 3: On-Behalf-Of. The diagram explains why the API can't just forward its token. Then Login with Graph's
+// .default (no consent screen: there's a grant on Graph already), the calendar call (the API's On-Behalf-Of gets
+// AADSTS65001), Login again with prompt=consent, and the call works. Each call shows what the API did.
 export function Chapter3({ onDone }: { onDone: () => void }) {
   const [choice, setChoice] = useState<LoginChoice>(loadChoice);
   const [preview, setPreview] = useState<AuthorizePreview | null>(null);
@@ -63,7 +74,7 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
   const [user, setUser] = useState<User>({ isAuthenticated: false });
   const [calendarUrl, setCalendarUrl] = useState("");
   const [busy, setBusy] = useState(false);
-  const [started, setStarted] = useState(false);
+  const [since, setSince] = useState<number | null>(loadSince);
   const [problem, setProblem] = useState<string | null>(null);
 
   const load = () => {
@@ -85,40 +96,38 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
     saveChoice(next);
   };
 
-  const all = entries ?? [];
-  const calls = calendarCalls(all);
-  // This chapter's Login: the first one after the first calendar call. Calls before it go in the first section.
-  const firstCall = calls[0]?.call;
-  // There can be more than one Login: .default before the API lists Calendars.Read (no consent screen, still 65001),
-  // and again after. The first section has the calls before the first Login, the last one the calls after the latest.
-  const logins = firstCall ? all.filter((entry) => entry.kind === "browser" && entry.method === "GET" && entry.id > firstCall.id) : [];
-  const firstLogin = logins[0];
+  const all = since === null ? [] : (entries ?? []).filter((entry) => entry.id > since);
+  const start = () => {
+    const at = Math.max(0, ...(entries ?? []).map((entry) => entry.id));
+    setSince(at);
+    try {
+      window.localStorage.setItem(sinceKey, String(at));
+    } catch {
+      // Not remembered: back from Entra, the chapter starts over at the diagram.
+    }
+  };
+  const logins = all.filter((entry) => entry.kind === "browser" && entry.method === "GET");
   const login = logins[logins.length - 1];
-  const before = calls.filter(({ call }) => !firstLogin || call.id < firstLogin.id);
-  const after = login ? calls.filter(({ call }) => call.id > login.id) : [];
   const callback = login && all.find((entry) => entry.kind === "browser" && entry.method !== "GET" && entry.id > login.id);
-  const consentMissing = (call?: CalendarCall) =>
-    !!call && call.inside.some((entry) => isOnBehalfOf(entry) && (entry.responseBody ?? "").includes("AADSTS65001"));
-  const needsConsent = before.some(consentMissing);
-  // Still 65001 after a Login: the sign-in opens again, under the call, for the next Login.
-  const stillNeedsConsent = consentMissing(after[after.length - 1]);
-  const backSignedIn = !!callback && user.isAuthenticated && !new URLSearchParams(callback.requestBody ?? "").get("error");
+  const entraError = callback ? new URLSearchParams(callback.requestBody ?? "").get("error") : null;
+  const backSignedIn = !!callback && user.isAuthenticated && !entraError;
+  // The calls after the latest sign-in: the newest one is shown.
+  const calls = login ? calendarCalls(all).filter(({ call }) => call.id > login.id) : [];
+  const latest = calls[calls.length - 1];
+  const consentMissing = !!latest && latest.inside.some((entry) => isOnBehalfOf(entry) && (entry.responseBody ?? "").includes("AADSTS65001"));
 
   // Done when the API got a token for Graph On-Behalf-Of the user, and Graph answered.
   const worked = (call?: CalendarCall) =>
     !!call && call.inside.some((entry) => isOnBehalfOf(entry) && entry.status === 200) && call.inside.some((entry) => !isOnBehalfOf(entry) && entry.status === 200);
   useEffect(() => {
-    if (worked(before[before.length - 1]) || worked(after[after.length - 1])) onDone();
+    if (worked(latest)) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [entries]);
 
   const steps: Step[] = ["problem"];
-  if (started || calls.length) steps.push("call");
-  if (needsConsent || login) steps.push("signin");
-  if (backSignedIn) steps.push("again");
-  // The one in focus. After the AADSTS65001 the call stays in focus, so its error is what you see; the sign-in opens
-  // below it without taking the page. Back from Login, the second call.
-  const newest: Step = backSignedIn ? "again" : login ? "signin" : steps.includes("call") ? "call" : "problem";
+  if (since !== null) steps.push("signin");
+  if (backSignedIn) steps.push("call");
+  const newest: Step = steps[steps.length - 1];
 
   const callCalendar = async () => {
     setBusy(true);
@@ -127,23 +136,13 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
       await bff.calendar();
       load();
     } catch {
-      setProblem("No access token for the API yet: do chapter 2 first, or Login with the API's .default below.");
+      setProblem("No access token for the API yet: do chapter 2 first.");
     } finally {
       setBusy(false);
     }
   };
 
   if (entries === null) return null;
-
-  const calendarRequest = (
-    <>
-      <PanelTitle>The request</PanelTitle>
-      <UrlPanel method="GET" url={calendarUrl}
-        extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token for the API</span></span>} />
-      <button className="primary big" onClick={callCalendar} disabled={busy}>Send</button>
-      {problem && <div className="alert">{problem}</div>}
-    </>
-  );
 
   return (
     <div className="chapter">
@@ -154,10 +153,11 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
           arrows={[
             // Done in chapters 1 and 2.
             { kind: "done", from: [580, 455], to: [712, 340] },
-            { kind: "done", from: [500, 455], to: [500, 125] },
+            // The calendar app to Graph: not this chapter's business once the answer is up.
+            { kind: "done", from: [500, 455], to: [500, 125], answered: "dim" },
             { kind: "done", from: [420, 455], to: [292, 342] },
-            // On-Behalf-Of: the API trades its token at Entra.
-            { kind: "dim", from: [292, 275], to: [708, 275] },
+            // On-Behalf-Of: the API trades its token at Entra. Part of the answer: white once it's shown.
+            { kind: "dim", from: [292, 275], to: [708, 275], answered: "done" },
             // This chapter: the API calls Graph, as the user.
             { kind: "hot", from: [250, 244], to: [376, 108] },
           ]}
@@ -169,19 +169,12 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
             { text: "aud: Graph", x: 290, y: 165, anchor: "end", step: 3 },
           ]}
         />
-        {newest === "problem" && <button className="big next" onClick={() => setStarted(true)}>Next: Calling the calendar</button>}
+        {newest === "problem" && <button className="big next" onClick={start}>Next: Signing in with Graph's .default</button>}
       </Section>
-
-      {steps.includes("call") && (
-        <Section title="Calling the calendar" snippets={calendarSnippets} newest={newest === "call"}>
-          {calendarRequest}
-          {before.length > 0 && <CallResult key={before[before.length - 1].call.id} result={before[before.length - 1]} />}
-        </Section>
-      )}
 
       {steps.includes("signin") && (
         <Section title="Signing in with Graph's .default" snippet="Chapter 3: Login with Graph's .default"
-          newest={newest === "signin"} keepOpen={(newest === "call" && needsConsent) || (newest === "again" && stillNeedsConsent)}>
+          newest={newest === "signin"} keepOpen={consentMissing}>
           <div className="options">
             <fieldset className="option-panel">
               <legend className="panel-title">scope</legend>
@@ -206,12 +199,12 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
           <PanelTitle>The request</PanelTitle>
           {preview && <UrlPanel method="GET" url={preview.endpoint} parameters={preview.parameters} important={["scope", "prompt"]} />}
           <button className="primary big" onClick={() => bff.login(choice)}>Login</button>
-          {/* Entra said no (AADSTS650057 while the web doesn't list the API's scope, a cancelled consent...). */}
-          {callback && new URLSearchParams(callback.requestBody ?? "").get("error") && (
+          {/* Entra said no (a cancelled consent...). */}
+          {entraError && callback && (
             <ScrollHere key={callback.id}>
               <PanelTitle>Entra sent you back</PanelTitle>
               <div className="alert">
-                <div className="alert-code">{new URLSearchParams(callback.requestBody ?? "").get("error")}</div>
+                <div className="alert-code">{entraError}</div>
                 <div>{new URLSearchParams(callback.requestBody ?? "").get("error_description")}</div>
               </div>
             </ScrollHere>
@@ -219,10 +212,14 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
         </Section>
       )}
 
-      {steps.includes("again") && (
-        <Section title="Calling the calendar, again" snippets={calendarSnippets} newest={newest === "again"}>
-          {calendarRequest}
-          {after.length > 0 && <CallResult key={after[after.length - 1].call.id} result={after[after.length - 1]} />}
+      {steps.includes("call") && (
+        <Section title="Calling the calendar" snippets={calendarSnippets} newest={newest === "call"}>
+          <PanelTitle>The request</PanelTitle>
+          <UrlPanel method="GET" url={calendarUrl}
+            extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token for the API</span></span>} />
+          <button className="primary big" onClick={callCalendar} disabled={busy}>Send</button>
+          {problem && <div className="alert">{problem}</div>}
+          {latest && <CallResult key={latest.call.id} result={latest} />}
         </Section>
       )}
     </div>

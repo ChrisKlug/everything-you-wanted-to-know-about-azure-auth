@@ -20,7 +20,8 @@ const widenedLeft = -180;
 const boxWidth = 240;
 const boxHeight = 90;
 
-export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number] };
+// answered: what the arrow turns into once "What we need" is shown (chapter 3: the API to Entra turns white).
+export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; answered?: "dim" | "done" | "hot" };
 // step 1 and 2 come one after the other; step 3 comes in as the cross goes (timings in the CSS).
 export type DiagramLabel = { text: string; x: number; y: number; anchor: "start" | "middle" | "end"; step: 1 | 2 | 3 };
 
@@ -66,7 +67,7 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
           </marker>
         </defs>
 
-        {arrows.map((arrow, index) => <Arrow key={index} {...arrow} />)}
+        {arrows.map(({ answered: then, ...arrow }, index) => <Arrow key={index} {...arrow} kind={answered && then ? then : arrow.kind} />)}
 
         {/* Not possible yet: a red cross over the chapter's own arrow. */}
         <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>

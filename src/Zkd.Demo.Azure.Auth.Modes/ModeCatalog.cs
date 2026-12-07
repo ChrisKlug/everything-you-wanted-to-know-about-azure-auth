@@ -56,8 +56,9 @@ public static class ModeCatalog
             [
                 new(Api.GraphToken, "Graph token", "How the API gets a token for Graph, as the signed-in user.",
                 [
-                    new(Api.ForwardToken, "Forward the caller's token"),
+                    // On-Behalf-Of is the default: chapter 3 only explains forwarding, it doesn't show it.
                     new(Api.OnBehalfOf, "On-Behalf-Of"),
+                    new(Api.ForwardToken, "Forward the caller's token"),
                 ]),
             ],
             ["web"] =
