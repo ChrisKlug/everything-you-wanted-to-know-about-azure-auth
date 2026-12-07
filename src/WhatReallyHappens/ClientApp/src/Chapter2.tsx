@@ -275,7 +275,7 @@ export function Chapter2({ onDone }: { onDone: () => void }) {
       )}
 
       {visible.includes("call") && (
-        <Section title="Call the API" snippet="Chapter 2: calling the API" newest={newest === "call"} keepOpen={callWithSwap}>
+        <Section title="Call the API" newest={newest === "call"} keepOpen={callWithSwap}>
           <PanelTitle>The request</PanelTitle>
           <UrlPanel method="GET" url={apiUrl}
             extra={<span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">access_token for the API</span></span>} />
