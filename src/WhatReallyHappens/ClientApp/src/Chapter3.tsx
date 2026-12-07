@@ -271,8 +271,13 @@ function InsideRequest({ entry }: { entry: TraceEntry }) {
       {sent.length > 0 && <div className="sent-tokens"><Tokens tokens={sent} decoded /></div>}
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description"]} />}
-      {tokens.length > 0 && <Tokens tokens={tokens} decoded />}
       </Fold>
+      {/* The token it got: its own fold, next to the request's, like the digest's in chapters 4 to 8. */}
+      {tokens.map((token) => (
+        <Fold key={token.name} title={token.name}>
+          <Tokens tokens={[token]} decoded untitled />
+        </Fold>
+      ))}
     </div>
   );
 }
