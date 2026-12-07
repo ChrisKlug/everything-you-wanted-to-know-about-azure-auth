@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 // The services, the same picture as the PPTX: Graph on top, the API to the left, Entra to the right, the calendar app
 // at the bottom. Each chapter says which arrows are done (white), not yet (dimmed) and its own (Frozen Blue, with a red
@@ -22,7 +22,8 @@ const boxHeight = 90;
 
 // answered: what the arrow turns into once "What we need" is shown (chapter 3: the API to Entra turns white).
 // third: what it turns into in an optional third step (chapter 4: the API's own client credentials).
-export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; answered?: "dim" | "done" | "hot"; third?: "dim" | "done" | "hot"; later?: boolean };
+export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; answered?: "dim" | "done" | "hot"; third?: "dim" | "done" | "hot"; later?: boolean; afterCross?: boolean };
+// afterCross: its "answered" change waits until the first cross has gone (chapter 4: the API to Graph comes in last).
 // later: not drawn until "What we need" (chapter 4: the digest to Entra is part of the answer).
 
 // An optional third step: its button, a second cross (shown in step 2, gone in step 3), and the labels it brings.
@@ -47,6 +48,16 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
   const [state, setState] = useState<"hidden" | "shown" | "third" | "hiding">("hidden");
   const answered = state === "shown" || state === "third";
   const last = state === "third" || (state === "shown" && !third);
+  // The first cross is gone (2.4s delay + 0.5s, see .blocked.leaving): the arrows marked afterCross change now.
+  const [crossGone, setCrossGone] = useState(false);
+  useEffect(() => {
+    if (!answered) {
+      setCrossGone(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setCrossGone(true), 3000);
+    return () => window.clearTimeout(timer);
+  }, [answered]);
   const toggle = () => {
     if (state === "shown" && third) {
       setState("third");
@@ -76,8 +87,9 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
           </marker>
         </defs>
 
-        {arrows.map(({ answered: then, third: finally_, later, ...arrow }, index) => (!later || answered) && (
-          <Arrow key={index} {...arrow} kind={state === "third" && finally_ ? finally_ : answered && then ? then : arrow.kind} />
+        {arrows.map(({ answered: then, third: finally_, later, afterCross, ...arrow }, index) => (!later || answered) && (
+          <Arrow key={index} {...arrow}
+            kind={state === "third" && finally_ ? finally_ : answered && then && (!afterCross || crossGone) ? then : arrow.kind} />
         ))}
 
         {/* Not possible yet: a red cross over the chapter's own arrow. */}
@@ -88,7 +100,7 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
 
         {/* The third step's problem: crossed in step 2, solved in step 3. */}
         {third && state === "shown" && (
-          <g className="blocked mi-in" style={{ animationDelay: "1.5s" }}>
+          <g className="blocked mi-in" style={{ animationDelay: "3s" }}>
             {crossStrokes(third.cross, third.crossTurn ?? 42).map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
           </g>
         )}

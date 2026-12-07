@@ -72,7 +72,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             // The API's own token for Graph: no user here either, so no On-Behalf-Of (step 2, crossed). Step 3: client
             // credentials, as itself.
             { kind: "dim", from: [292, 275], to: [708, 275], third: "done" },
-            { kind: "dim", from: [250, 244], to: [376, 108], answered: "hot", third: "done" },
+            { kind: "dim", from: [250, 244], to: [376, 108], answered: "hot", third: "done", afterCross: true },
             // The digest asks Entra for a token, as itself.
             { kind: "done", from: [292, 470], to: [708, 325], later: true },
             // This chapter: the digest calls the API, with nobody signed in.
