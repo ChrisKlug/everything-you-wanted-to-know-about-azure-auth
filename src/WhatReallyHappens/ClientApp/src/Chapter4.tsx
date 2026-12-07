@@ -88,7 +88,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
           ]}
           third={{
             button: "The API's Graph token",
-            cross: { x: 313, y: 176 },
+            cross: { x: 303, y: 187 },
             labels: [{ text: "client_credentials", x: 500, y: 258, anchor: "middle", step: 1 }],
           }}
         />
