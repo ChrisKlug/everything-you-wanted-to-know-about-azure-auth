@@ -69,8 +69,10 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             { kind: "dim", from: [580, 455], to: [712, 340] },
             { kind: "dim", from: [500, 455], to: [500, 125] },
             { kind: "dim", from: [420, 455], to: [292, 342] },
-            { kind: "dim", from: [292, 275], to: [708, 275] },
-            { kind: "dim", from: [250, 244], to: [376, 108] },
+            // The API's own token for Graph: no user here either, so no On-Behalf-Of (step 2, crossed). Step 3: client
+            // credentials, as itself.
+            { kind: "dim", from: [292, 275], to: [708, 275], third: "done" },
+            { kind: "dim", from: [250, 244], to: [376, 108], answered: "hot", third: "done" },
             // The digest asks Entra for a token, as itself.
             { kind: "done", from: [292, 470], to: [708, 325] },
             // This chapter: the digest calls the API, with nobody signed in.
@@ -84,6 +86,11 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             { text: "access_token - API", x: 510, y: 421, anchor: "middle", step: 2 },
             { text: "roles", x: 200, y: 406, anchor: "start", step: 3 },
           ]}
+          third={{
+            button: "The API's Graph token",
+            cross: { x: 313, y: 176 },
+            labels: [{ text: "client_credentials", x: 500, y: 258, anchor: "middle", step: 1 }],
+          }}
         />
         {newest === "problem" && <button className="big next" onClick={() => setStep("expects")}>Next: What the API expects</button>}
       </Section>

@@ -21,11 +21,15 @@ const boxWidth = 240;
 const boxHeight = 90;
 
 // answered: what the arrow turns into once "What we need" is shown (chapter 3: the API to Entra turns white).
-export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; answered?: "dim" | "done" | "hot" };
+// third: what it turns into in an optional third step (chapter 4: the API's own client credentials).
+export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; answered?: "dim" | "done" | "hot"; third?: "dim" | "done" | "hot" };
+
+// An optional third step: its button, a second cross (shown in step 2, gone in step 3), and the labels it brings.
+export type DiagramThird = { button: string; cross: { x: number; y: number }; crossTurn?: number; labels: DiagramLabel[] };
 // step 1 and 2 come one after the other; step 3 comes in as the cross goes (timings in the CSS).
 export type DiagramLabel = { text: string; x: number; y: number; anchor: "start" | "middle" | "end"; step: 1 | 2 | 3 };
 
-export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, crossTurn = 42, labels, notes = [] }: {
+export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, crossTurn = 42, labels, notes = [], third }: {
   ariaLabel: string;
   lit: string[];
   extra?: string[];
@@ -36,12 +40,16 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
   labels: DiagramLabel[];
   // Labels that are always there (what an arrow carries today), not part of the "What we need" answer.
   notes?: Omit<DiagramLabel, "step">[];
+  third?: DiagramThird;
 }) {
   // hidden → shown (the slow sequence) → hiding (everything back at once, 0.5s) → hidden.
-  const [state, setState] = useState<"hidden" | "shown" | "hiding">("hidden");
-  const answered = state === "shown";
+  const [state, setState] = useState<"hidden" | "shown" | "third" | "hiding">("hidden");
+  const answered = state === "shown" || state === "third";
+  const last = state === "third" || (state === "shown" && !third);
   const toggle = () => {
-    if (state === "shown") {
+    if (state === "shown" && third) {
+      setState("third");
+    } else if (state === "shown" || state === "third") {
       setState("hiding");
       window.setTimeout(() => setState("hidden"), 500);
     } else if (state === "hidden") {
@@ -67,12 +75,22 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
           </marker>
         </defs>
 
-        {arrows.map(({ answered: then, ...arrow }, index) => <Arrow key={index} {...arrow} kind={answered && then ? then : arrow.kind} />)}
+        {arrows.map(({ answered: then, third: finally_, ...arrow }, index) => (
+          <Arrow key={index} {...arrow} kind={state === "third" && finally_ ? finally_ : answered && then ? then : arrow.kind} />
+        ))}
 
         {/* Not possible yet: a red cross over the chapter's own arrow. */}
-        <g className={state === "shown" ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}>
+        <g className={answered ? "blocked leaving" : state === "hiding" ? "blocked returning" : "blocked"}
+          style={state === "third" ? { opacity: 0 } : undefined}>
           {crossStrokes(cross, crossTurn).map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
         </g>
+
+        {/* The third step's problem: crossed in step 2, solved in step 3. */}
+        {third && state === "shown" && (
+          <g className="blocked mi-in" style={{ animationDelay: "1.5s" }}>
+            {crossStrokes(third.cross, third.crossTurn ?? 42).map(([x1, y1, x2, y2], index) => <line key={index} x1={x1} y1={y1} x2={x2} y2={y2} />)}
+          </g>
+        )}
 
         {Object.entries(boxes).filter(([key, box]) => !box.optional || extra.includes(key)).map(([key, box]) => (
           <g key={key} className={lit.includes(key) ? "service hot" : "service dim"}>
@@ -94,12 +112,16 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
               <text key={label.text} className={`arrow-label appear ${stepClass[label.step]}`} x={label.x} y={label.y}
                 textAnchor={label.anchor}>{label.text}</text>
             ))}
+            {third && state === "third" && third.labels.map((label) => (
+              <text key={label.text} className={`arrow-label appear ${stepClass[label.step]}`} x={label.x} y={label.y}
+                textAnchor={label.anchor}>{label.text}</text>
+            ))}
           </g>
         )}
       </svg>
       <div className="button-row diagram-buttons">
-        <button className={answered ? "big start-over" : "primary big"} onClick={toggle}>
-          {answered ? "Start over" : "What we need"}
+        <button className={last ? "big start-over" : "primary big"} onClick={toggle}>
+          {last ? "Start over" : answered && third ? third.button : "What we need"}
         </button>
       </div>
     </>
