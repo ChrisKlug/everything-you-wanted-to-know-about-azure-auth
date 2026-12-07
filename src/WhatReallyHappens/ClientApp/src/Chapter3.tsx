@@ -4,6 +4,7 @@ import { PanelTitle, Section } from "./Section";
 import { BodyPanel, FormPanel, Status, UrlPanel } from "./Panels";
 import { decode } from "./jwt";
 import { Tokens } from "./Tokens";
+import { Fold } from "./DigestRun";
 import { ServiceDiagram } from "./Diagram";
 
 const storageKey = "what-really-happens.chapter-3";
@@ -261,8 +262,9 @@ function InsideRequest({ entry }: { entry: TraceEntry }) {
   }
 
   return (
+    // Folded to start with: the title and status say what happened, a click shows the details.
     <div className="inside-request">
-      <PanelTitle>{entry.title}</PanelTitle>
+      <Fold title={entry.title} status={entry.status}>
       <UrlPanel method={entry.method} url={entry.url}
         extra={bearer && <span className="url-line url-header"><span className="url-name">Authorization</span>: Bearer <span className="badge access_token">{tokenLabel(bearer)}</span></span>} />
       {entry.requestBody && <FormPanel body={entry.requestBody} important={["grant_type", "assertion", "requested_token_use", "scope"]} />}
@@ -270,6 +272,7 @@ function InsideRequest({ entry }: { entry: TraceEntry }) {
       <Status code={entry.status ?? 0} />
       {entry.responseBody && <BodyPanel text={entry.responseBody} rows={14} important={["access_token", "error", "error_description"]} />}
       {tokens.length > 0 && <Tokens tokens={tokens} decoded />}
+      </Fold>
     </div>
   );
 }
