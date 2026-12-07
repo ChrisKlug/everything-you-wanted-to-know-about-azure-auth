@@ -15,11 +15,12 @@ const storageKey = "what-really-happens.chapter-3";
 function loadChoice(): LoginChoice {
   try {
     const saved = JSON.parse(window.localStorage.getItem(storageKey) ?? "null");
-    if (saved) return { responseType: "code", userRead: false, offlineAccess: !!saved.offlineAccess, graphDefault: !!saved.graphDefault, promptConsent: !!saved.promptConsent };
+    if (saved) return { responseType: "code", userRead: !!saved.userRead, offlineAccess: !!saved.offlineAccess, graphDefault: !!saved.graphDefault, promptConsent: !!saved.promptConsent };
   } catch {
     // Private window or blocked storage: start from the defaults.
   }
-  return { responseType: "code", userRead: false, offlineAccess: true, graphDefault: true, promptConsent: false };
+  // Starts where chapter 2 left off, User.Read: on stage it's unticked and Graph's .default ticked, to show the change.
+  return { responseType: "code", userRead: true, offlineAccess: true, graphDefault: false, promptConsent: false };
 }
 
 function saveChoice(choice: LoginChoice) {
@@ -180,6 +181,9 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
               <legend className="panel-title">scope</legend>
               <label className="check"><input type="checkbox" checked disabled /> <code>openid</code></label>
               <label className="check"><input type="checkbox" checked disabled /> <code>profile</code></label>
+              <label className="check">
+                <input type="checkbox" checked={!!choice.userRead} onChange={(event) => update({ userRead: event.target.checked })} /> <code>User.Read</code>
+              </label>
               <label className="check">
                 <input type="checkbox" checked={!!choice.offlineAccess} onChange={(event) => update({ offlineAccess: event.target.checked })} /> <code>offline_access</code>
               </label>
