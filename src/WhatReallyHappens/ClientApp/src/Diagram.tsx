@@ -22,7 +22,8 @@ const boxHeight = 90;
 
 // answered: what the arrow turns into once "What we need" is shown (chapter 3: the API to Entra turns white).
 // third: what it turns into in an optional third step (chapter 4: the API's own client credentials).
-export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; answered?: "dim" | "done" | "hot"; third?: "dim" | "done" | "hot" };
+export type DiagramArrow = { kind: "dim" | "done" | "hot"; from: [number, number]; to: [number, number]; answered?: "dim" | "done" | "hot"; third?: "dim" | "done" | "hot"; later?: boolean };
+// later: not drawn until "What we need" (chapter 4: the digest to Entra is part of the answer).
 
 // An optional third step: its button, a second cross (shown in step 2, gone in step 3), and the labels it brings.
 export type DiagramThird = { button: string; cross: { x: number; y: number }; crossTurn?: number; labels: DiagramLabel[] };
@@ -75,7 +76,7 @@ export function ServiceDiagram({ ariaLabel, lit, extra = [], arrows, cross, cros
           </marker>
         </defs>
 
-        {arrows.map(({ answered: then, third: finally_, ...arrow }, index) => (
+        {arrows.map(({ answered: then, third: finally_, later, ...arrow }, index) => (!later || answered) && (
           <Arrow key={index} {...arrow} kind={state === "third" && finally_ ? finally_ : answered && then ? then : arrow.kind} />
         ))}
 
