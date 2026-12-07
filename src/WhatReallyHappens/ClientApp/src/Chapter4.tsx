@@ -78,7 +78,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
             // This chapter: the digest calls the API, with nobody signed in.
             { kind: "hot", from: [170, 455], to: [170, 342] },
           ]}
-          cross={{ x: 170, y: 398 }}
+          cross={{ x: 170, y: 406 }}
           // The arrow goes straight up: an upright X crosses it cleanly.
           crossTurn={0}
           labels={[
@@ -88,7 +88,7 @@ export function Chapter4({ onDone }: { onDone: () => void }) {
           ]}
           third={{
             button: "The API's Graph token",
-            cross: { x: 303, y: 187 },
+            cross: { x: 313, y: 176 },
             labels: [{ text: "client_credentials", x: 500, y: 258, anchor: "middle", step: 1 }],
           }}
         />
