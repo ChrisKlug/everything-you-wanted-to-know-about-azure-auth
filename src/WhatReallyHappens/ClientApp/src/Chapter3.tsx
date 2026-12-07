@@ -151,8 +151,8 @@ export function Chapter3({ onDone }: { onDone: () => void }) {
           ariaLabel="Done: the calendar app calls Entra, Graph and its own API. Not yet: the API calls Graph (highlighted), and the API to Entra (dimmed)"
           lit={["api", "graph"]}
           arrows={[
-            // Done in chapters 1 and 2.
-            { kind: "done", from: [580, 455], to: [712, 340] },
+            // Done in chapters 1 and 2. The calendar app to Entra: dimmed once the answer is up, like the one to Graph.
+            { kind: "done", from: [580, 455], to: [712, 340], answered: "dim" },
             // The calendar app to Graph: not this chapter's business once the answer is up.
             { kind: "done", from: [500, 455], to: [500, 125], answered: "dim" },
             { kind: "done", from: [420, 455], to: [292, 342] },
