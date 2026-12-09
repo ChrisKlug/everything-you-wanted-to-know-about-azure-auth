@@ -16,7 +16,8 @@ type ChapterPage = (props: { onDone: () => void }) => JSX.Element | null;
 
 // One page per chapter, at /chapter-1, /chapter-2..., so any of them can be opened straight away. No menu: a ">" at the
 // bottom of the page goes to the next chapter.
-const chapters: { path: string; title: string; page: ChapterPage }[] = [
+// extra: a bonus chapter, only by typing its path. Nothing links to it.
+const chapters: { path: string; title: string; page: ChapterPage; extra?: boolean }[] = [
   { path: "/chapter-1", title: "Chapter 1: Signing in", page: Chapter1 },
   { path: "/chapter-2", title: "Chapter 2: One token, one audience", page: Chapter2 },
   { path: "/chapter-3", title: "Chapter 3: On-Behalf-Of", page: Chapter3 },
@@ -25,7 +26,7 @@ const chapters: { path: string; title: string; page: ChapterPage }[] = [
   { path: "/chapter-6", title: "Chapter 6: How managed identities work", page: Chapter6 },
   { path: "/chapter-7", title: "Chapter 7: Cross-tenant, the web app", page: Chapter7 },
   { path: "/chapter-8", title: "Chapter 8: Cross-tenant, the digest", page: Chapter8 },
-  { path: "/chapter-9", title: "Chapter 9: Federated credentials don't chain", page: Chapter9 },
+  { path: "/chapter-9", title: "Chapter 9: Federated credentials don't chain", page: Chapter9, extra: true },
 ];
 
 // The small ↻ in the top right: forget the requests, sign out of this app (not Entra), forget the toggles, and load the
@@ -67,7 +68,7 @@ export function App() {
     return null;
   }
   const Chapter = chapters[index].page;
-  const next = chapters[index + 1];
+  const next = chapters[index + 1]?.extra ? undefined : chapters[index + 1];
   return (
     <main className="page">
       <button className="reset" onClick={reset} title="Start this chapter again" aria-label="Start this chapter again">↻</button>
