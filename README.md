@@ -50,3 +50,8 @@ Fair warning: it's a fair amount of setup, because the talk is about what's set 
 
 The scripts that create all of this aren't part of the repo. Start the AppHost with `aspire run` and the dashboard asks
 for the parameters it's missing.
+
+## Questions?
+
+Feel free to reach out if you have questions, or need a hand with the Entra setup. Open an issue here, or find me
+through my GitHub profile: [@ChrisKlug](https://github.com/ChrisKlug).
