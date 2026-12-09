@@ -3,7 +3,7 @@ import { SnippetView } from "./SnippetViewer";
 
 // One part of a chapter. Only the newest section is open: the ones before it fold up, and the new one scrolls into
 // view. A click on any heading opens or folds it again. With a snippet, the section gets Request and Code tabs.
-export function Section({ title, snippet, snippets, mainLabel = "Request", newest, keepOpen, scroll, children }: {
+export function Section({ title, snippet, snippets, mainLabel = "Request", newest, keepOpen, scroll, footer, children }: {
   title: string;
   // One Code tab (snippet), or several, each with its own label (snippets). A tab with panels shows several snippets,
   // each under its own title (before and after).
@@ -16,6 +16,8 @@ export function Section({ title, snippet, snippets, mainLabel = "Request", newes
   keepOpen?: boolean;
   // Scroll here when it opens. The newest section does, unless told otherwise.
   scroll?: boolean;
+  // Under every tab, at the bottom: the Next button (chapter 8's code tabs).
+  footer?: ReactNode;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(!!newest || !!keepOpen);
@@ -53,6 +55,7 @@ export function Section({ title, snippet, snippets, mainLabel = "Request", newes
           ? codeTab.panels.map((panel) => <div key={panel.name}><PanelTitle>{panel.title}</PanelTitle><SnippetView name={panel.name} /></div>)
           : <SnippetView name={codeTab.name} />
         : children)}
+      {open && footer}
     </section>
   );
 }

@@ -102,6 +102,7 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
 
       {steps.includes("code") && (
         <Section title="The code" mainLabel="Credential" newest={newest === "code"}
+          footer={newest === "code" && <button className="big next" onClick={() => setStep("again")}>Next: Running the digest, again</button>}
           snippets={[{ label: "The day", name: "chapter-8-day", panels: [
             { title: "Before", name: "Chapter 8: the day, before" },
             { title: "After", name: "Chapter 8: the day, after" },
@@ -110,7 +111,6 @@ export function Chapter8({ onDone }: { onDone: () => void }) {
           <SnippetView name="Chapter 8: credential, before" />
           <PanelTitle>After</PanelTitle>
           <SnippetView name="Chapter 8: credential, after" />
-          {newest === "code" && <button className="big next" onClick={() => setStep("again")}>Next: Running the digest, again</button>}
         </Section>
       )}
 
