@@ -105,7 +105,7 @@ var mic = new ManagedIdentityCredential(
 );
 
 var credential = new **ClientAssertionCredential**(
-    tenantId: configuration["Entra:TenantId"],
+    tenantId: configuration["Entra:TenantId"], // the default; each request picks the subscriber's tenant
     clientId: configuration["Entra:ClientId"], //!
     assertionCallback: async ct => (await mic.GetTokenAsync(new(["api://AzureADTokenExchange/.default"]), ct)).Token, //!
     options: new() { AdditionallyAllowedTenants = { "*" } } //!
