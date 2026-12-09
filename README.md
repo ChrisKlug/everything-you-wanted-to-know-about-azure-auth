@@ -53,5 +53,5 @@ for the parameters it's missing.
 
 ## Questions?
 
-Feel free to reach out if you have questions, or need a hand with the Entra setup. Open an issue here, or find me
-through my GitHub profile: [@ChrisKlug](https://github.com/ChrisKlug).
+Feel free to reach out if you have questions, or need a hand with the Entra setup: chris.klug(a)zure.com. Or open an
+issue here, or find me through my GitHub profile: [@ChrisKlug](https://github.com/ChrisKlug).
