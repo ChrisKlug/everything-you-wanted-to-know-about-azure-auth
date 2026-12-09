@@ -133,7 +133,7 @@ export function Chapter9({ onDone }: { onDone: () => void }) {
               <button className="primary big" onClick={() => run(bff.sendLaptopAssertion)} disabled={busy}>
                 {laptopAssertion ? "Send it again" : "Send it"}
               </button>
-              {laptopAssertion && <Answer key={laptopAssertion.id} entry={laptopAssertion} />}
+              {laptopAssertion && <Answer key={laptopAssertion.id} entry={laptopAssertion} startOpen />}
             </>
           )}
         </Section>
