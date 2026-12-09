@@ -99,8 +99,9 @@ export function Chapter1({ onDone }: { onDone: () => void }) {
 
 
   const codeFlow = choice.responseType === "code";
-  // The profile picture needs a token from this sign-in, not one left in the cookie from an earlier one.
-  const showPhoto = tokens.length > 0 && willUse !== null;
+  // The profile picture needs a token from this sign-in, not one left in the cookie from an earlier one. Only with an
+  // access token: the id_token isn't sent anywhere on stage ("it says who I am, not what I'm allowed to do").
+  const showPhoto = tokens.length > 0 && willUse === "access_token";
   // The steps of this sign-in, in order. No Next buttons: back from Entra, everything that happened shows at once.
   // The code flow waits for Exchange the code, which folds the callback and opens the response and the Graph call.
   type Step = "signin" | "callback" | "response" | "tokens" | "photo";
